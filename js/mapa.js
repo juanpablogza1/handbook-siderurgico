@@ -165,7 +165,7 @@
         ctx.font = '600 11px ' + (getComputedStyle(document.body).fontFamily || 'sans-serif'); ctx.textBaseline = 'middle';
         var boxes = [];
         etq.sort(function (p, q) { return (q.i === sel) - (p.i === sel) || (p.k === 'm') - (q.k === 'm') || capDe(q) - capDe(p); }).forEach(function (p) {
-          var t = p.a[0], w = ctx.measureText(t).width, x = sx(p) + rad(p) + 4, y = sy(p);
+          var t = p.a[1] || p.a[0], w = ctx.measureText(t).width, x = sx(p) + rad(p) + 4, y = sy(p);   // etiqueta: la empresa dueña
           if (x + w > W - 4) x = sx(p) - rad(p) - 4 - w;                       // sin espacio a la derecha: a la izquierda
           var b = [x - 2, y - 8, x + w + 2, y + 8];
           if (boxes.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; })) return;
@@ -241,7 +241,7 @@
       sobre = i; cv.classList.toggle('on', i >= 0);
       if (i < 0) { tip.hidden = true; return; }
       var a = ALL[i].a, est = ALL[i].est;
-      tip.innerHTML = S.esc(a[0]) + '<small>' + S.esc(a[1]) + ' · ' + S.esc(a[2]) + (est ? ' · ' + est.tag : '') + '</small>';
+      tip.innerHTML = S.esc(a[1] || a[0]) + '<small>' + S.esc(a[0]) + ' · ' + S.esc(a[2]) + (est ? ' · ' + est.tag : '') + '</small>';   // empresa arriba, planta abajo
       tip.hidden = false; mueveTip(l);
     }
     function mueveTip(l) { tip.style.left = Math.min(l[0], W - 40) + 'px'; tip.style.top = l[1] + 'px'; tip.classList.toggle('izq', l[0] > W - 220); }
