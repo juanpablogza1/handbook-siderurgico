@@ -30,8 +30,9 @@
     function clave(base) { var k = S.slug(base) || 'planta', kk = k, n = 2; while (claves[kk]) kk = k + '-' + n++; claves[kk] = 1; return kk; }
     function paisesEn(txt) { var t = ' ' + limpio(txt) + ' ', o = []; Object.keys(paises).forEach(function (p) { if (t.indexOf(' ' + p + ' ') >= 0 && o.indexOf(paises[p]) < 0) o.push(paises[p]); }); return o; }
 
-    var sitios = S.acerias.map(function (a, i) { return { t: 'a', i: i, n: a[0], lab: a[1], pais: a[2], ruta: a[5], cap: a[6], emp: a[7], nota: a[8] || '', usos: [] }; })
-      .concat((S.minas || []).map(function (m, i) { return { t: 'm', i: i, n: m[0], lab: m[1], pais: m[2], cap: m[5], emp: m[6], nota: m[7] || '', usos: [] }; }));
+    function est(t, i) { return S.estadoDe ? S.estadoDe(t, i) : null; }
+    var sitios = S.acerias.map(function (a, i) { return { t: 'a', i: i, n: a[0], lab: a[1], pais: a[2], ruta: a[5], cap: a[6], emp: a[7], nota: a[8] || '', est: est('a', i), usos: [] }; })
+      .concat((S.minas || []).map(function (m, i) { return { t: 'm', i: i, n: m[0], lab: m[1], pais: m[2], cap: m[5], emp: m[6], nota: m[7] || '', est: est('m', i), usos: [] }; }));
 
     /* 1. Plantas de las fichas de empresa, con sus sitios del mapa. Dos pasadas: primero por nombre;
           después, a las que no encontraron sitio, por ciudad, sin tomar sitios que ya son de otra planta por nombre. */
@@ -81,6 +82,9 @@
       x.pais = x.sitios.length ? x.sitios.map(function (s) { return s.pais; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', ')
         : enLugar.length > 1 ? 'Varios países' : enLugar[0] || gp || (x.region ? '' : ep);
       x.mina = x.tipo === 'm' || (x.sitios.length > 0 && x.sitios.every(function (s) { return s.t === 'm'; }));
+      /* Inactiva si ninguno de sus sitios del mapa opera hoy (parados o en reconversión) */
+      x.off = x.sitios.length > 0 && x.sitios.every(function (s) { return s.est && s.est.off; });
+      x.estTag = x.off ? (x.sitios.every(function (s) { return s.est.e === x.sitios[0].est.e; }) ? x.sitios[0].est.tag : 'Inactiva') : '';
       x.quien = x.tipo === 'p' ? x.emp.n : x.sitios[0].lab || (x.emp ? x.emp.n : '');     // en sitios del mapa, quien opera
       var base = limpio(x.emp ? x.emp.n : x.quien);                                                      // quien ya aparece como empresa
       x.ops = x.sitios.map(function (s) { return s.lab; }).filter(function (v, i, a) { return v && a.indexOf(v) === i && limpio(v).indexOf(base) !== 0; });
@@ -101,13 +105,17 @@
   };
 
   /* ---------- Piezas ---------- */
-  function fila(href, tt, ss, rt) {
-    return '<li><a href="' + href + '"><span class="gr"><span class="tt">' + tt + '</span>' + (ss ? '<span class="ss">' + ss + '</span>' : '') + '</span>' + (rt ? '<span class="rt">' + rt + '</span>' : '') + '<i class="chev"></i></a></li>';
+  function fila(href, tt, ss, rt, rtc) {
+    return '<li><a href="' + href + '"><span class="gr"><span class="tt">' + tt + '</span>' + (ss ? '<span class="ss">' + ss + '</span>' : '') + '</span>' + (rt ? '<span class="rt' + (rtc ? ' ' + rtc : '') + '">' + rt + '</span>' : '') + '<i class="chev"></i></a></li>';
   }
   function mt(v) { return String(Math.round(v * 10) / 10) + ' Mt'; }
   function capDe(x) { var c = 0; x.sitios.forEach(function (s) { c += s.cap || 0; }); return c; }
   function sub(x) { return [x.quien, x.lugar || x.pais].filter(Boolean).join(' · '); }
-  function filaDe(x) { var c = capDe(x); return fila('#/industria/plantas/' + x.key, esc(x.n), esc(sub(x)), x.mina ? (c ? '≈ ' + mt(c) : 'Mina') : c ? '≈ ' + mt(c) : ''); }
+  function filaDe(x) {
+    var c = capDe(x);
+    if (x.off) return fila('#/industria/plantas/' + x.key, esc(x.n), esc(sub(x)), x.estTag, 'off');
+    return fila('#/industria/plantas/' + x.key, esc(x.n), esc(sub(x)), x.mina ? (c ? '≈ ' + mt(c) : 'Mina') : c ? '≈ ' + mt(c) : '');
+  }
   function lugarLargo(x) {
     var l = x.lugar, p = x.pais;
     if (!l) return p;
@@ -137,8 +145,14 @@
     var rutas = ac.map(function (s) { return rutaDe(s); }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
 
     /* Etiquetas: procesos leídos de la descripción; para sitios del mapa, ruta y tipo */
+    var estS = s0.filter(function (s) { return s.est; }), et = S.estadoTag || function () { return ''; };
     var tg = x.tipo === 'p' ? (S.plantaTags ? S.plantaTags(x.n + '. ' + x.desc) : '') :
-      '<div class="tags"><i>' + (x.tipo === 'm' ? 'Mina de hierro' : rutas[0] || 'Acería') + '</i></div>';
+      '<div class="tags">' + (estS.length ? et(estS[0].est) : '') + '<i>' + (x.tipo === 'm' ? 'Mina de hierro' : rutas[0] || 'Acería') + '</i></div>';
+    /* En plantas de ficha, la etiqueta de estado solo si ningún sitio opera y la descripción no lo dice ya */
+    if (x.tipo === 'p' && x.off && tg.indexOf('class="off"') < 0 && tg.indexOf('class="obra"') < 0) {
+      var ti = et(estS[0].est);
+      tg = tg ? tg.replace('<div class="tags">', '<div class="tags">' + ti) : '<div class="tags">' + ti + '</div>';
+    }
 
     var t = [];
     if (x.emp) t.push(['Empresa', '<a href="#/industria/' + x.emp.id + '">' + esc(x.emp.n) + '</a>']);
@@ -152,6 +166,12 @@
 
     var h = '<h2>' + esc(x.n) + '</h2><p class="lead" style="margin-bottom:8px">' + esc(lugarLargo(x) || '') + '</p>' + tg +
       (t.length ? '<div class="tiles pd-t">' + t.map(function (r) { return '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('') + '</div>' : '');
+
+    /* Estado de operación, si algún sitio no opera con normalidad */
+    if (estS.length) h += '<div class="alert pd-est' + (estS.some(function (s) { return s.est.off; }) ? ' off' : '') + '">' + estS.map(function (s) {
+      var nombre = s0.length > 1 || limpio(s.n) !== limpio(x.n);                                             // el sitio, si la planta se llama distinto
+      return '<p>' + (nombre ? '<b>' + esc(s.n) + ':</b> ' + esc(s.est.t.charAt(0).toLowerCase() + s.est.t.slice(1)) : esc(s.est.t)) + '.</p>';
+    }).join('') + '</div>';
 
     /* Qué hace */
     var fr = frases(x.desc);
@@ -182,8 +202,9 @@
         .sort(function (a, b) { return capDe(b) - capDe(a) || a.n.localeCompare(b.n, 'es'); }).slice(0, 8);
       if (mas.length) h += '<h3>Más ' + (x.mina ? 'minas' : 'plantas') + ' en ' + esc(x.pais) + '</h3><ul class="rows">' + mas.map(filaDe).join('') + '</ul>';
     }
-    var pie = s0.length && x.tipo === 'p' && S.aceriasCorte === S.ind.corte ? 'Descripción, ubicación aproximada y capacidad nominal a ' + S.ind.corte + '.'
-      : (s0.length ? 'Ubicación aproximada y capacidad nominal a ' + S.aceriasCorte + '. ' : '') + (x.tipo === 'p' ? 'Descripción a ' + S.ind.corte + '.' : '');
+    var pie = (s0.length && x.tipo === 'p' && S.aceriasCorte === S.ind.corte ? ['Descripción, ubicación aproximada y capacidad nominal a ' + S.ind.corte + '.']
+      : [s0.length ? 'Ubicación aproximada y capacidad nominal a ' + S.aceriasCorte + '.' : '', x.tipo === 'p' ? 'Descripción a ' + S.ind.corte + '.' : ''])
+      .concat([s0.length && S.estadoCorte ? 'Estado de operación a ' + S.estadoCorte + '.' : '']).filter(Boolean).join(' ');
     h += '<p class="small" style="margin-top:14px">' + pie + '</p>';
     return { title: x.n, html: h };
   }
@@ -239,7 +260,7 @@
   S.plantasBuscar = function (t, max) {
     return buscar(t, max || 30).map(function (r) {
       var x = r[0];
-      return ['#/industria/plantas/' + x.key, esc(x.n), esc(sub(x)), x.mina ? 'Mina' : 'Planta', r[1]];
+      return ['#/industria/plantas/' + x.key, esc(x.n), esc(sub(x)), x.off ? x.estTag : x.mina ? 'Mina' : 'Planta', r[1]];
     });
   };
   S.plantasCuenta = function () { return idx().L.length; };

@@ -30,8 +30,12 @@
     var x1 = 540, x2 = 3360, y1 = my(72), y2 = my(-48);
     return '<svg viewBox="' + x1 + ' ' + y1.toFixed(0) + ' ' + (x2 - x1) + ' ' + (y2 - y1).toFixed(0) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
       '<path d="' + (S.mapaMini || '') + '" fill="#3b4b58" stroke="#141b22" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' +
-      S.acerias.map(function (a) { return '<circle cx="' + ((a[4] + 180) * 10).toFixed(0) + '" cy="' + my(a[3]).toFixed(0) + '" r="' + (a[6] >= 8 ? 26 : 18) + '" fill="#ff3b30" stroke="#2a0806" stroke-width="5"/>'; }).join('') + '</svg>';
+      S.acerias.map(function (a, i) {                                          // solo las activas, como el mapa por omisión
+        return S.activa && !S.activa('a', i) ? '' : '<circle cx="' + ((a[4] + 180) * 10).toFixed(0) + '" cy="' + my(a[3]).toFixed(0) + '" r="' + (a[6] >= 8 ? 26 : 18) + '" fill="#ff3b30" stroke="#2a0806" stroke-width="5"/>';
+      }).join('') + '</svg>';
   }
+  function activas() { return S.acerias.filter(function (a, i) { return !S.activa || S.activa('a', i); }).length; }
+  S.aceriasActivas = activas;
   S.miniMapa = miniMapa;
   function reparto() {
     var resto = MUNDO.total, ps = MUNDO.partes.slice();
@@ -53,7 +57,7 @@
       '<a class="iv-tile" href="#/industria/panorama"><b>Panorama</b><div class="iv-dw">' + dona() + '<div><em style="color:' + S.rutas.I[1] + '">70 %</em> alto horno<br><em style="color:' + S.rutas.E[1] + '">30 %</em> horno eléctrico</div></div><span>Cifras, México y aranceles</span></a></div>';
   }
   function hero(alto) {
-    return '<a class="iv-hero' + (alto ? ' alto' : '') + '" href="#/industria/mapa"><span class="iv-hm">' + miniMapa() + '</span><span class="iv-hl"><b>' + S.acerias.length + ' acerías</b> en el mapa mundial<i class="chev"></i></span></a>';
+    return '<a class="iv-hero' + (alto ? ' alto' : '') + '" href="#/industria/mapa"><span class="iv-hm">' + miniMapa() + '</span><span class="iv-hl"><b>' + activas() + ' acerías</b> activas en el mapa mundial<i class="chev"></i></span></a>';
   }
   function tarjetaMx(e) {
     var dato = e.prod || (S.resumen[e.id] || [])[2] || '';

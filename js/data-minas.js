@@ -6,7 +6,7 @@ S.minas = [
   ['Peña Colorada', 'Ternium y ArcelorMittal', 'México', 19.37, -104.10, 0, 'ternium', 'Minatitlán, Colima. Propiedad a partes iguales; peletizadora en Manzanillo'],
   ['Las Encinas', 'Ternium', 'México', 18.60, -103.50, 0, 'ternium', 'Aquila, Michoacán. Peletizadora en Alzada, Colima'],
   ['Las Truchas', 'ArcelorMittal México', 'México', 18.03, -102.37, 0, 'am-mexico', 'Lázaro Cárdenas, Michoacán'],
-  ['Hércules', 'AHMSA (MINOSA)', 'México', 28.03, -103.77, 0, 'ahmsa', 'Sierra Mojada, Coahuila. Parada junto con AHMSA'],
+  ['Hércules', 'AHMSA (MINOSA)', 'México', 28.03, -103.77, 0, 'ahmsa', 'Sierra Mojada, Coahuila'],
 
   /* Estados Unidos y Canadá */
   ['Minntac', 'U.S. Steel', 'Estados Unidos', 47.55, -92.63, 0, 'ussteel', 'Mountain Iron, Minnesota. Taconita y pélet'],
@@ -65,7 +65,7 @@ S.minas = [
   /* Europa, Rusia, Ucrania y Kazajistán */
   ['Kiruna', 'LKAB', 'Suecia', 67.85, 20.20, 0, '', 'La mayor mina subterránea de hierro del mundo'],
   ['Malmberget', 'LKAB', 'Suecia', 67.18, 20.67, 0, '', 'Gällivare'],
-  ['Cuenca de Kryvyi Rih', 'Metinvest y ArcelorMittal', 'Ucrania', 47.95, 33.35, 0, 'arcelormittal', 'Varias minas y plantas de concentrado'],
+  ['Cuenca de Kryvyi Rih', 'Metinvest y ArcelorMittal', 'Ucrania', 47.95, 33.35, 0, 'arcelormittal', 'Varias minas y plantas de concentrado; las de ArcelorMittal, en paro en frío desde diciembre de 2026'],
   ['Poltava', 'Ferrexpo', 'Ucrania', 49.00, 33.65, 0, '', 'Horishni Plavni. Pélet'],
   ['Lebedinsky', 'Metalloinvest', 'Rusia', 51.25, 37.62, 0, '', 'Gubkin, anomalía magnética de Kursk'],
   ['Mikhailovsky', 'Metalloinvest', 'Rusia', 52.33, 35.37, 0, '', 'Zheleznogorsk, Kursk'],
@@ -92,3 +92,11 @@ S.minas = [
   ['Chadormalu', 'Chadormalu', 'Irán', 32.30, 55.53, 0, '', 'Yazd'],
   ['Sangan', 'IMIDRO y socios', 'Irán', 34.45, 60.27, 0, '', 'Jorasán Razaví']
 ];
+
+/* Estado de operación de las minas, revisado a diciembre de 2026 (mismas letras que S.estadoAcerias) */
+S.estadoMinas = {
+  'Hércules': ['p', 'Sin producir desde 2023, junto con AHMSA'],
+  'Minorca': ['p', 'Sin producir desde 2025'],
+  'Hibbing Taconite': ['v', 'Una parte de la operación está parada desde 2025'],
+  'Poltava': ['v', 'Opera una sola línea de pélet desde septiembre de 2026']
+};

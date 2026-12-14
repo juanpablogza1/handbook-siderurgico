@@ -9,10 +9,10 @@ S.rutas = { I: ['Alto horno', '#ff8a3d'], E: ['Horno eléctrico', '#5ec8ff'], D:
 S.acerias = [
   /* México */
   ['Planta Guerrero', 'Ternium', 'México', 25.74, -100.28, 'D', 2.4, 'ternium', 'San Nicolás de los Garza, Nuevo León'],
-  ['Centro Industrial Pesquería', 'Ternium', 'México', 25.76, -99.98, 'D', 2.6, 'ternium', 'Pesquería, Nuevo León. Acería eléctrica con reducción directa en construcción y arranque'],
+  ['Centro Industrial Pesquería', 'Ternium', 'México', 25.76, -99.98, 'D', 2.6, 'ternium', 'Pesquería, Nuevo León'],
   ['Planta Largos Puebla', 'Ternium', 'México', 19.17, -98.30, 'D', 0, 'ternium', 'San Miguel Xoxtla, Puebla'],
-  ['Lázaro Cárdenas', 'ArcelorMittal México', 'México', 17.94, -102.19, 'M', 5.3, 'am-mexico', 'Michoacán. Alto horno para largos; reducción directa y hornos eléctricos para planos'],
-  ['Siderúrgicas 1 y 2', 'AHMSA', 'México', 26.90, -101.42, 'I', 0, 'ahmsa', 'Monclova, Coahuila. Parada desde 2023'],
+  ['Lázaro Cárdenas', 'ArcelorMittal México', 'México', 17.94, -102.19, 'M', 5.3, 'am-mexico', 'Michoacán. Alto horno para largos, de nuevo en operación desde enero de 2026; reducción directa y hornos eléctricos para planos'],
+  ['Siderúrgicas 1 y 2', 'AHMSA', 'México', 26.90, -101.42, 'I', 0, 'ahmsa', 'Monclova, Coahuila'],
   ['Acería Celaya', 'DEACERO', 'México', 20.52, -100.99, 'E', 2.9, 'deacero', 'Villagrán, Guanajuato'],
   ['Acería Saltillo', 'DEACERO', 'México', 25.44, -100.97, 'E', 0, 'deacero', 'Coahuila'],
   ['Acería Ramos Arizpe', 'DEACERO', 'México', 25.56, -100.93, 'E', 0, 'deacero', 'Coahuila'],
@@ -27,7 +27,7 @@ S.acerias = [
   /* Estados Unidos y Canadá */
   ['Gary Works', 'U.S. Steel', 'Estados Unidos', 41.61, -87.33, 'I', 7.5, 'ussteel', 'Indiana'],
   ['Mon Valley Works', 'U.S. Steel', 'Estados Unidos', 40.39, -79.85, 'I', 2.9, 'ussteel', 'Braddock, Pensilvania'],
-  ['Granite City', 'U.S. Steel', 'Estados Unidos', 38.70, -90.13, 'I', 2.8, 'ussteel', 'Illinois'],
+  ['Granite City', 'U.S. Steel', 'Estados Unidos', 38.70, -90.13, 'I', 2.8, 'ussteel', 'Illinois. El alto horno B volvió a operar en marzo de 2026'],
   ['Big River Steel', 'U.S. Steel', 'Estados Unidos', 35.66, -89.94, 'E', 6.3, 'ussteel', 'Osceola, Arkansas'],
   ['Fairfield', 'U.S. Steel', 'Estados Unidos', 33.48, -86.92, 'E', 0, 'ussteel', 'Alabama. Acero para tubería'],
   ['Indiana Harbor', 'Cleveland-Cliffs', 'Estados Unidos', 41.67, -87.45, 'I', 0, 'cliffs', 'East Chicago, Indiana'],
@@ -65,13 +65,13 @@ S.acerias = [
   ['General Savio', 'Ternium Argentina', 'Argentina', -33.37, -60.17, 'I', 3, 'ternium', 'San Nicolás de los Arroyos'],
   ['Acindar', 'ArcelorMittal', 'Argentina', -33.23, -60.33, 'D', 0, 'arcelormittal', 'Villa Constitución'],
   ['Siderca', 'Tenaris', 'Argentina', -34.17, -58.96, 'D', 0, 'tenaris', 'Campana. Acero para tubo sin costura'],
-  ['Sidor', 'Sidor', 'Venezuela', 8.28, -62.83, 'D', 0, '', 'Puerto Ordaz. Opera muy por debajo de su capacidad'],
+  ['Sidor', 'Sidor', 'Venezuela', 8.28, -62.83, 'D', 0, '', 'Puerto Ordaz'],
   ['Aceros Arequipa', 'Aceros Arequipa', 'Perú', -13.75, -76.20, 'E', 0, '', 'Pisco'],
   ['Siderperú', 'Gerdau', 'Perú', -9.10, -78.57, 'E', 0, 'gerdau', 'Chimbote'],
 
   /* Europa occidental y central */
   ['Duisburg', 'thyssenkrupp Steel', 'Alemania', 51.49, 6.73, 'I', 11.5, 'thyssenkrupp', ''],
-  ['HKM Huckingen', 'thyssenkrupp, Salzgitter y Vallourec', 'Alemania', 51.37, 6.72, 'I', 0, 'thyssenkrupp', 'Duisburgo'],
+  ['HKM Huckingen', 'Salzgitter', 'Alemania', 51.37, 6.72, 'I', 0, '', 'Duisburgo. De Salzgitter desde julio de 2026; cerró uno de sus dos altos hornos en septiembre de 2026'],
   ['Salzgitter', 'Salzgitter AG', 'Alemania', 52.16, 10.40, 'I', 4.6, '', ''],
   ['Bremen', 'ArcelorMittal', 'Alemania', 53.13, 8.69, 'I', 0, 'arcelormittal', ''],
   ['Eisenhüttenstadt', 'ArcelorMittal', 'Alemania', 52.16, 14.63, 'I', 0, 'arcelormittal', ''],
@@ -83,15 +83,15 @@ S.acerias = [
   ['Gante', 'ArcelorMittal', 'Bélgica', 51.17, 3.81, 'I', 5, 'arcelormittal', ''],
   ['Dunkerque', 'ArcelorMittal', 'Francia', 51.03, 2.30, 'I', 6.7, 'arcelormittal', ''],
   ['Fos-sur-Mer', 'ArcelorMittal', 'Francia', 43.43, 4.88, 'I', 0, 'arcelormittal', ''],
-  ['Port Talbot', 'Tata Steel', 'Reino Unido', 51.57, -3.77, 'E', 0, 'tata', 'Gales. Altos hornos cerrados en 2024; horno eléctrico en construcción'],
-  ['Scunthorpe', 'British Steel', 'Reino Unido', 53.58, -0.62, 'I', 0, '', ''],
-  ['Taranto', "Acciaierie d'Italia", 'Italia', 40.50, 17.20, 'I', 8, '', 'Capacidad nominal; opera muy por debajo'],
+  ['Port Talbot', 'Tata Steel', 'Reino Unido', 51.57, -3.77, 'E', 0, 'tata', 'Gales'],
+  ['Scunthorpe', 'British Steel', 'Reino Unido', 53.58, -0.62, 'I', 0, '', 'Inglaterra. British Steel fue nacionalizada en julio de 2026'],
+  ['Taranto', "Acciaierie d'Italia", 'Italia', 40.50, 17.20, 'I', 8, '', 'Apulia'],
   ['Cremona', 'Arvedi', 'Italia', 45.14, 10.08, 'E', 0, '', 'Proceso ESP de laminación sin fin'],
   ['Asturias', 'ArcelorMittal', 'España', 43.55, -5.73, 'I', 0, 'arcelormittal', 'Gijón y Avilés'],
   ['Sestao', 'ArcelorMittal', 'España', 43.31, -3.00, 'E', 0, 'arcelormittal', 'País Vasco'],
   ['Castellbisbal', 'Celsa', 'España', 41.47, 1.98, 'E', 0, '', 'Barcelona'],
   ['Luleå', 'SSAB', 'Suecia', 65.57, 22.20, 'I', 2.3, 'ssab', ''],
-  ['Oxelösund', 'SSAB', 'Suecia', 58.67, 17.12, 'I', 1.5, 'ssab', 'En reconversión a horno eléctrico'],
+  ['Oxelösund', 'SSAB', 'Suecia', 58.67, 17.12, 'I', 1.5, 'ssab', ''],
   ['Raahe', 'SSAB', 'Finlandia', 64.65, 24.42, 'I', 2.6, 'ssab', ''],
   ['Třinec', 'Třinecké železárny', 'Chequia', 49.67, 18.67, 'I', 0, '', ''],
   ['Košice', 'U.S. Steel', 'Eslovaquia', 48.62, 21.19, 'I', 4.5, 'ussteel', ''],
@@ -117,8 +117,8 @@ S.acerias = [
   ['Temirtau', 'Qarmet', 'Kazajistán', 50.05, 72.97, 'I', 0, '', 'Antes ArcelorMittal Temirtau'],
 
   /* Oriente Medio y África */
-  ['Mobarakeh', 'Mobarakeh Steel', 'Irán', 32.35, 51.45, 'D', 7, '', 'Isfahán'],
-  ['Juzestán', 'Khouzestan Steel', 'Irán', 31.25, 48.65, 'D', 0, '', 'Ahvaz'],
+  ['Mobarakeh', 'Mobarakeh Steel', 'Irán', 32.35, 51.45, 'D', 7, '', 'Isfahán. Dañada por bombardeos en marzo de 2026; en noviembre producía ya cerca de sus niveles previos'],
+  ['Juzestán', 'Khouzestan Steel', 'Irán', 31.25, 48.65, 'D', 0, '', 'Ahvaz. Dañada por bombardeos en marzo de 2026; en noviembre producía ya cerca de sus niveles previos'],
   ['Zob Ahan', 'Esfahan Steel', 'Irán', 32.42, 51.30, 'I', 0, '', 'Isfahán'],
   ['Jubail', 'Hadeed (SABIC)', 'Arabia Saudita', 27.05, 49.57, 'D', 6, '', ''],
   ['Abu Dabi', 'EMSTEEL', 'Emiratos Árabes Unidos', 24.33, 54.47, 'D', 3.5, '', ''],
@@ -220,3 +220,22 @@ S.acerias = [
   ['Whyalla', 'Whyalla Steelworks', 'Australia', -33.03, 137.60, 'I', 0, '', 'Australia Meridional. En administración estatal desde 2025'],
   ['Glenbrook', 'New Zealand Steel', 'Nueva Zelanda', -37.20, 174.73, 'M', 0, '', 'Grupo BlueScope']
 ];
+
+/* Estado de operación, revisado a diciembre de 2026. Solo llevan estado las que no operan con normalidad; las demás operan.
+   p = parada: no produce acero.  r = en reconversión: dejó de producir acero mientras se construye la ruta nueva.
+   a = en arranque: acería nueva que aún no produce, en un sitio que ya opera.  v = opera en parte.
+   En el mapa, «Solo activas» oculta las p y las r. Las minas usan las mismas letras (S.estadoMinas). */
+S.estadoCorte = 'diciembre de 2026';
+S.estadoAcerias = {
+  'Centro Industrial Pesquería': ['a', 'La acería nueva arranca a inicios de 2027; la laminación y el acabado ya operan'],
+  'Siderúrgicas 1 y 2': ['p', 'Sin producir desde 2023. Se subastó en septiembre de 2026, pero la venta no ha concluido'],
+  'Dearborn Works': ['p', 'El alto horno y la acería están parados desde julio de 2025; el acabado sigue operando'],
+  'Sidor': ['v', 'Opera al mínimo: en 2025 produjo unas 41 mil toneladas, alrededor del 1% de su capacidad'],
+  'Port Talbot': ['r', 'Dejó de producir acero al cerrar sus altos hornos en 2024; el horno eléctrico arranca a fines de 2027'],
+  'Taranto': ['p', 'Apaga sus altos hornos desde el 3 de noviembre de 2026, tras el fallo de la Corte de Casación que cerró el área caliente'],
+  'Oxelösund': ['r', 'Su alto horno cerró el 19 de octubre de 2026; el horno eléctrico arranca en el segundo trimestre de 2027'],
+  'Kryvyi Rih': ['p', 'ArcelorMittal la puso en paro en frío en diciembre de 2026, de la mina al acero, sin fecha de reinicio'],
+  'Zaporizhstal': ['p', 'Detuvo toda su producción tras un ataque con misiles el 9 de diciembre de 2026'],
+  'El Hadjar': ['p', 'Su alto horno está parado; lamina semiterminados comprados mientras el gobierno define su relanzamiento'],
+  'Whyalla': ['p', 'Su alto horno cerró de forma definitiva en septiembre de 2026']
+};

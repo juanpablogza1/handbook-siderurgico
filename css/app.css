@@ -631,3 +631,15 @@ a.po-tr:active{background:var(--s2)}
 .mgm.app svg{fill:var(--t1200)}
 .iv-pl{margin:10px 0 2px}
 .tiles.pd-t{margin-top:12px}
+
+/* Mapa: plantas activas o todas (1.19) */
+.mley{flex-wrap:wrap;row-gap:6px;max-width:calc(100% - 20px)}
+.mley i.o{width:10px;height:10px;border-radius:50%;border:2px solid #a7b2bc;box-sizing:border-box;background:#141b22}
+.seg.mact{margin:12px 0 0}
+.mactn{margin:7px 2px 0;font-size:13px;line-height:1.35}
+.mcard.off,.mcard.mina.off{border-left-color:#a7b2bc}
+.rows .rt.off{color:#ffb4a8;font-weight:650}
+.pd-est{margin:12px 0 2px;font-size:14.5px;line-height:1.45}
+.pd-est.off{border-left-color:var(--bad)}
+.pd-est p{margin:0}
+.pd-est p+p{margin-top:5px}

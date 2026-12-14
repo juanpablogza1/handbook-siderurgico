@@ -5,10 +5,25 @@
   function px(lon) { return (lon + 180) * 100; }
   function py(lat) { return Y0 - R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
 
-  var COL = { mar: '#141b22', tierra: '#27333d', borde: '#3d4b56', camino: '#77838d', via: '#35d0ff', planta: '#ff3b30', tenue: '#7d4a48', mina: '#ffc53d', minaTenue: '#6f6138' };
-  var KM = 'sid.mapaMinas';
+  var COL = { mar: '#141b22', tierra: '#27333d', borde: '#3d4b56', camino: '#77838d', via: '#35d0ff', planta: '#ff3b30', tenue: '#7d4a48', mina: '#ffc53d', minaTenue: '#6f6138',
+    off: '#a7b2bc', offTenue: '#56636e' };
+  var KM = 'sid.mapaMinas', KA = 'sid.mapaActivas';
   function leerMinas() { try { return localStorage.getItem(KM) !== '0'; } catch (e) { return true; } }
   function guardarMinas(v) { try { localStorage.setItem(KM, v ? '1' : '0'); } catch (e) {} }
+  function leerActivas() { try { return localStorage.getItem(KA) !== '0'; } catch (e) { return true; } }     // por omisión, solo activas
+  function guardarActivas(v) { try { localStorage.setItem(KA, v ? '1' : '0'); } catch (e) {} }
+
+  /* Estado de operación de un sitio del mapa ('a' acería o 'm' mina, índice). null = opera con normalidad.
+     off = hoy no produce (parada o en reconversión): esas se ocultan con «Solo activas». */
+  var EST = { p: 'Parada', r: 'En reconversión', a: 'Acería en arranque', v: 'Opera en parte' };
+  function estado(t, i) {
+    var a = t === 'm' ? (S.minas || [])[i] : S.acerias[i], m = t === 'm' ? S.estadoMinas : S.estadoAcerias, x = a && m && m[a[0]];
+    return x ? { e: x[0], tag: EST[x[0]] || '', t: x[1], off: x[0] === 'p' || x[0] === 'r' } : null;
+  }
+  function etiquetaEst(x) { return x ? '<i class="' + (x.off ? 'off' : 'obra') + '">' + x.tag + '</i>' : ''; }
+  S.estadoDe = estado;
+  S.estadoTag = etiquetaEst;
+  S.activa = function (t, i) { var x = estado(t, i); return !x || !x.off; };
   var REG = [['Mundo', -125, 155, -42, 68], ['México', -118, -86, 14, 33], ['Norteamérica', -128, -62, 14, 55], ['Sudamérica', -82, -34, -40, 12],
     ['Europa', -11, 45, 35, 68], ['Oriente Medio y África', -18, 62, -36, 40], ['India', 67, 90, 7, 31], ['China', 97, 126, 19, 45],
     ['Japón y Corea', 124, 146, 30, 45], ['Asia-Pacífico', 95, 178, -42, 25]];
@@ -47,17 +62,21 @@
   /* foco (opcional): { n: nombre de la planta, s: [['a' | 'm', índice], …] } abre el mapa sobre esos sitios */
   S.vistaMapa = function (emp, foco) {
     var e = null; if (emp) S.empresas.forEach(function (x) { if (x.id === emp) e = x; });
-    var n = S.acerias.length;
-    var h = '<p class="lead" style="margin-bottom:10px">' + (foco ? 'Ubicación aproximada de ' + foco.n + (foco.s.length > 1 ? ', en ' + foco.s.length + ' sitios' : '') + '. Arrastra para mover y pellizca para acercar.' : e ? 'Acerías de ' + e.n + ' en rojo vivo; las demás, atenuadas.' : n + ' acerías y ' + (S.minas || []).length + ' minas de hierro. Arrastra para mover y pellizca para acercar.') + '</p>' +
+    var nA = 0, nM = 0;
+    S.acerias.forEach(function (a, i) { if (S.activa('a', i)) nA++; });
+    (S.minas || []).forEach(function (m, i) { if (S.activa('m', i)) nM++; });
+    var h = '<p class="lead" style="margin-bottom:10px">' + (foco ? 'Ubicación aproximada de ' + foco.n + (foco.s.length > 1 ? ', en ' + foco.s.length + ' sitios' : '') + '. Arrastra para mover y pellizca para acercar.' : e ? 'Acerías de ' + e.n + ' en rojo vivo; las demás, atenuadas.' : nA + ' acerías y ' + nM + ' minas de hierro en operación. Arrastra para mover y pellizca para acercar.') + '</p>' +
       '<div class="presets" id="mreg">' + REG.map(function (r, i) { return '<button type="button" data-i="' + i + '">' + r[0] + '</button>'; }).join('') + '</div>' +
       '<div class="mapa"><canvas id="mcv" aria-label="Mapa mundial de acerías"></canvas>' +
       '<div class="mz"><button type="button" data-z="1" aria-label="Acercar">+</button><button type="button" data-z="-1" aria-label="Alejar">−</button></div>' +
-      '<div class="mley"><span><i class="p"></i>Acería</span><span id="mleym"><i class="m"></i>Mina</span><span><i class="v"></i>Ferrocarril</span><span><i class="c"></i>Carretera</span></div>' +
+      '<div class="mley"><span><i class="p"></i>Acería</span><span id="mleym"><i class="m"></i>Mina</span><span id="mleyo"><i class="o"></i>Inactiva</span><span><i class="v"></i>Ferrocarril</span><span><i class="c"></i>Carretera</span></div>' +
       '<div class="mst" id="mst">Cargando mapa…</div></div>' +
+      '<div class="seg mact" id="mact" role="group" aria-label="Qué plantas mostrar"><button type="button" data-a="1">Solo activas</button><button type="button" data-a="0">Todas</button></div>' +
+      '<p class="small mactn" id="mactn"></p>' +
       '<label class="msw"><span><i class="m"></i>Minas de mineral de hierro</span><input type="checkbox" id="mmin"' + (leerMinas() ? ' checked' : '') + '><b></b></label>' +
-      '<div class="presets" id="mrut"><button type="button" data-r="" class="on">Todas</button>' + Object.keys(S.rutas).map(function (k) { return '<button type="button" data-r="' + k + '">' + S.rutas[k][0] + '</button>'; }).join('') + '</div>' +
+      '<div class="presets" id="mrut"><button type="button" data-r="" class="on">Todas las rutas</button>' + Object.keys(S.rutas).map(function (k) { return '<button type="button" data-r="' + k + '">' + S.rutas[k][0] + '</button>'; }).join('') + '</div>' +
       '<div id="minfo"></div><div id="mlist"></div>' +
-      '<p class="small" style="margin-top:14px">Selección de acerías y minas principales, no un inventario completo: en el mundo operan más de mil acerías. Ubicación aproximada y capacidades nominales, a ' + S.aceriasCorte + '. Países, carreteras y vías: Natural Earth. El mapa muestra carreteras principales, no calles.</p>';
+      '<p class="small" style="margin-top:14px">Selección de acerías y minas principales, no un inventario completo: en el mundo operan más de mil acerías. Ubicación aproximada y capacidades nominales, a ' + S.aceriasCorte + '; estado de operación, a ' + S.estadoCorte + '. Países, carreteras y vías: Natural Earth. El mapa muestra carreteras principales, no calles.</p>';
     return { title: foco ? 'Mapa: ' + foco.n : e ? 'Mapa: ' + e.n : 'Mapa de acerías', html: h, after: function (root) { montar(root, emp, foco); } };
   };
 
@@ -66,9 +85,12 @@
     var info = root.querySelector('#minfo'), list = root.querySelector('#mlist');
     var W = 0, H = 0, dpr = 1, cx = 18000, cy = py(20), k = 0.01, kMin = 0.005, kMax = 1.6;
     var ruta = '', sel = -1, raf = 0, moving = false, listT = 0;
-    var P = S.acerias.map(function (a, i) { return { i: i, k: 'p', a: a, x: px(a[4]), y: py(a[3]), mine: !emp || a[7] === emp }; });
-    var Q = (S.minas || []).map(function (a, i) { return { i: P.length + i, k: 'm', a: a, x: px(a[4]), y: py(a[3]), mine: !emp || a[6] === emp }; });
-    var ALL = P.concat(Q), verMinas = leerMinas();
+    var P = S.acerias.map(function (a, i) { var x = estado('a', i); return { i: i, k: 'p', a: a, x: px(a[4]), y: py(a[3]), mine: !emp || a[7] === emp, est: x, off: !!(x && x.off) }; });
+    var Q = (S.minas || []).map(function (a, i) { var x = estado('m', i); return { i: P.length + i, k: 'm', a: a, x: px(a[4]), y: py(a[3]), mine: !emp || a[6] === emp, est: x, off: !!(x && x.off) }; });
+    var ALL = P.concat(Q), verMinas = leerMinas(), activas = leerActivas(), eN = '';
+    if (emp) S.empresas.forEach(function (x) { if (x.id === emp) eN = x.n; });
+    /* Si todas las acerías de la empresa están inactivas, esta vista las muestra todas (no cambia la preferencia) */
+    if (emp && activas && P.some(function (p) { return p.mine; }) && P.every(function (p) { return !p.mine || p.off; })) activas = false;
     function capDe(p) { return (p.k === 'm' ? p.a[5] : p.a[6]) || 0; }
 
     function size() {
@@ -88,7 +110,7 @@
       var x1 = px(lo1), x2 = px(lo2), y1 = py(la2), y2 = py(la1);
       k = Math.min(W / (x2 - x1), H / (y2 - y1)); cx = (x1 + x2) / 2; cy = (y1 + y2) / 2; clamp(); paint();
     }
-    function vis(p) { return p.k === 'm' ? verMinas : (!ruta || p.a[5] === ruta); }
+    function vis(p) { return (!activas || !p.off) && (p.k === 'm' ? verMinas : (!ruta || p.a[5] === ruta)); }
     function sx(p) { return (p.x - cx) * k + W / 2; }
     function sy(p) { return (p.y - cy) * k + H / 2; }
     function rad(p) { var c = p.a[6], z = k / kMin; return (p.k === 'm' ? 4.6 : c >= 8 ? 6.5 : c >= 3 ? 5 : 4) * (z < 1.6 ? 0.55 : z < 4 ? 0.75 : 1); }
@@ -109,20 +131,27 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       var inview = [], minasVista = [];
-      if (verMinas) Q.forEach(function (p) {
-        var x = sx(p), y = sy(p); if (x < -10 || y < -10 || x > W + 10 || y > H + 10) return;
-        var r = rad(p) * (p.mine ? 1.15 : 0.8);
-        ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
-        ctx.fillStyle = p.mine ? COL.mina : COL.minaTenue; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#2b2205'; ctx.stroke();
-        if (p.mine) minasVista.push(p);
+      /* Inactivas (solo con «Todas»): huecas y en gris, debajo de las activas */
+      [true, false].forEach(function (off) {
+        Q.forEach(function (p) {
+          if (!vis(p) || p.off !== off) return;
+          var x = sx(p), y = sy(p); if (x < -10 || y < -10 || x > W + 10 || y > H + 10) return;
+          var r = rad(p) * (p.mine ? 1.15 : 0.8);
+          ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath();
+          if (off) { ctx.fillStyle = COL.mar; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = p.mine ? COL.off : COL.offTenue; ctx.stroke(); }
+          else { ctx.fillStyle = p.mine ? COL.mina : COL.minaTenue; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#2b2205'; ctx.stroke(); }
+          if (p.mine) minasVista.push(p);
+        });
       });
-      [false, true].forEach(function (front) {
+      [[false, true], [false, false], [true, true], [true, false]].forEach(function (o) {
+        var front = o[0], off = o[1];
         P.forEach(function (p) {
-          if (!vis(p) || p.mine !== front) return;
+          if (!vis(p) || p.mine !== front || p.off !== off) return;
           var x = sx(p), y = sy(p); if (x < -10 || y < -10 || x > W + 10 || y > H + 10) return;
           var r = rad(p) * (front ? 1 : 0.7);
-          ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = front ? COL.planta : COL.tenue; ctx.fill();
-          ctx.lineWidth = 1.2; ctx.strokeStyle = front ? '#2a0806' : '#1b232b'; ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, y, off ? Math.max(2.2, r - 0.6) : r, 0, 6.2832);
+          if (off) { ctx.fillStyle = COL.mar; ctx.fill(); ctx.lineWidth = front ? 1.8 : 1.3; ctx.strokeStyle = front ? COL.off : COL.offTenue; ctx.stroke(); }
+          else { ctx.fillStyle = front ? COL.planta : COL.tenue; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = front ? '#2a0806' : '#1b232b'; ctx.stroke(); }
           if (front) inview.push(p);
         });
       });
@@ -140,7 +169,7 @@
           var b = [x - 2, y - 8, x + w + 2, y + 8];
           if (boxes.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; })) return;
           boxes.push(b);
-          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,27,34,.9)'; ctx.strokeText(t, x, y); ctx.fillStyle = p.k === 'm' ? '#ffe7a8' : '#fff'; ctx.fillText(t, x, y);
+          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,27,34,.9)'; ctx.strokeText(t, x, y); ctx.fillStyle = p.off ? '#aab4bd' : p.k === 'm' ? '#ffe7a8' : '#fff'; ctx.fillText(t, x, y);
         });
       }
       clearTimeout(listT); listT = setTimeout(function () { lista(inview, minasVista); }, 180);
@@ -156,29 +185,33 @@
     function card() {
       if (sel < 0) { info.innerHTML = ''; return; }
       var emp2 = null;
+      var es = ALL[sel].est, et = es ? '<p class="mest">' + es.t + '.</p>' : '', oc = es && es.off ? ' off' : '';
       if (ALL[sel].k === 'm') {
         var m = ALL[sel].a; if (m[6]) S.empresas.forEach(function (x) { if (x.id === m[6]) emp2 = x; });
-        info.innerHTML = '<div class="mcard mina"><b>' + m[0] + '</b><span class="u">' + m[1] + ' · ' + m[2] + '</span>' +
-          '<div class="tags"><i>Mina de hierro</i>' + (m[5] ? '<i>≈ ' + m[5] + ' Mt/año de mineral</i>' : '') + '</div>' +
+        info.innerHTML = '<div class="mcard mina' + oc + '"><b>' + m[0] + '</b><span class="u">' + m[1] + ' · ' + m[2] + '</span>' +
+          '<div class="tags">' + etiquetaEst(es) + '<i>Mina de hierro</i>' + (m[5] ? '<i>≈ ' + m[5] + ' Mt/año de mineral</i>' : '') + '</div>' + et +
           (m[7] ? '<p>' + m[7] + '.</p>' : '') + '<div class="macc">' + gmaps(m[0], '', m[2], 'mina', m[7]) + detalle('m', ALL[sel].i - P.length) + (emp2 ? '<a class="mlk" href="#/industria/' + emp2.id + '">Ver ' + emp2.n + '</a>' : '') + '</div></div>';
         return;
       }
       var a = S.acerias[sel]; if (a[7]) S.empresas.forEach(function (x) { if (x.id === a[7]) emp2 = x; });
-      info.innerHTML = '<div class="mcard"><b>' + a[0] + '</b><span class="u">' + a[1] + ' · ' + a[2] + '</span>' +
-        '<div class="tags"><i>' + S.rutas[a[5]][0] + '</i>' + (a[6] ? '<i>' + capTxt(a) + '</i>' : '') + '</div>' +
+      info.innerHTML = '<div class="mcard' + oc + '"><b>' + a[0] + '</b><span class="u">' + a[1] + ' · ' + a[2] + '</span>' +
+        '<div class="tags">' + etiquetaEst(es) + '<i>' + S.rutas[a[5]][0] + '</i>' + (a[6] ? '<i>' + capTxt(a) + '</i>' : '') + '</div>' + et +
         (a[8] ? '<p>' + a[8] + '.</p>' : '') + '<div class="macc">' + gmaps(a[0], a[1], a[2], '', a[8]) + detalle('a', sel) +
         (emp2 ? '<a class="mlk" href="#/industria/' + emp2.id + '">Ver ' + emp2.n + '</a>' : '') + '</div></div>';
     }
     function lista(inview, minas) {
       if (!list.isConnected) return;
-      var a = inview.slice().sort(function (p, q) { return (q.a[6] || 0) - (p.a[6] || 0) || p.a[0].localeCompare(q.a[0], 'es'); });
-      list.innerHTML = '<h3>En esta vista <span class="small" style="font-weight:500">· ' + a.length + (a.length === 1 ? ' acería' : ' acerías') + '</span></h3>' +
+      function orden(p, q) { return (p.off - q.off) || capDe(q) - capDe(p) || p.a[0].localeCompare(q.a[0], 'es'); }     // inactivas al final
+      function cuenta(n, uno, varios, arr) { var o = arr.filter(function (p) { return p.off; }).length; return n + (n === 1 ? uno : varios) + (o ? ', ' + o + (o === 1 ? ' inactiva' : ' inactivas') : ''); }
+      function rt(p, txt) { return p.off ? '<span class="rt off">' + p.est.tag + '</span>' : '<span class="rt">' + txt + '</span>'; }
+      var a = inview.slice().sort(orden);
+      list.innerHTML = '<h3>En esta vista <span class="small" style="font-weight:500">· ' + cuenta(a.length, ' acería', ' acerías', a) + '</span></h3>' +
         (a.length ? '<ul class="rows">' + a.slice(0, 30).map(function (p) {
-          return '<li><a href="#" data-p="' + p.i + '"><span class="gr"><span class="tt">' + p.a[0] + '</span><span class="ss">' + p.a[1] + ' · ' + p.a[2] + '</span></span><span class="rt">' + (capTxt(p.a).replace('/año', '') || S.rutas[p.a[5]][0]) + '</span></a></li>';
+          return '<li><a href="#" data-p="' + p.i + '"><span class="gr"><span class="tt">' + p.a[0] + '</span><span class="ss">' + p.a[1] + ' · ' + p.a[2] + '</span></span>' + rt(p, capTxt(p.a).replace('/año', '') || S.rutas[p.a[5]][0]) + '</a></li>';
         }).join('') + '</ul>' + (a.length > 30 ? '<p class="small">Acerca el mapa para ver el resto.</p>' : '') : '<p class="small">Ninguna acería con ese filtro en esta zona.</p>') +
-        (minas && minas.length ? '<h3>Minas en esta vista <span class="small" style="font-weight:500">· ' + minas.length + '</span></h3><ul class="rows">' +
-          minas.slice().sort(function (p, q) { return capDe(q) - capDe(p) || p.a[0].localeCompare(q.a[0], 'es'); }).slice(0, 20).map(function (p) {
-            return '<li><a href="#" data-p="' + p.i + '"><span class="gr"><span class="tt">' + p.a[0] + '</span><span class="ss">' + p.a[1] + ' · ' + p.a[2] + '</span></span><span class="rt">' + (p.a[5] ? '≈ ' + p.a[5] + ' Mt' : 'Mina') + '</span></a></li>';
+        (minas && minas.length ? '<h3>Minas en esta vista <span class="small" style="font-weight:500">· ' + cuenta(minas.length, '', '', minas) + '</span></h3><ul class="rows">' +
+          minas.slice().sort(orden).slice(0, 20).map(function (p) {
+            return '<li><a href="#" data-p="' + p.i + '"><span class="gr"><span class="tt">' + p.a[0] + '</span><span class="ss">' + p.a[1] + ' · ' + p.a[2] + '</span></span>' + rt(p, p.a[5] ? '≈ ' + p.a[5] + ' Mt' : 'Mina') + '</a></li>';
           }).join('') + '</ul>' + (minas.length > 20 ? '<p class="small">Acerca el mapa para ver el resto.</p>' : '') : '');
     }
     function pick(i, center) {
@@ -236,9 +269,31 @@
       paint();
     });
     var sw = root.querySelector('#mmin'), ley = root.querySelector('#mleym');
-    function minasUI() { ley.style.display = verMinas ? '' : 'none'; }
+    function minasUI() { ley.style.display = verMinas ? '' : 'none'; actUI(); }
     sw.addEventListener('change', function () {
       verMinas = sw.checked; guardarMinas(verMinas); minasUI();
+      if (sel >= 0 && !vis(ALL[sel])) { sel = -1; card(); }
+      paint();
+    });
+    /* Solo activas / Todas. La nota de abajo cuenta las inactivas: las de la empresa si el mapa es de una empresa */
+    var seg = root.querySelector('#mact'), actn = root.querySelector('#mactn'), leyo = root.querySelector('#mleyo');
+    function actUI() {
+      var bs = seg.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++) { var on = (bs[i].dataset.a === '1') === activas; bs[i].classList.toggle('on', on); bs[i].setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      leyo.style.display = activas ? 'none' : '';
+      var oa = P.filter(function (p) { return p.off && p.mine; }), om = verMinas ? Q.filter(function (p) { return p.off && p.mine; }) : [];
+      var na = oa.length, nm = om.length, n = na + nm, cod = {};
+      oa.concat(om).forEach(function (p) { cod[p.est.e] = 1; });
+      var partes = [na ? na + (na === 1 ? ' acería' : ' acerías') : '', nm ? nm + (nm === 1 ? ' mina' : ' minas') : ''].filter(Boolean).join(' y ');
+      var por = n === 1 ? oa.concat(om)[0].est.tag.toLowerCase() : cod.p && cod.r ? 'paradas o en reconversión' : cod.r ? 'en reconversión' : 'paradas';
+      var de = eN ? ' de ' + eN : '';
+      actn.textContent = !n ? 'Todas las plantas' + de + ' en el mapa operan hoy.'
+        : activas ? (n === 1 ? 'Se oculta ' : 'Se ocultan ') + partes + de + ' que hoy no ' + (n === 1 ? 'opera' : 'operan') + ' (' + por + ').'
+        : (n === 1 ? 'La planta' + de + ' que hoy no opera se ve hueca, en gris.' : 'Las ' + n + ' plantas' + de + ' que hoy no operan se ven huecas, en gris.');
+    }
+    seg.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      activas = b.dataset.a === '1'; guardarActivas(activas); actUI();
       if (sel >= 0 && !vis(ALL[sel])) { sel = -1; card(); }
       paint();
     });
@@ -262,6 +317,7 @@
     if (foco && foco.s.length) {
       var ids = foco.s.map(function (f) { return f[0] === 'm' ? P.length + f[1] : f[1]; });
       if (foco.s.some(function (f) { return f[0] === 'm'; }) && !verMinas) { verMinas = true; sw.checked = true; minasUI(); }   // solo en esta vista; no cambia la preferencia
+      if (activas && ids.some(function (i) { return ALL[i].off; })) { activas = false; actUI(); }                          // igual: una planta inactiva se ve
       if (ids.length === 1) pick(ids[0], true);
       else {
         var lo1 = 999, lo2 = -999, la1 = 999, la2 = -999;
@@ -274,6 +330,6 @@
       if (!paths) paths = { paises: new Path2D(S.mapaPaises), vias: new Path2D(S.mapaVias), caminos: new Path2D(S.mapaCaminos), caminos2: new Path2D(S.mapaCaminos2) };
       st.style.display = 'none'; paint();
     }, function () { st.textContent = 'No se pudo cargar el mapa base. Revisa la conexión y vuelve a abrir esta pantalla.'; });
-    S._mapa = { fit: fit, pick: pick, state: function () { return { cx: cx, cy: cy, k: k, kMin: kMin, sel: sel, W: W, H: H, minas: verMinas, nP: P.length }; } };
+    S._mapa = { fit: fit, pick: pick, state: function () { return { cx: cx, cy: cy, k: k, kMin: kMin, sel: sel, W: W, H: H, minas: verMinas, activas: activas, nP: P.length }; } };
   }
 })();
