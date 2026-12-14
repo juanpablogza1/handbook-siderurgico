@@ -19,6 +19,7 @@
   }
   function puntos(e) { return rutas(e).map(function (k) { return '<span><i class="iv-pt" style="background:' + S.rutas[k][1] + '"></i>' + S.rutas[k][0] + '</span>'; }).join(''); }
   function fila(href, tt, ss, rt) { return '<li><a href="' + href + '"><span class="gr"><span class="tt">' + tt + '</span>' + (ss ? '<span class="ss">' + ss + '</span>' : '') + '</span>' + (rt ? '<span class="rt">' + rt + '</span>' : '') + '<i class="chev"></i></a></li>'; }
+  function plantas() { return S.plantasCuenta ? '<ul class="rows iv-pl">' + fila('#/industria/plantas', 'Plantas y minas', 'Busca cualquier planta y ve su detalle', S.plantasCuenta()) + '</ul>' : ''; }
   function cadena() { return '<h3>Cadena de suministro</h3><ul class="rows">' + emp('ca').map(function (e) { return fila('#/industria/' + e.id, e.n, e.res); }).join('') + '</ul>'; }
   function nota() { return '<p class="nota">Datos corporativos a ' + S.ind.corte + '. Producción de acero crudo 2025 según la World Steel Association.</p>'; }
 
@@ -67,7 +68,7 @@
 
   /* Vista 1: tablero */
   function tablero() {
-    return hero() +
+    return hero() + plantas() +
       '<div class="iv-kpi"><b>1 849</b><span>millones de toneladas de acero crudo en 2025</span></div>' + reparto() + accesos() + (S.preciosTile ? '<div class="pz-wrap">' + S.preciosTile() + '</div>' : '') +
       '<h3>México y Grupo Techint</h3><div class="iv-car">' + emp('mx').map(tarjetaMx).join('') + '</div>' +
       '<h3>Jugadores globales</h3><div class="iv-car">' + emp('gl').map(tarjetaGl).join('') + '</div>' + cadena() + nota();
@@ -76,7 +77,7 @@
   /* Vista 2: barras */
   function barras() {
     var max = S.ranking[0][3];
-    return '<div class="iv-pills"><a href="#/industria/mapa">Mapa</a><a href="#/industria/ranking">Ranking</a><a href="#/industria/panorama">Panorama</a></div>' +
+    return '<div class="iv-pills"><a href="#/industria/mapa">Mapa</a><a href="#/industria/plantas">Plantas</a><a href="#/industria/ranking">Ranking</a><a href="#/industria/panorama">Panorama</a></div>' +
       '<h3 style="margin-top:14px">Producción 2025 por empresa <span class="small" style="font-weight:500">· Mt</span></h3>' +
       '<div class="iv-leg">' + Object.keys(REG).map(function (k) { return '<span><i style="background:' + REG[k][1] + '"></i>' + REG[k][0] + '</span>'; }).join('') + '</div>' +
       '<div class="iv-bars">' + S.ranking.map(function (r) {
@@ -128,7 +129,7 @@
     return '<p class="lead" style="margin-bottom:8px">Los 25 mayores productores de 2025. El área de cada bloque es su producción en Mt.</p>' +
       '<div class="iv-tm">' + cells + '</div>' +
       '<div class="iv-leg" style="margin-top:10px">' + Object.keys(REG).map(function (k) { return '<span><i style="background:' + REG[k][1] + '"></i>' + REG[k][0] + '</span>'; }).join('') + (rs.some(function (r) { return !r[4]; }) ? '<span><i style="background:#55646f"></i>Sin ficha</span>' : '') + '</div>' +
-      hero(true) + accesos() +
+      hero(true) + plantas() + accesos() +
       '<h3>México y Grupo Techint</h3><div class="iv-grid">' + emp('mx').map(tarjetaMx).join('') + '</div>' +
       '<h3>Globales sin cifra propia en el ranking</h3><ul class="rows">' + emp('gl').filter(function (e) { return !mt(e.id); }).map(function (e) { return fila('#/industria/' + e.id, e.n, e.res); }).join('') + '</ul>' + cadena() + nota();
   }

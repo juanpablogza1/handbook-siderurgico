@@ -14,7 +14,7 @@
     var h = '<div class="hero"><h2>Del mineral al acero terminado</h2>' +
       '<p class="lead" style="margin:0">Manual de bolsillo de la industria siderúrgica: procesos animados, química, normas y empresas.</p>' +
       '<div class="escala" aria-hidden="true"></div><div class="escala-n"><span>Ambiente</span><span>700 °C</span><span>1 000</span><span>1 250</span><span>1 550 °C</span></div>' +
-      '<input class="search" id="q" type="search" placeholder="Buscar proceso, norma, grado o empresa" autocomplete="off" aria-label="Buscar"></div>' +
+      '<input class="search" id="q" type="search" placeholder="Buscar proceso, norma, grado, empresa o planta" autocomplete="off" aria-label="Buscar"></div>' +
       '<div id="res"></div><div id="home">' +
       S.inicioTablero() +
       '<ul class="rows" style="margin-top:18px">' +
@@ -28,23 +28,31 @@
         if (t.length < 2) { res.innerHTML = ''; home.hidden = false; return; }
         home.hidden = true;
         var r = S.buscar(t);
-        res.innerHTML = r.length ? '<ul class="rows" style="margin-top:14px">' + r.map(function (x) { return row(x[0], x[1], x[2], x[3]); }).join('') + '</ul>' : '<p class="lead" style="margin-top:16px">Sin resultados para «' + esc(q.value) + '». Prueba con otra palabra: un proceso, un grado (4140), una norma (A36) o una empresa.</p>';
+        res.innerHTML = r.length ? '<ul class="rows" style="margin-top:14px">' + r.map(function (x) { return row(x[0], x[1], x[2], x[3]); }).join('') + '</ul>' : '<p class="lead" style="margin-top:16px">Sin resultados para «' + esc(q.value) + '». Prueba con otra palabra: un proceso, un grado (4140), una norma (A36), una empresa o una planta.</p>';
       });
     } };
   };
 
+  /* Cada resultado lleva un puntaje: 3 si una palabra del título empieza con lo buscado, 2 si el título lo contiene,
+     1 si solo aparece en el texto. Se ordena por puntaje y, a igual puntaje, por sección. */
   S.buscar = function (t) {
     var out = [];
     function hit(s) { return S.norm(s).indexOf(t) >= 0; }
-    S.procesos.forEach(function (p) { if (hit(p.t + ' ' + p.r + ' ' + p.sal)) out.push(['#/procesos/' + p.id, p.t, p.r, 'Proceso']); });
-    S.normas.forEach(function (n) { if (hit(n.org + ' ' + n.cod + ' ' + n.t + ' ' + n.usos + ' ' + (n.eq || '') + ' ' + n.gr.map(function (g) { return g[0]; }).join(' '))) out.push(['#/normas/' + n.id, S.normaNombre(n), n.t, 'Norma']); });
-    S.grados.forEach(function (g) { if (hit(g.n + ' ' + g.std + ' ' + g.fam + ' ' + g.u)) out.push(['#/quimica/grados/' + g.id, g.n, g.fam, 'Grado']); });
-    S.elementos.forEach(function (e) { if (hit(e.n + ' ' + e.res) || S.norm(e.s) === t) out.push(['#/quimica/elementos/' + e.s, e.n + ' (' + e.s + ')', e.res, 'Elemento']); });
-    S.empresas.forEach(function (e) { var pl = (S.plantas && S.plantas[e.id] || []).map(function (p) { return typeof p === 'string' ? p : p.join(' '); }).join(' '); var cs = S.clientes && S.clientes[e.id] ? S.clientes[e.id].seg.map(function (g) { return g[0] + ' ' + g[2].join(' '); }).join(' ') : ''; pl += ' ' + cs; if (hit(e.n + ' ' + e.res + ' ' + e.pais + ' ' + e.esp.join(' ') + ' ' + pl)) out.push(['#/industria/' + e.id, e.n, e.res, 'Empresa']); });
-    Object.keys(S.fab || {}).forEach(function (id) { var f = S.fab[id]; if (hit(f.join(' '))) out.push(['#/procesos/fabricantes/' + id, f[0], f[1], 'Fabricante']); });
-    if ((S.acerias || []).some(function (a) { return hit(a[0] + ' ' + a[2]); })) out.push(['#/industria/mapa', 'Mapa de acerías', 'Plantas principales del mundo', 'Mapa']);
-    S.glosario.forEach(function (g) { if (hit(g[0] + ' ' + g[1])) out.push(['#/inicio/glosario', g[0], g[1], 'Glosario']); });
-    return out.slice(0, 40);
+    function nota(tt) {
+      var n = ' ' + S.norm(String(tt).replace(/<[^>]+>/g, '')).replace(/[^a-z0-9]+/g, ' ') + ' ', q = t.replace(/[^a-z0-9]+/g, ' ').trim();
+      return q && n.indexOf(' ' + q) >= 0 ? 3 : n.indexOf(q) >= 0 ? 2 : 1;
+    }
+    function add(r) { r[4] = Math.max(r[4] || 0, nota(r[1])); r[5] = out.length; out.push(r); }
+    S.procesos.forEach(function (p) { if (hit(p.t + ' ' + p.r + ' ' + p.sal)) add(['#/procesos/' + p.id, p.t, p.r, 'Proceso']); });
+    S.normas.forEach(function (n) { if (hit(n.org + ' ' + n.cod + ' ' + n.t + ' ' + n.usos + ' ' + (n.eq || '') + ' ' + n.gr.map(function (g) { return g[0]; }).join(' '))) add(['#/normas/' + n.id, S.normaNombre(n), n.t, 'Norma']); });
+    S.grados.forEach(function (g) { if (hit(g.n + ' ' + g.std + ' ' + g.fam + ' ' + g.u)) add(['#/quimica/grados/' + g.id, g.n, g.fam, 'Grado']); });
+    S.elementos.forEach(function (e) { if (hit(e.n + ' ' + e.res) || S.norm(e.s) === t) add(['#/quimica/elementos/' + e.s, e.n + ' (' + e.s + ')', e.res, 'Elemento', S.norm(e.s) === t ? 3 : 0]); });
+    S.empresas.forEach(function (e) { var pl = (S.plantas && S.plantas[e.id] || []).map(function (p) { return typeof p === 'string' ? p : p.join(' '); }).join(' '); var cs = S.clientes && S.clientes[e.id] ? S.clientes[e.id].seg.map(function (g) { return g[0] + ' ' + g[2].join(' '); }).join(' ') : ''; pl += ' ' + cs; if (hit(e.n + ' ' + e.res + ' ' + e.pais + ' ' + e.esp.join(' ') + ' ' + pl)) add(['#/industria/' + e.id, e.n, e.res, 'Empresa']); });
+    if (S.plantasBuscar) S.plantasBuscar(t, 30).forEach(add);
+    Object.keys(S.fab || {}).forEach(function (id) { var f = S.fab[id]; if (hit(f.join(' '))) add(['#/procesos/fabricantes/' + id, f[0], f[1], 'Fabricante']); });
+    S.glosario.forEach(function (g) { if (hit(g[0] + ' ' + g[1])) add(['#/inicio/glosario', g[0], g[1], 'Glosario']); });
+    out.sort(function (a, b) { return b[4] - a[4] || a[5] - b[5]; });
+    return out.slice(0, 50);
   };
 
   function glosario() {
@@ -52,7 +60,7 @@
     return { title: 'Glosario', html: '<table class="kv">' + g.map(function (x) { return '<tr><th style="color:var(--tx);font-weight:650">' + x[0] + '</th><td style="font-weight:400">' + x[1] + '</td></tr>'; }).join('') + '</table>' };
   }
   function acerca() {
-    return { title: 'Acerca de esta app', html: '<h2>Siderúrgica</h2><p class="lead">Manual de referencia de la industria del acero. Versión 1.17.</p>' +
+    return { title: 'Acerca de esta app', html: '<h2>Siderúrgica</h2><p class="lead">Manual de referencia de la industria del acero. Versión 1.18.</p>' +
       '<h3>Alcance</h3>' + S.ul(['Los valores de proceso son rangos típicos de la industria; cada planta tiene los suyos.', 'Los valores de normas son mínimos representativos. Para comprar, diseñar o certificar rige la edición vigente del documento oficial.', 'El simulador usa correlaciones empíricas publicadas. Orienta, no sustituye un ensayo.', 'Los datos de empresas corresponden a ' + S.ind.corte + '. Directivos y accionistas cambian.', 'Los fabricantes de equipo son los más comunes de cada proceso, no todos. Sus talleres y dueños también cambian.', 'El mapa ubica una selección de acerías y minas de hierro de forma aproximada, con capacidades nominales. Base cartográfica: Natural Earth.']) +
       '<h3>Fuentes de la sección Industria</h3>' + S.ul(S.ind.fuentes) +
       '<h3>Uso sin conexión</h3><p>Una vez instalada, la app guarda todo su contenido en el teléfono y funciona sin internet.</p>' + S.installBox() };
@@ -196,6 +204,7 @@
     if (p[0] === 'ranking') return ranking();
     if (p[0] === 'panorama') return panorama();
     if (p[0] === 'precios' && S.preciosView) return S.preciosView();
+    if (p[0] === 'plantas' && S.plantaView) return S.plantaView(p.slice(1));
     if (p[0]) { var e = find(S.empresas, p[0]); if (e) return empresa(e); }
     function grupo(t, reg) {
       return '<h3>' + t + '</h3><ul class="rows">' + S.empresas.filter(function (e) { return e.reg === reg; }).map(function (e) { return row('#/industria/' + e.id, e.n, e.res, e.prod && /^\d/.test(e.prod) ? e.prod.split(' (')[0] : '', S.logo(e.id, 'row')); }).join('') + '</ul>';
@@ -203,7 +212,8 @@
     var h = '<p class="lead">En 2025 el mundo produjo 1 849 millones de toneladas de acero crudo. Más de la mitad, en China.</p><ul class="rows">' +
       row('#/industria/panorama', 'Panorama y mercado', 'Cifras mundiales, México, aranceles y descarbonización') +
       row('#/industria/ranking', 'Ranking mundial 2025', 'Los mayores productores según worldsteel') +
-      row('#/industria/mapa', 'Mapa de acerías', 'Acerías y minas de hierro, con carreteras y vías de ferrocarril', S.acerias.length) + '</ul>' +
+      row('#/industria/mapa', 'Mapa de acerías', 'Acerías y minas de hierro, con carreteras y vías de ferrocarril', S.acerias.length) +
+      (S.plantasCuenta ? row('#/industria/plantas', 'Plantas y minas', 'Busca cualquier planta y ve su detalle', S.plantasCuenta()) : '') + '</ul>' +
       grupo('México y Grupo Techint', 'mx') + grupo('Jugadores globales', 'gl') + grupo('Cadena de suministro', 'ca') +
       '<p class="nota">Datos corporativos a ' + S.ind.corte + '. Producción de acero crudo 2025 según la World Steel Association.</p>';
     return S.industriaHome(h);
@@ -233,6 +243,7 @@
     [/varilla|alambr[oó]n|\blargos\b|\bbarras?\b|vigas|rieles|perfiles (estructurales|comerciales|pesados|especiales|H\b)/i, 'Largos'], [/\balambres?\b|trefilado|malla|clavo/i, 'Alambre'],
     [/chatarra|reciclaje/i, 'Chatarra'], [/centros? de servicio|corte (longitudinal|a medida)/i, 'Centro de servicio']];
   var NOPROC = /parad[ao]s?\b|cerrad[ao]s?\b|apag|sin alto horno|se sustituye|en construcci[oó]n|conversi[oó]n|transici[oó]n/i;
+  S.plantaTags = function (txt) { return tags(txt); };
   function tags(txt) {
     var cl = txt.split(/[.;]\s+(?=[A-ZÁÉÍÓÚ])|;\s*/), live = [], out = [], obra = false, off = false;
     cl.forEach(function (c) {

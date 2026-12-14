@@ -627,3 +627,7 @@ a.po-tr:active{background:var(--s2)}
 .pl-gm svg{width:15px;height:15px;fill:#ff3b30}
 .pl-gm:active{background:var(--s2)}
 .pl-gm:focus-visible{outline:2px solid var(--t1200);outline-offset:2px}
+.pd-bt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.mgm.app svg{fill:var(--t1200)}
+.iv-pl{margin:10px 0 2px}
+.tiles.pd-t{margin-top:12px}

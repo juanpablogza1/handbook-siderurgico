@@ -33,7 +33,7 @@
      porque las coordenadas de la app son a nivel de ciudad. El lugar sale del inicio de la nota cuando parece un lugar. */
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7Zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2Z"/></svg>';
   function lugar(nota) {
-    var t = (nota || '').split('.')[0].trim();
+    var t = (nota || '').replace(/\b(Ste|St|Sta|Sto|Cd|Gral)\. /g, '$1\u0002').split('.')[0].replace(/\u0002/g, '. ').trim();   // «Sault Ste. Marie»
     return t && t.length <= 32 && !/\d/.test(t) && !/única|cuna|capacidad|proceso|reconversión|antes|considerada|grupo|planta|opera/i.test(t) ? t : '';
   }
   function gmaps(nombre, empresa, pais, tipo, nota) {
@@ -42,11 +42,13 @@
     return '<a class="mgm" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">' + PIN + 'Ver en Google Maps</a>';
   }
   S.gmapsLink = gmaps;
+  S.lugarNota = lugar;
 
-  S.vistaMapa = function (emp) {
+  /* foco (opcional): { n: nombre de la planta, s: [['a' | 'm', índice], …] } abre el mapa sobre esos sitios */
+  S.vistaMapa = function (emp, foco) {
     var e = null; if (emp) S.empresas.forEach(function (x) { if (x.id === emp) e = x; });
     var n = S.acerias.length;
-    var h = '<p class="lead" style="margin-bottom:10px">' + (e ? 'Acerías de ' + e.n + ' en rojo vivo; las demás, atenuadas.' : n + ' acerías y ' + (S.minas || []).length + ' minas de hierro. Arrastra para mover y pellizca para acercar.') + '</p>' +
+    var h = '<p class="lead" style="margin-bottom:10px">' + (foco ? 'Ubicación aproximada de ' + foco.n + (foco.s.length > 1 ? ', en ' + foco.s.length + ' sitios' : '') + '. Arrastra para mover y pellizca para acercar.' : e ? 'Acerías de ' + e.n + ' en rojo vivo; las demás, atenuadas.' : n + ' acerías y ' + (S.minas || []).length + ' minas de hierro. Arrastra para mover y pellizca para acercar.') + '</p>' +
       '<div class="presets" id="mreg">' + REG.map(function (r, i) { return '<button type="button" data-i="' + i + '">' + r[0] + '</button>'; }).join('') + '</div>' +
       '<div class="mapa"><canvas id="mcv" aria-label="Mapa mundial de acerías"></canvas>' +
       '<div class="mz"><button type="button" data-z="1" aria-label="Acercar">+</button><button type="button" data-z="-1" aria-label="Alejar">−</button></div>' +
@@ -56,10 +58,10 @@
       '<div class="presets" id="mrut"><button type="button" data-r="" class="on">Todas</button>' + Object.keys(S.rutas).map(function (k) { return '<button type="button" data-r="' + k + '">' + S.rutas[k][0] + '</button>'; }).join('') + '</div>' +
       '<div id="minfo"></div><div id="mlist"></div>' +
       '<p class="small" style="margin-top:14px">Selección de acerías y minas principales, no un inventario completo: en el mundo operan más de mil acerías. Ubicación aproximada y capacidades nominales, a ' + S.aceriasCorte + '. Países, carreteras y vías: Natural Earth. El mapa muestra carreteras principales, no calles.</p>';
-    return { title: e ? 'Mapa: ' + e.n : 'Mapa de acerías', html: h, after: function (root) { montar(root, emp); } };
+    return { title: foco ? 'Mapa: ' + foco.n : e ? 'Mapa: ' + e.n : 'Mapa de acerías', html: h, after: function (root) { montar(root, emp, foco); } };
   };
 
-  function montar(root, emp) {
+  function montar(root, emp, foco) {
     var cv = root.querySelector('#mcv'), ctx = cv.getContext('2d'), st = root.querySelector('#mst');
     var info = root.querySelector('#minfo'), list = root.querySelector('#mlist');
     var W = 0, H = 0, dpr = 1, cx = 18000, cy = py(20), k = 0.01, kMin = 0.005, kMax = 1.6;
@@ -145,6 +147,12 @@
     }
     function paint() { if (!raf) raf = requestAnimationFrame(draw); }
 
+    /* Enlace a la ficha de la planta; no se muestra si el mapa se abrió desde esa misma ficha */
+    function detalle(t, i) {
+      var k = S.plantaDeSitio && S.plantaDeSitio(t, i);
+      if (!k || (foco && foco.key === k)) return '';
+      return '<a class="mlk" href="#/industria/plantas/' + k + '">Detalle de la planta</a>';
+    }
     function card() {
       if (sel < 0) { info.innerHTML = ''; return; }
       var emp2 = null;
@@ -152,13 +160,13 @@
         var m = ALL[sel].a; if (m[6]) S.empresas.forEach(function (x) { if (x.id === m[6]) emp2 = x; });
         info.innerHTML = '<div class="mcard mina"><b>' + m[0] + '</b><span class="u">' + m[1] + ' · ' + m[2] + '</span>' +
           '<div class="tags"><i>Mina de hierro</i>' + (m[5] ? '<i>≈ ' + m[5] + ' Mt/año de mineral</i>' : '') + '</div>' +
-          (m[7] ? '<p>' + m[7] + '.</p>' : '') + '<div class="macc">' + gmaps(m[0], '', m[2], 'mina', m[7]) + (emp2 ? '<a class="mlk" href="#/industria/' + emp2.id + '">Ver ' + emp2.n + '</a>' : '') + '</div></div>';
+          (m[7] ? '<p>' + m[7] + '.</p>' : '') + '<div class="macc">' + gmaps(m[0], '', m[2], 'mina', m[7]) + detalle('m', ALL[sel].i - P.length) + (emp2 ? '<a class="mlk" href="#/industria/' + emp2.id + '">Ver ' + emp2.n + '</a>' : '') + '</div></div>';
         return;
       }
       var a = S.acerias[sel]; if (a[7]) S.empresas.forEach(function (x) { if (x.id === a[7]) emp2 = x; });
       info.innerHTML = '<div class="mcard"><b>' + a[0] + '</b><span class="u">' + a[1] + ' · ' + a[2] + '</span>' +
         '<div class="tags"><i>' + S.rutas[a[5]][0] + '</i>' + (a[6] ? '<i>' + capTxt(a) + '</i>' : '') + '</div>' +
-        (a[8] ? '<p>' + a[8] + '.</p>' : '') + '<div class="macc">' + gmaps(a[0], a[1], a[2], '', a[8]) +
+        (a[8] ? '<p>' + a[8] + '.</p>' : '') + '<div class="macc">' + gmaps(a[0], a[1], a[2], '', a[8]) + detalle('a', sel) +
         (emp2 ? '<a class="mlk" href="#/industria/' + emp2.id + '">Ver ' + emp2.n + '</a>' : '') + '</div></div>';
     }
     function lista(inview, minas) {
@@ -251,6 +259,17 @@
       } else fit(REG[0][1], REG[0][2], REG[0][3], REG[0][4]);
     }
     inicio();
+    if (foco && foco.s.length) {
+      var ids = foco.s.map(function (f) { return f[0] === 'm' ? P.length + f[1] : f[1]; });
+      if (foco.s.some(function (f) { return f[0] === 'm'; }) && !verMinas) { verMinas = true; sw.checked = true; minasUI(); }   // solo en esta vista; no cambia la preferencia
+      if (ids.length === 1) pick(ids[0], true);
+      else {
+        var lo1 = 999, lo2 = -999, la1 = 999, la2 = -999;
+        ids.forEach(function (i) { var a = ALL[i].a; lo1 = Math.min(lo1, a[4]); lo2 = Math.max(lo2, a[4]); la1 = Math.min(la1, a[3]); la2 = Math.max(la2, a[3]); });
+        var pad = Math.max(1.5, (lo2 - lo1) * 0.25, (la2 - la1) * 0.25);
+        fit(lo1 - pad, lo2 + pad, la1 - pad, la2 + pad); pick(ids[0], false);
+      }
+    }
     cargar(function () {
       if (!paths) paths = { paises: new Path2D(S.mapaPaises), vias: new Path2D(S.mapaVias), caminos: new Path2D(S.mapaCaminos), caminos2: new Path2D(S.mapaCaminos2) };
       st.style.display = 'none'; paint();
