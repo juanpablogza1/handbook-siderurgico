@@ -72,15 +72,19 @@
 
   /* Vista 1: tablero */
   function tablero() {
-    return hero() + plantas() +
-      '<div class="iv-kpi"><b>1 849</b><span>millones de toneladas de acero crudo en 2025</span></div>' + reparto() + accesos() + (S.preciosTile ? '<div class="pz-wrap">' + S.preciosTile() + '</div>' : '') +
+    var lado = plantas() + '<div class="iv-kpi"><b>1 849</b><span>millones de toneladas de acero crudo en 2025</span></div>' + reparto() + accesos() + (S.preciosTile ? '<div class="pz-wrap">' + S.preciosTile() + '</div>' : '');
+    return (S.dk ? '<div class="dk-2 dk-ind"><div>' + hero() + '</div><div>' + lado + '</div></div>' : hero() + lado) +
       '<h3>México y Grupo Techint</h3><div class="iv-car">' + emp('mx').map(tarjetaMx).join('') + '</div>' +
       '<h3>Jugadores globales</h3><div class="iv-car">' + emp('gl').map(tarjetaGl).join('') + '</div>' + cadena() + nota();
   }
 
   /* Vista 2: barras */
   function barras() {
-    var max = S.ranking[0][3];
+    var max = S.ranking[0][3], h = barrasHtml(max);
+    var corte = h.indexOf('<h3>México y Grupo Techint</h3>');
+    return S.dk ? '<div class="dk-2"><div>' + h.slice(0, corte) + '</div><div>' + h.slice(corte) + '</div></div>' : h;
+  }
+  function barrasHtml(max) {
     return '<div class="iv-pills"><a href="#/industria/mapa">Mapa</a><a href="#/industria/plantas">Plantas</a><a href="#/industria/ranking">Ranking</a><a href="#/industria/panorama">Panorama</a></div>' +
       '<h3 style="margin-top:14px">Producción 2025 por empresa <span class="small" style="font-weight:500">· Mt</span></h3>' +
       '<div class="iv-leg">' + Object.keys(REG).map(function (k) { return '<span><i style="background:' + REG[k][1] + '"></i>' + REG[k][0] + '</span>'; }).join('') + '</div>' +
@@ -88,7 +92,7 @@
         var col = REG[PAIS[r[2]] || 'eu'][1], w = Math.max(2, 100 * r[3] / max).toFixed(1);
         var in_ = '<span class="n">' + r[0] + '</span><span class="g"><span class="t">' + esc(r[1]) + '</span><i><i style="width:' + w + '%;background:' + col + '"></i></i></span><span class="v">' + r[3].toFixed(1) + '</span>';
         return r[4] ? '<a href="#/industria/' + r[4] + '">' + in_ + '</a>' : '<div>' + in_ + '</div>';
-      }).join('') + '</div><p class="small">Toca una empresa para abrir su ficha.</p>' +
+      }).join('') + '</div><p class="small">' + S.toca() + ' una empresa para abrir su ficha.</p>' +
       '<h3>México y Grupo Techint</h3><ul class="rows">' + emp('mx').map(function (e) { return fila('#/industria/' + e.id, e.n, (e.res || '') + (rutas(e).length ? '<span class="iv-r">' + puntos(e) + '</span>' : '')); }).join('') + '</ul>' +
       '<h3>Globales sin cifra propia en el ranking</h3><ul class="rows">' + emp('gl').filter(function (e) { return !mt(e.id); }).map(function (e) { return fila('#/industria/' + e.id, e.n, e.res); }).join('') + '</ul>' + cadena() + nota();
   }
@@ -130,19 +134,20 @@
       var inner = '<span style="background:' + col + '"' + (r[4] ? '' : ' class="off"') + '>' + lab + '</span>';
       return r[4] ? '<a style="' + st + '" href="#/industria/' + r[4] + '" aria-label="' + esc(r[1]) + ', ' + r[3] + ' Mt">' + inner + '</a>' : '<div style="' + st + '">' + inner + '</div>';
     }).join('');
-    return '<p class="lead" style="margin-bottom:8px">Los 25 mayores productores de 2025. El área de cada bloque es su producción en Mt.</p>' +
+    var tm = '<p class="lead" style="margin-bottom:8px">Los 25 mayores productores de 2025. El área de cada bloque es su producción en Mt.</p>' +
       '<div class="iv-tm">' + cells + '</div>' +
-      '<div class="iv-leg" style="margin-top:10px">' + Object.keys(REG).map(function (k) { return '<span><i style="background:' + REG[k][1] + '"></i>' + REG[k][0] + '</span>'; }).join('') + (rs.some(function (r) { return !r[4]; }) ? '<span><i style="background:#55646f"></i>Sin ficha</span>' : '') + '</div>' +
-      hero(true) + plantas() + accesos() +
+      '<div class="iv-leg" style="margin-top:10px">' + Object.keys(REG).map(function (k) { return '<span><i style="background:' + REG[k][1] + '"></i>' + REG[k][0] + '</span>'; }).join('') + (rs.some(function (r) { return !r[4]; }) ? '<span><i style="background:#55646f"></i>Sin ficha</span>' : '') + '</div>';
+    var resto = hero(true) + plantas() + accesos() +
       '<h3>México y Grupo Techint</h3><div class="iv-grid">' + emp('mx').map(tarjetaMx).join('') + '</div>' +
       '<h3>Globales sin cifra propia en el ranking</h3><ul class="rows">' + emp('gl').filter(function (e) { return !mt(e.id); }).map(function (e) { return fila('#/industria/' + e.id, e.n, e.res); }).join('') + '</ul>' + cadena() + nota();
+    return S.dk ? '<div class="dk-2 dk-tm"><div class="dk-pega">' + tm + '</div><div>' + resto + '</div></div>' : tm + resto;
   }
 
   S.industriaHome = function (listaHtml) {
     var v = get(), mk = { tablero: tablero, barras: barras, mosaico: mosaico, lista: function () { return listaHtml; } };
     if (!mk[v]) v = 'tablero';
     var h = '<div class="iv-sel" role="tablist" aria-label="Vista">' + VISTAS.map(function (x) { return '<button type="button" role="tab" data-v="' + x[0] + '"' + (x[0] === v ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><div id="indv">' + mk[v]() + '</div>';
-    return { title: 'Industria', html: h, after: function (root) {
+    return { title: 'Industria', cls: 'ancho', html: h, after: function (root) {
       root.querySelector('.iv-sel').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         set(b.dataset.v); var bs = this.querySelectorAll('button'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i] === b);

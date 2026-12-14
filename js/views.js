@@ -21,7 +21,7 @@
       row('#/inicio/glosario', 'Glosario', 'Los términos de la planta y del mercado', S.glosario.length) +
       row('#/inicio/acerca', 'Acerca de esta app', 'Fuentes, alcance y uso sin conexión') +
       '</ul>' + S.installBox() + '</div>';
-    return { title: 'Siderúrgica', html: h, after: function (root) {
+    return { title: 'Siderúrgica', cls: 'ancho', html: h, after: function (root) {
       var q = root.querySelector('#q'), res = root.querySelector('#res'), home = root.querySelector('#home');
       q.addEventListener('input', function () {
         var t = S.norm(q.value.trim());
@@ -60,10 +60,11 @@
     return { title: 'Glosario', html: '<table class="kv">' + g.map(function (x) { return '<tr><th style="color:var(--tx);font-weight:650">' + x[0] + '</th><td style="font-weight:400">' + x[1] + '</td></tr>'; }).join('') + '</table>' };
   }
   function acerca() {
-    return { title: 'Acerca de esta app', html: '<h2>Siderúrgica</h2><p class="lead">Manual de referencia de la industria del acero. Versión 1.19.</p>' +
+    return { title: 'Acerca de esta app', html: '<h2>Siderúrgica</h2><p class="lead">Manual de referencia de la industria del acero. Versión 1.20.</p>' +
       '<h3>Alcance</h3>' + S.ul(['Los valores de proceso son rangos típicos de la industria; cada planta tiene los suyos.', 'Los valores de normas son mínimos representativos. Para comprar, diseñar o certificar rige la edición vigente del documento oficial.', 'El simulador usa correlaciones empíricas publicadas. Orienta, no sustituye un ensayo.', 'Los datos de empresas corresponden a ' + S.ind.corte + '. Directivos y accionistas cambian.', 'Los fabricantes de equipo son los más comunes de cada proceso, no todos. Sus talleres y dueños también cambian.', 'El mapa ubica una selección de acerías y minas de hierro de forma aproximada, con capacidades nominales. Base cartográfica: Natural Earth.']) +
       '<h3>Fuentes de la sección Industria</h3>' + S.ul(S.ind.fuentes) +
-      '<h3>Uso sin conexión</h3><p>Una vez instalada, la app guarda todo su contenido en el teléfono y funciona sin internet.</p>' + S.installBox() };
+      '<h3>Uso sin conexión</h3><p>Una vez instalada, la app guarda todo su contenido en el teléfono y funciona sin internet.</p>' +
+      '<h3>En la computadora</h3><p>En pantallas anchas la app cambia sola a un diseño de computadora: navegación y buscador en una barra lateral, vistas en columnas y mapa a pantalla completa. Presiona / para buscar desde cualquier pantalla.</p>' + S.installBox() };
   }
 
   /* ================= Procesos ================= */
@@ -76,7 +77,7 @@
   function fabDonde(f) { return f[2] === '=' ? 'En su sede' : f[2]; }
   function equipos(pid) {
     var es = S.equipos && S.equipos[pid]; if (!es) return '';
-    return '<h3>Quién fabrica el equipo</h3><p class="small" style="margin:-4px 0 10px">Los fabricantes más comunes. Toca un equipo para ver dónde lo hacen.</p>' +
+    return '<h3>Quién fabrica el equipo</h3><p class="small" style="margin:-4px 0 10px">Los fabricantes más comunes. ' + S.toca() + ' un equipo para ver dónde lo hacen.</p>' +
       es.map(function (e) {
         var fs = e[1].filter(function (id) { return S.fab[id]; });
         return '<details class="sub eq"><summary><span class="st"><b>' + e[0] + '</b><small>' + fs.map(function (id) { return S.fab[id][0].split(' (')[0].split(':')[0]; }).join(' · ') + '</small></span></summary><div class="in">' +
@@ -107,17 +108,17 @@
   function proceso(p) {
     var i = S.procesos.indexOf(p), prev = S.procesos[i - 1], next = S.procesos[i + 1];
     var et = find(S.etapas, p.et);
-    var h = '<div class="stage">' + (S.anim[p.id] ? S.anim[p.id]() : '') + '<button type="button" class="ctl">Pausar</button></div>' +
+    var h = '<div class="dk-2 dk-proc"><div class="dk-pega"><div class="stage">' + (S.anim[p.id] ? S.anim[p.id]() : '') + '<button type="button" class="ctl">Pausar</button></div>' +
       '<p class="small" style="margin:10px 0 2px">' + et.t + '</p><h2>' + p.t + '</h2><p class="lead">' + p.r + '</p>' +
-      '<div class="io"><div><b>Entra</b><span>' + p.ent + '</span></div><div><b>Sale</b><span>' + p.sal + '</span></div></div>' +
+      '<div class="io"><div><b>Entra</b><span>' + p.ent + '</span></div><div><b>Sale</b><span>' + p.sal + '</span></div></div></div><div>' +
       '<h3>Cómo funciona</h3><ol class="ley">' + p.ley.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
       (p.par ? '<h3>Parámetros típicos</h3>' + S.kv(p.par) : '') +
       (p.rx ? '<h3>Reacciones</h3>' + p.rx.map(function (x) { return '<div class="rx">' + x + '</div>'; }).join('') : '') +
       sec('Puntos clave', p.cl) +
       equipos(p.id) +
       '<ul class="rows" style="margin-top:22px">' +
-      (prev ? row('#/procesos/' + prev.id, prev.t, 'Proceso anterior') : '') + (next ? row('#/procesos/' + next.id, next.t, 'Proceso siguiente') : '') + '</ul>';
-    return { title: p.t, html: h, after: S.mountAnim };
+      (prev ? row('#/procesos/' + prev.id, prev.t, 'Proceso anterior') : '') + (next ? row('#/procesos/' + next.id, next.t, 'Proceso siguiente') : '') + '</ul></div></div>';
+    return { title: p.t, cls: 'ancho', html: h, after: S.mountAnim };
   }
 
   /* ================= Química ================= */
@@ -137,7 +138,7 @@
     return { title: t, html: '<p class="lead">' + lead + '</p>' + arr.map(function (x) { return '<h3>' + x.t + '</h3><p>' + x.d + '</p><p class="small">' + x.p + '</p>'; }).join('') };
   }
   function elementos() {
-    var h = '<p class="lead">Toca un elemento para ver su efecto.</p>';
+    var h = '<p class="lead">' + S.toca() + ' un elemento para ver su efecto.</p>';
     Object.keys(S.grupos).forEach(function (g) {
       var es = S.elementos.filter(function (e) { return e.g === g; });
       if (!es.length) return;
@@ -328,16 +329,17 @@
     var og = organigrama(e.id); if (og) secs.push(['Organigrama', '', og]);
     if (e.esp.length) secs.push([e.reg === 'ca' || e.id === 'otros-mx' ? 'Quiénes son' : 'Especialización', e.esp.length, S.ul(e.esp)]);
     if (e.hoy.length) secs.push(['Hoy', '', S.ul(e.hoy)]);
-    var h = '<div class="eh"><h2>' + e.n + '</h2>' + S.logo(e.id, 'emp') + '</div><p class="lead" style="margin-bottom:10px">' + e.res + '</p>' + (tiles ? '<div class="tiles">' + tiles + '</div>' : '') +
-      '<div class="accs">' + secs.map(function (x) { return acc(x[0], x[1], x[2], secs.length === 1); }).join('') + '</div>' +
-      (nAc ? '<ul class="rows" style="margin-top:14px">' + row('#/industria/' + e.id + '/mapa', 'Ver sus acerías en el mapa', nAc + (nAc === 1 ? ' planta ubicada' : ' plantas ubicadas')) + '</ul>' : '') +
-      '<p class="small" style="margin-top:14px">Toca una sección para abrirla. Datos a ' + S.ind.corte + '.</p>';
-    return { title: e.n, html: h, after: function (root) {
+    var cab = '<div class="eh"><h2>' + e.n + '</h2>' + S.logo(e.id, 'emp') + '</div><p class="lead" style="margin-bottom:10px">' + e.res + '</p>' + (tiles ? '<div class="tiles">' + tiles + '</div>' : '');
+    var mapa = nAc ? '<ul class="rows" style="margin-top:14px">' + row('#/industria/' + e.id + '/mapa', 'Ver sus acerías en el mapa', nAc + (nAc === 1 ? ' planta ubicada' : ' plantas ubicadas')) + '</ul>' : '';
+    var pie = '<p class="small" style="margin-top:14px">' + S.toca() + ' una sección para abrirla. Datos a ' + S.ind.corte + '.</p>';
+    var accs = '<div class="accs">' + secs.map(function (x) { return acc(x[0], x[1], x[2], secs.length === 1 || (S.dk && x === secs[0])); }).join('') + '</div>';
+    var h = S.dk ? '<div class="dk-emp"><div class="dk-pega">' + cab + mapa + pie + '</div><div>' + accs + '</div></div>' : cab + accs + mapa + pie;
+    return { title: e.n, cls: 'ancho', html: h, after: function (root) {
       var ds = root.querySelectorAll('details.acc');
       for (var i = 0; i < ds.length; i++) ds[i].addEventListener('toggle', function () {
         if (!this.open) return;
         for (var k = 0; k < ds.length; k++) if (ds[k] !== this) ds[k].open = false;
-        var el = this; setTimeout(function () { try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) {} }, 60);
+        var el = this; setTimeout(function () { try { el.scrollIntoView({ block: S.dk ? 'nearest' : 'start', behavior: 'smooth' }); } catch (x) {} }, 60);
       });
     } };
   }

@@ -230,7 +230,7 @@
     leer(-1);
   }
   function lecturaMes(G, i) {
-    if (i < 0) return '<b>Último dato <small>desliza el dedo para ver otro mes</small></b>' + G.ss.map(function (s) {
+    if (i < 0) return '<b>Último dato <small>' + (S.dk ? 'pasa el cursor para ver otro mes' : 'desliza el dedo para ver otro mes') + '</small></b>' + G.ss.map(function (s) {
       var L = ultimoI(s);
       return '<span style="--c:' + (s.m.c || COL_O) + '"><i></i>' + (s.m.k || s.m.n) + ' <strong>' + num(s.d[L], dec(s)) + '</strong> <small>' + (s.E[L] ? 'estimado ' : '') + fecha(L) + '</small></span>';
     }).join('') + '<span class="pz-un">' + unidad(G.ss[0], true) + '</span>';
@@ -298,15 +298,17 @@
       '<div class="pz-top"><div class="pf-rt pz-mon" id="pzm"><button type="button" data-m="USD"' + (mon === 'USD' ? ' class="on"' : '') + '>Dólares</button><button type="button" data-m="MXN"' + (mon === 'MXN' ? ' class="on"' : '') + '>Pesos</button></div>' +
       '<p class="pz-st" id="pzst">' + estadoTxt() + '</p></div>' +
       '<h3>Acero y carga metálica</h3><div class="pz-big">' + ss.map(function (s) { return tarjeta(s, cotiza(s)); }).join('') + tarjetaMargen(mon) + '</div>' +
-      '<div class="po-card pz-card"><b class="po-ct">Precio mensual</b><p class="po-cs">En ' + unidad(ss[0]) + '. Desliza el dedo sobre la gráfica para leer cada mes.</p>' +
+      (S.dk ? '<div class="dk-2 dk-pz"><div>' : '') +
+      '<div class="po-card pz-card"><b class="po-ct">Precio mensual</b><p class="po-cs">En ' + unidad(ss[0]) + '. ' + (S.dk ? 'Pasa el cursor' : 'Desliza el dedo') + ' sobre la gráfica para leer cada mes.</p>' +
       '<div class="pz-ctl"><div class="pz-on" id="pzs">' + ss.map(function (s) { return '<button type="button" data-s="' + s.id + '" style="--c:' + s.m.c + '"><i></i>' + s.m.k + '</button>'; }).join('') + '</div>' +
       '<div class="pf-rt pz-rg" id="pzr">' + RANGOS.map(function (r) { return '<button type="button" data-r="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="pz-read" id="pzv" aria-live="polite"></div><div id="pzg"></div><ol class="pz-ev" id="pze"></ol><p class="pz-nt" id="pzn"></p></div>' +
+      (S.dk ? '</div><div>' : '') +
       '<h3>Recubrimientos, aleantes y energía</h3><div class="pz-mini" id="pzo"></div>' +
       '<div class="po-card pz-card"><b class="po-ct" id="pzot"></b><p class="po-cs" id="pzos"></p><div class="pf-rt pz-rg" id="pzr2">' + RANGOS.map(function (r) { return '<button type="button" data-r="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>' +
       '<div class="pz-read" id="pzv2" aria-live="polite"></div><div id="pzg2"></div></div>' +
-      lectura() + fuentes();
-    return { title: 'Precios', html: h, after: function (root) {
+      (S.dk ? '</div></div><div class="dk-2"><div>' + lectura() + '</div><div>' + fuentes() + '</div></div>' : lectura() + fuentes());
+    return { title: 'Precios', cls: 'ancho', html: h, after: function (root) {
       function pintar() {
         var vis = ss.filter(function (s) { return sel.on[s.id]; }), G = grafica(vis, sel.r, true, EVENTOS), box = root.querySelector('#pzg');
         box.innerHTML = G.svg;

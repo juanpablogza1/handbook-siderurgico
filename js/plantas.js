@@ -187,6 +187,7 @@
       }).join('') + '</ul>';
     } else h += '<p class="small" style="margin:-4px 0 8px">Esta planta no está en el mapa de la app.</p>';
     h += '<div class="pd-bt">' + (s0.length ? '<a class="mgm app" href="#/industria/plantas/' + x.key + '/mapa">' + MAPA + 'Ver en el mapa</a>' : '') + gmaps(x) + '</div>';
+    var izq = h; h = '';                                                                                   // en computadora, «Más…» va en otra columna
 
     /* Más plantas: de la misma empresa (mismo grupo primero) o, sin empresa, del mismo país */
     var L = idx().L, mas = [], tit = '';
@@ -202,11 +203,12 @@
         .sort(function (a, b) { return capDe(b) - capDe(a) || a.n.localeCompare(b.n, 'es'); }).slice(0, 8);
       if (mas.length) h += '<h3>Más ' + (x.mina ? 'minas' : 'plantas') + ' en ' + esc(x.pais) + '</h3><ul class="rows">' + mas.map(filaDe).join('') + '</ul>';
     }
+    h = S.dk ? '<div class="dk-2 dk-pl"><div>' + izq + '</div><div>' + h + '</div></div>' : izq + h;
     var pie = (s0.length && x.tipo === 'p' && S.aceriasCorte === S.ind.corte ? ['Descripción, ubicación aproximada y capacidad nominal a ' + S.ind.corte + '.']
       : [s0.length ? 'Ubicación aproximada y capacidad nominal a ' + S.aceriasCorte + '.' : '', x.tipo === 'p' ? 'Descripción a ' + S.ind.corte + '.' : ''])
       .concat([s0.length && S.estadoCorte ? 'Estado de operación a ' + S.estadoCorte + '.' : '']).filter(Boolean).join(' ');
     h += '<p class="small" style="margin-top:14px">' + pie + '</p>';
-    return { title: x.n, html: h };
+    return { title: x.n, cls: 'ancho', html: h };
   }
 
   /* ---------- Directorio ---------- */
@@ -222,7 +224,7 @@
     if (porEmp['~a']) grupos.push(['Otras acerías del mapa', orden(porEmp['~a'])]);
     if (porEmp['~m']) grupos.push(['Otras minas de hierro', orden(porEmp['~m'])]);
     var nEmp = grupos.length - (porEmp['~a'] ? 1 : 0) - (porEmp['~m'] ? 1 : 0);
-    var h = '<p class="lead">' + L.length + ' plantas, acerías y minas: las de ' + nEmp + ' empresas con ficha y el resto del mapa. Toca una para ver su detalle.</p>' +
+    var h = '<p class="lead">' + L.length + ' plantas, acerías y minas: las de ' + nEmp + ' empresas con ficha y el resto del mapa. ' + S.toca() + ' una para ver su detalle.</p>' +
       '<input class="search" id="pq" type="search" placeholder="Buscar planta, empresa, ciudad o país" autocomplete="off" aria-label="Buscar planta" style="margin:2px 0 10px">' +
       '<div id="pres"></div><div id="pall">' +
       grupos.map(function (g) { return '<details class="sub"><summary><span class="st">' + g[0] + '</span><span class="ct">' + g[1].length + '</span></summary><div class="in"><ul class="rows">' + g[1].map(filaDe).join('') + '</ul></div></details>'; }).join('') +

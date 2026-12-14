@@ -41,7 +41,7 @@
     });
     g += '<text x="' + X1 + '" y="' + (yR + 14) + '" text-anchor="end" class="ax">carbono de grados comunes</text>';
     return '<a class="iv-hero po-hero" href="#/quimica/diagrama"><span class="iv-hm"><svg class="po-svg" viewBox="0 0 360 208" aria-hidden="true">' + g + '</svg></span>' +
-      '<span class="iv-hl"><span class="po-hl"><b>Diagrama hierro-carbono</b><small>Interactivo: toca para ver la fase en cada punto</small></span><i class="chev"></i></span></a>';
+      '<span class="iv-hl"><span class="po-hl"><b>Diagrama hierro-carbono</b><small>Interactivo: ' + S.toca('toca', 'haz clic') + ' para ver la fase en cada punto</small></span><i class="chev"></i></span></a>';
   }
 
   function tileSim(corto) {
@@ -124,8 +124,9 @@
 
   S.quimicaHome = function () {
     var h = '<p class="lead">El acero es hierro con hasta 2.1 % de carbono. Décimas de punto de otros elementos, y el camino térmico, deciden si será una lata o un riel.</p>' +
-      heroFeC() + '<div class="iv-g2">' + tileSim() + tileGrados() + '</div>' + elementos() + ciclos() + banana();
-    return { title: 'Química del acero', html: h };
+      (S.dk ? '<div class="dk-2"><div>' + heroFeC() + elementos() + banana() + '</div><div><div class="iv-g2">' + tileSim() + tileGrados() + '</div>' + ciclos() + '</div></div>'
+        : heroFeC() + '<div class="iv-g2">' + tileSim() + tileGrados() + '</div>' + elementos() + ciclos() + banana());
+    return { title: 'Química del acero', cls: 'ancho', html: h };
   };
 
   /* ======================= Normas ======================= */
@@ -159,7 +160,7 @@
         return '<a class="po-chip" href="#/normas/' + o.x[0] + '" style="top:' + o.t + 'px;left:calc(30px + (100% - 30px) * ' + i + ' / ' + n + ');width:calc((100% - 30px) / ' + n + ' - 5px);--c:' + ocol(c[0]) + '" aria-label="' + esc(c[0] + ' ' + o.x[2] + ', ' + o.v + ' MPa') + '">' + esc(o.x[2]) + '</a>';
       }).join('');
     });
-    return '<div class="iv-hero po-eqw"><div class="po-eqt"><b>Equivalencias estructurales</b><span>Límite elástico mínimo, MPa. Toca un grado para abrir su norma.</span></div>' + h + '</div>' +
+    return '<div class="iv-hero po-eqw"><div class="po-eqt"><b>Equivalencias estructurales</b><span>Límite elástico mínimo, MPa. ' + S.toca() + ' un grado para abrir su norma.</span></div>' + h + '</div>' +
       '<p class="po-eqn">Mismo nivel no significa sustituible: compara química, espesor y pruebas.</p></div>';
   }
 
@@ -198,7 +199,7 @@
     ks.forEach(function (k) { if (ORG[k] && cnt[k] >= 2) pr.push([k, cnt[k], ORG[k]]); else otros += cnt[k]; });
     if (otros) pr.push(['Otros', otros, '#55646f']);
     return '<h3>Quién las emite</h3><a class="iv-tile po-org" href="#/normas/organismos"><div class="iv-rep">' + pr.map(function (p) { return '<i style="width:' + (100 * p[1] / tot).toFixed(1) + '%;background:' + p[2] + '"></i>'; }).join('') + '</div>' +
-      '<div class="iv-leg">' + pr.map(function (p) { return '<span><i style="background:' + p[2] + '"></i>' + p[0] + ' <b>' + p[1] + '</b></span>'; }).join('') + '</div><span>Normas en la app por organismo. Toca para ver qué emite cada uno.<i class="chev"></i></span></a>';
+      '<div class="iv-leg">' + pr.map(function (p) { return '<span><i style="background:' + p[2] + '"></i>' + p[0] + ' <b>' + p[1] + '</b></span>'; }).join('') + '</div><span>Normas en la app por organismo. ' + S.toca('Toca', 'Haz clic') + ' para ver qué emite cada uno.<i class="chev"></i></span></a>';
   }
 
   S.normasCategoria = function (k) {
@@ -211,9 +212,10 @@
   S.normasHome = function () {
     var orgs = ['ASTM', 'NMX', 'API', 'EN', 'JIS', 'SAE'];
     var h = '<p class="lead">Una norma fija qué debe cumplir el producto: química, propiedades, tolerancias y pruebas.</p>' +
-      heroEq() + '<div class="iv-g2">' + tileDes() + tileGalv() + '</div>' + categorias() + organismos() +
+      (S.dk ? '<div class="dk-2"><div>' + heroEq() + '</div><div><div class="iv-g2">' + tileDes() + tileGalv() + '</div>' + organismos() + '</div></div>' + categorias()
+        : heroEq() + '<div class="iv-g2">' + tileDes() + tileGalv() + '</div>' + categorias() + organismos()) +
       '<h3>Todas las normas</h3><div class="presets" id="nf"><button type="button" data-o="" class="on">Todas</button>' + orgs.map(function (o) { return '<button type="button" data-o="' + o + '"><i class="po-dot" style="background:' + ocol(o) + '"></i>' + o + '</button>'; }).join('') + '</div><div id="nl"></div>';
-    return { title: 'Normas y usos', html: h, after: function (root) {
+    return { title: 'Normas y usos', cls: 'ancho', html: h, after: function (root) {
       function paint(o) {
         var out = '';
         S.normaCats.forEach(function (c) {
@@ -343,7 +345,7 @@
       root.querySelectorAll('#pfr button').forEach(function (b) { b.classList.toggle('on', b.dataset.r === sel.r); });
       root.querySelector('#pfrd').textContent = RUTA[sel.r][1] + '.';
       var aviso = sel.r === 'E' && sel.p === 'ho' ? ' Con solo chatarra es difícil: el cobre y el estaño que trae no se pueden quitar del acero, y la hojalata y el embutido profundo piden acero muy limpio.' : '';
-      if (!foco) info.innerHTML = '<b>' + c.pr[1] + ' por ' + RUTA[sel.r][0].toLowerCase() + '</b><span>' + c.pr[4] + aviso + '</span><span class="pf-tip">Toca una caja para ver qué entra y qué sale.</span>';
+      if (!foco) info.innerHTML = '<b>' + c.pr[1] + ' por ' + RUTA[sel.r][0].toLowerCase() + '</b><span>' + c.pr[4] + aviso + '</span><span class="pf-tip">' + S.toca() + ' una caja para ver qué entra y qué sale.</span>';
       root.querySelector('#pfst').innerHTML = pasos(sel);
       root.querySelector('#pfsh').textContent = 'Paso a paso: ' + c.pr[1].toLowerCase() + ' por ' + RUTA[sel.r][0].toLowerCase();
     }
@@ -387,7 +389,7 @@
     });
     h += '<div class="po-tr po-ax"><span></span><span class="tk">' + [0, 500, 1000, 1500].map(function (t) { return '<em style="left:' + pc(t) + '">' + miles(t) + '</em>'; }).join('') + '</span></div></div>';
     return '<div class="po-card"><b class="po-ct">Temperatura de trabajo</b><p class="po-cs">Rango típico de cada proceso, en °C. Arriba de 1 538 °C el hierro está líquido; abajo de 727 °C la austenita ya se transformó.</p>' + h +
-      '<p class="small" style="margin:8px 0 0">Laminación: la barra va de la temperatura de entrada a la de salida. Toca un renglón para abrir el proceso.</p></div>';
+      '<p class="small" style="margin:8px 0 0">Laminación: la barra va de la temperatura de entrada a la de salida. ' + S.toca() + ' un renglón para abrir el proceso.</p></div>';
   }
   function tileFab() {
     var ids = Object.keys(S.fab).sort(function (a, b) { return (S.fabUso[b] || []).length - (S.fabUso[a] || []).length; }).slice(0, 5), max = (S.fabUso[ids[0]] || []).length || 1;
@@ -414,10 +416,11 @@
     return h + '</ol>';
   }
   S.procesosHome = function () {
-    var h = '<p class="lead">Elige un producto y una ruta: el diagrama ilumina el camino del mineral, o de la chatarra, hasta el producto, y abajo se explica cada paso.</p>' +
-      controles() + flujo() + '<h3 id="pfsh">Paso a paso</h3><div id="pfst"></div>' +
-      '<div class="iv-g2">' + tileBalance() + tileFab() + '</div>' + cardTemp() + '<h3>Todos los procesos</h3>' + ruta();
-    return { title: 'Procesos', html: h, after: montarRuta };
+    var h = '<p class="lead">Elige un producto y una ruta: el diagrama ilumina el camino del mineral, o de la chatarra, hasta el producto, y ' + (S.dk ? 'a la derecha' : 'abajo') + ' se explica cada paso.</p>' +
+      (S.dk ? controles() + '<div class="dk-2 dk-pf"><div class="dk-pega">' + flujo() + '</div><div><h3 id="pfsh">Paso a paso</h3><div id="pfst"></div></div></div>'
+        : controles() + flujo() + '<h3 id="pfsh">Paso a paso</h3><div id="pfst"></div>') +
+      '<div class="dk-2 dk-pf2"><div><div class="iv-g2">' + tileBalance() + tileFab() + '</div>' + cardTemp() + '</div><div><h3>Todos los procesos</h3>' + ruta() + '</div></div>';
+    return { title: 'Procesos', cls: 'ancho', html: h, after: montarRuta };
   };
 
   /* ======================= Inicio ======================= */
@@ -456,6 +459,6 @@
       '<span>ASTM, NMX, EN, JIS, API y más.</span></a>';
     var industria = '<a class="iv-tile" href="#/industria"><b>Industria</b><div class="po-map">' + (S.miniMapa ? S.miniMapa() : '') + '</div>' +
       '<span>' + S.acerias.length + ' acerías, ' + S.empresas.length + ' empresas.</span></a>';
-    return procesos + '<div class="iv-g2">' + quimica + tileSim(true) + normas + industria + '</div>';
+    return '<div class="dk-2 dk-ini">' + procesos + '<div class="iv-g2">' + quimica + tileSim(true) + normas + industria + '</div></div>';
   };
 })();

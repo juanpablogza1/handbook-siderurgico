@@ -179,17 +179,19 @@
         '<input type="range" min="0" max="1000" step="1" aria-label="' + NOM[e[0]] + '">' +
         '<span class="val"><button type="button" data-d="-1" aria-label="Menos ' + NOM[e[0]] + '">−</button><output></output><button type="button" data-d="1" aria-label="Más ' + NOM[e[0]] + '">+</button></span></div>';
     }
-    var h = '<div class="simres" id="simres" aria-live="polite"></div>' +
+    var res = '<div class="simres" id="simres" aria-live="polite"></div>';
+    var h = (S.dk ? '<div class="dk-2 dk-sim"><div class="dk-pega">' : res) +
       '<p class="small">Mueve los elementos o parte de un grado conocido. Porcentajes en peso; el resto es hierro.</p>' +
       '<div class="presets">' + PRESETS.map(function (id) { var g = S.grados.filter(function (x) { return x.id === id; })[0]; return '<button type="button" data-p="' + id + '">' + g.n.replace(/ \(.*/, '').replace('Inoxidable ', '').replace('ASTM ', '').replace('SAE ', '').replace('API 5L ', '') + '</button>'; }).join('') + '</div>' +
       EL.filter(function (e) { return e[3]; }).map(row).join('') +
       '<details id="simmas"><summary>Microaleantes, residuales y otros</summary><div class="in">' + EL.filter(function (e) { return !e[3]; }).map(row).join('') + '</div></details>' +
       '<p style="margin-top:12px"><button type="button" class="pill" id="simreset" style="border:0;padding:7px 14px">Poner todo en cero</button></p>' +
+      (S.dk ? '</div><div>' + res : '') +
       '<h3>Grados comerciales más parecidos</h3><div id="simmatch"></div>' +
       '<h3>Índices calculados</h3><div class="ind" id="simind"></div>' +
       '<div id="simalert"></div>' +
-      '<p class="nota">Estimaciones con fórmulas empíricas (IIW, Ito-Bessyo, Andrews, ASTM A255). Las propiedades reales dependen del proceso: laminación, enfriamiento y tratamiento térmico. Para especificar un material rige la norma y el certificado de calidad.</p>';
-    return { title: 'Simulador de aceros', html: h, after: init };
+      '<p class="nota">Estimaciones con fórmulas empíricas (IIW, Ito-Bessyo, Andrews, ASTM A255). Las propiedades reales dependen del proceso: laminación, enfriamiento y tratamiento térmico. Para especificar un material rige la norma y el certificado de calidad.</p>' + (S.dk ? '</div></div>' : '');
+    return { title: 'Simulador de aceros', cls: 'ancho', html: h, after: init };
   };
 
   function init(root) {

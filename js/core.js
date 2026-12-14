@@ -47,13 +47,17 @@ S.route = function (restore) {
   var view = S.views[sec] || S.views.inicio;
   var out = view(parts.slice(1)) || S.views.inicio([]);
   var el = document.getElementById('view');
+  el.className = out.cls || '';                          // diseño de computadora: 'ancho', 'mapa-v'…
   el.innerHTML = out.html;
+  var sr = document.getElementById('sres'); if (sr) sr.hidden = true;
   var sc = S.scroller();
   document.getElementById('title').textContent = out.title || 'Siderúrgica';
   document.title = (out.title ? out.title + ' — ' : '') + 'Siderúrgica';
   document.getElementById('back').hidden = parts.length < 2;
   var tabs = document.querySelectorAll('#tabs a');
   for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].dataset.tab === (S.views[sec] ? sec : 'inicio'));
+  var acc = document.querySelectorAll('.sd-acc a, .sd-pie');                  // accesos de la barra lateral
+  for (var j = 0; j < acc.length; j++) { var ah = acc[j].getAttribute('href'); acc[j].classList.toggle('on', S.cur === ah || S.cur.indexOf(ah + '/') === 0); }
   sc.scrollTop = 0;
   if (out.after) out.after(el);
   /* La posición guardada se repone después de pintar: algunas vistas llenan su lista en after() */
@@ -113,10 +117,76 @@ S.start = function () {
   S.lockPortrait();
   S.noZoom();
   S.pwa();
+  S.modo();
+  S.buscador();
   S.medir();
   window.addEventListener('resize', S.medir);
+  /* Al cruzar el ancho de computadora (o al girar una tableta) la vista se vuelve a pintar con su diseño */
+  function cambio() { if (S.modo()) { S.scrolls[S.cur] = S._lastScroll || 0; S.route(true); } }
+  try { matchMedia(DK).addEventListener('change', cambio); } catch (e) { window.addEventListener('resize', cambio); }
+  window.addEventListener('orientationchange', function () { setTimeout(cambio, 400); });
   window.addEventListener('orientationchange', function () { setTimeout(S.medir, 350); });
   S.route(true);
+};
+
+/* ---------- Computadora o celular ----------
+   En pantallas de 1 024 px o más (computadora, tableta acostada) la app usa una barra lateral con navegación
+   y buscador, y las vistas aprovechan el ancho. En el celular todo sigue igual. html.dk marca el modo
+   y S.dk lo lee cada vista al pintarse. Devuelve true si el modo cambió. */
+var DK = '(min-width: 1024px)';
+S.dk = false;
+S.modo = function () {
+  var root = document.documentElement;
+  var dk = !root.classList.contains('rot') && !!(window.matchMedia && matchMedia(DK).matches);
+  if (dk === S.dk && S._modo) return false;
+  S._modo = true; S.dk = dk;
+  root.classList.toggle('dk', dk);
+  var tabs = document.getElementById('tabs'), nav = document.getElementById('sdnav'), app = document.getElementById('app');
+  if (tabs && nav && app) { if (dk) { if (tabs.parentNode !== nav) nav.appendChild(tabs); } else if (tabs.parentNode !== app) app.appendChild(tabs); }
+  if (S.medir) S.medir();
+  return true;
+};
+
+/* Instrucción según el dispositivo: «Toca un grado…» en el celular, «Haz clic en un grado…» en la computadora.
+   S.toca('Toca', 'Haz clic en') o S.toca() → 'Toca' / 'Haz clic en'. */
+S.toca = function (cel, compu) { return S.dk ? (compu || 'Haz clic en') : (cel || 'Toca'); };
+
+/* Buscador de la barra lateral: resultados en un panel flotante, con teclado (/, flechas, Enter, Esc) */
+S.buscador = function () {
+  var q = document.getElementById('sq'), box = document.getElementById('sres'), k = -1;
+  if (!q || !box) return;
+  function fila(r) {
+    return '<li><a href="' + r[0] + '"><span class="gr"><span class="tt">' + r[1] + '</span>' + (r[2] ? '<span class="ss">' + r[2] + '</span>' : '') + '</span>' + (r[3] ? '<span class="rt">' + r[3] + '</span>' : '') + '<i class="chev"></i></a></li>';
+  }
+  function marca(n) {
+    var as = box.querySelectorAll('a[href]'); if (!as.length) return;
+    k = (n + as.length) % as.length;
+    for (var i = 0; i < as.length; i++) as[i].classList.toggle('kb', i === k);
+    try { as[k].scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+  function pinta() {
+    var v = q.value.trim(), t = S.norm(v); k = -1;
+    if (t.length < 2 || !S.buscar) { box.hidden = true; box.innerHTML = ''; return; }
+    var r = S.buscar(t);
+    box.innerHTML = '<p class="sr-h">' + (r.length ? r.length + (r.length === 1 ? ' resultado' : ' resultados') : 'Sin resultados') + ' para «' + S.esc(v) + '»</p>' +
+      (r.length ? '<ul class="rows">' + r.map(fila).join('') + '</ul>' : '<p class="small">Prueba con un proceso, un grado (4140), una norma (A36), una empresa o una planta.</p>');
+    box.hidden = false;
+  }
+  q.addEventListener('input', pinta);
+  q.addEventListener('focus', function () { if (q.value.trim().length >= 2) pinta(); });
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { if (box.hidden) q.blur(); box.hidden = true; return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (box.hidden) pinta(); marca(k + (e.key === 'ArrowDown' ? 1 : -1)); return; }
+    if (e.key === 'Enter') {
+      var as = box.querySelectorAll('a[href]'), a = as[k >= 0 ? k : 0];
+      if (a) { e.preventDefault(); box.hidden = true; q.blur(); S.go(a.getAttribute('href')); }
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var tg = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === '/' && S.dk && !/^(INPUT|TEXTAREA|SELECT)$/.test(tg) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); q.focus(); q.select(); }
+  });
+  document.addEventListener('pointerdown', function (e) { if (!box.hidden && !e.target.closest('#sres') && !e.target.closest('.sd-q')) box.hidden = true; });
 };
 
 /* ---------- iPhone instalado: la app debe ocupar la pantalla completa ----------
@@ -179,16 +249,17 @@ S.localFrac = function (el, cx, cy) {
 
 /* ---------- Sin zoom: pellizco, doble toque, ctrl+rueda, ctrl+/- ---------- */
 S.noZoom = function () {
+  /* En computadora el zoom del navegador (Ctrl + / −, pellizco del trackpad) sí se permite */
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener(ev, function (e) { if (!S.dk) e.preventDefault(); }, { passive: false });
   });
   document.addEventListener('touchmove', function (e) {
     if (e.touches && e.touches.length > 1) e.preventDefault();
   }, { passive: false });
   document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
-  window.addEventListener('wheel', function (e) { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
+  window.addEventListener('wheel', function (e) { if ((e.ctrlKey || e.metaKey) && !S.dk) e.preventDefault(); }, { passive: false });
   window.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0', '_'].indexOf(e.key) >= 0) e.preventDefault();
+    if ((e.ctrlKey || e.metaKey) && !S.dk && ['+', '-', '=', '0', '_'].indexOf(e.key) >= 0) e.preventDefault();
   });
 };
 

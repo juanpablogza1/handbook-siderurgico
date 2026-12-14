@@ -67,12 +67,14 @@
     g += '<text x="' + (px(1.07)) + '" y="' + (Y1 + 9) + '" text-anchor="middle" class="ax">Aceros</text><text x="' + (px(3.6)) + '" y="' + (Y1 + 9) + '" text-anchor="middle" class="ax">Hierros fundidos</text>';
     g += '<g id="fecmark"><path id="fecx" fill="none" stroke="#ffc53d" stroke-width="1" stroke-dasharray="2 3" d=""/><circle id="fecdot" r="6" fill="#ffc53d" stroke="#1b232b" stroke-width="2"/></g>';
 
-    var h = '<p class="lead">Toca o arrastra sobre el diagrama para ver qué fases existen a cada composición y temperatura.</p>' +
-      '<div class="fec"><svg viewBox="0 0 360 258" id="fecsvg" role="img" aria-label="Diagrama hierro-carbono">' + g + '</svg></div>' +
+    var dia = '<div class="fec"><svg viewBox="0 0 360 258" id="fecsvg" role="img" aria-label="Diagrama hierro-carbono">' + g + '</svg></div>';
+    var h = (S.dk ? '<div class="dk-2 dk-fec"><div class="dk-pega">' + dia + '</div><div><p class="lead">Pasa el cursor sobre el diagrama, o haz clic, para ver qué fases existen a cada composición y temperatura.</p>'
+        : '<p class="lead">Toca o arrastra sobre el diagrama para ver qué fases existen a cada composición y temperatura.</p>' + dia) +
       '<div class="fecout" id="fecout" aria-live="polite"></div>' +
       '<h3>Puntos clave</h3>' + S.kv([['Eutectoide', '0.76 % C, 727 °C: austenita → perlita'], ['Límite acero / hierro fundido', '2.14 % C: máxima solubilidad en austenita'], ['Eutéctico', '4.3 % C, 1 147 °C: líquido → austenita + cementita'], ['Peritéctico', '0.17 % C, 1 495 °C: líquido + δ → austenita'], ['A₃ (hierro puro)', '912 °C: ferrita ↔ austenita'], ['Fusión del hierro', '1 538 °C']]) +
       '<h3>Cómo leerlo</h3>' + S.ul(['El diagrama describe el equilibrio: enfriamiento lento. Al templar aparecen martensita y bainita, que no están en él.', 'A₁ y A₃ son las temperaturas críticas. Los aleantes las mueven: Ni y Mn las bajan; Cr, Mo y Si las suben.', 'El carbono de un acero comercial casi siempre es menor a 1 %: la esquina izquierda es la que importa en la siderurgia.', 'Líneas simplificadas con tramos rectos entre los puntos invariantes.']);
-    return { title: 'Diagrama hierro-carbono', html: h, after: init };
+    if (S.dk) h += '</div></div>';
+    return { title: 'Diagrama hierro-carbono', cls: 'ancho', html: h, after: init };
   };
 
   function init(root) {
@@ -91,7 +93,7 @@
     }
     var down = false;
     svg.addEventListener('pointerdown', function (e) { down = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {} ev(e); });
-    svg.addEventListener('pointermove', function (e) { if (down) ev(e); });
+    svg.addEventListener('pointermove', function (e) { if (down || e.pointerType === 'mouse') ev(e); });     // con mouse, basta pasar el cursor
     svg.addEventListener('pointerup', function () { down = false; });
     svg.addEventListener('pointercancel', function () { down = false; });
     set(0.4, 850);

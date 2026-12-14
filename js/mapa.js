@@ -65,19 +65,20 @@
     var nA = 0, nM = 0;
     S.acerias.forEach(function (a, i) { if (S.activa('a', i)) nA++; });
     (S.minas || []).forEach(function (m, i) { if (S.activa('m', i)) nM++; });
-    var h = '<p class="lead" style="margin-bottom:10px">' + (foco ? 'Ubicación aproximada de ' + foco.n + (foco.s.length > 1 ? ', en ' + foco.s.length + ' sitios' : '') + '. Arrastra para mover y pellizca para acercar.' : e ? 'Acerías de ' + e.n + ' en rojo vivo; las demás, atenuadas.' : nA + ' acerías y ' + nM + ' minas de hierro en operación. Arrastra para mover y pellizca para acercar.') + '</p>' +
+    var gesto = S.dk ? 'Arrastra para mover; acerca con la rueda del mouse o con + y −.' : 'Arrastra para mover y pellizca para acercar.';
+    var h = '<div class="mwrap"><div class="mmain"><p class="lead" style="margin-bottom:10px">' + (foco ? 'Ubicación aproximada de ' + foco.n + (foco.s.length > 1 ? ', en ' + foco.s.length + ' sitios' : '') + '. ' + gesto : e ? 'Acerías de ' + e.n + ' en rojo vivo; las demás, atenuadas.' : nA + ' acerías y ' + nM + ' minas de hierro en operación. ' + gesto) + '</p>' +
       '<div class="presets" id="mreg">' + REG.map(function (r, i) { return '<button type="button" data-i="' + i + '">' + r[0] + '</button>'; }).join('') + '</div>' +
       '<div class="mapa"><canvas id="mcv" aria-label="Mapa mundial de acerías"></canvas>' +
       '<div class="mz"><button type="button" data-z="1" aria-label="Acercar">+</button><button type="button" data-z="-1" aria-label="Alejar">−</button></div>' +
       '<div class="mley"><span><i class="p"></i>Acería</span><span id="mleym"><i class="m"></i>Mina</span><span id="mleyo"><i class="o"></i>Inactiva</span><span><i class="v"></i>Ferrocarril</span><span><i class="c"></i>Carretera</span></div>' +
-      '<div class="mst" id="mst">Cargando mapa…</div></div>' +
+      '<div class="mst" id="mst">Cargando mapa…</div><div class="mtip" id="mtip" hidden></div></div></div><div class="mpanel">' +
       '<div class="seg mact" id="mact" role="group" aria-label="Qué plantas mostrar"><button type="button" data-a="1">Solo activas</button><button type="button" data-a="0">Todas</button></div>' +
       '<p class="small mactn" id="mactn"></p>' +
       '<label class="msw"><span><i class="m"></i>Minas de mineral de hierro</span><input type="checkbox" id="mmin"' + (leerMinas() ? ' checked' : '') + '><b></b></label>' +
       '<div class="presets" id="mrut"><button type="button" data-r="" class="on">Todas las rutas</button>' + Object.keys(S.rutas).map(function (k) { return '<button type="button" data-r="' + k + '">' + S.rutas[k][0] + '</button>'; }).join('') + '</div>' +
       '<div id="minfo"></div><div id="mlist"></div>' +
-      '<p class="small" style="margin-top:14px">Selección de acerías y minas principales, no un inventario completo: en el mundo operan más de mil acerías. Ubicación aproximada y capacidades nominales, a ' + S.aceriasCorte + '; estado de operación, a ' + S.estadoCorte + '. Países, carreteras y vías: Natural Earth. El mapa muestra carreteras principales, no calles.</p>';
-    return { title: foco ? 'Mapa: ' + foco.n : e ? 'Mapa: ' + e.n : 'Mapa de acerías', html: h, after: function (root) { montar(root, emp, foco); } };
+      '<p class="small" style="margin-top:14px">Selección de acerías y minas principales, no un inventario completo: en el mundo operan más de mil acerías. Ubicación aproximada y capacidades nominales, a ' + S.aceriasCorte + '; estado de operación, a ' + S.estadoCorte + '. Países, carreteras y vías: Natural Earth. El mapa muestra carreteras principales, no calles.</p></div></div>';
+    return { title: foco ? 'Mapa: ' + foco.n : e ? 'Mapa: ' + e.n : 'Mapa de acerías', cls: 'mapa-v', html: h, after: function (root) { montar(root, emp, foco); } };
   };
 
   function montar(root, emp, foco) {
@@ -227,13 +228,32 @@
       var mx = cx + (x - W / 2) / k, my = cy + (y - H / 2) / k;
       k = Math.max(kMin, Math.min(kMax, k * f)); cx = mx - (x - W / 2) / k; cy = my - (y - H / 2) / k; clamp(); paint();
     }
+    /* Con mouse: al pasar sobre una planta se muestra su nombre y el cursor cambia */
+    var tip = root.querySelector('#mtip'), sobre = -1;
+    function cerca(x, y, max) {
+      var best = -1, bd = max;
+      ALL.forEach(function (p) { if (!vis(p)) return; var d = Math.hypot(sx(p) - x, sy(p) - y) - (p.mine ? 0 : 6); if (d < bd) { bd = d; best = p.i; } });
+      return best;
+    }
+    function hover(e) {
+      var l = loc(e), i = cerca(l[0], l[1], 12);
+      if (i === sobre) { if (i >= 0) mueveTip(l); return; }
+      sobre = i; cv.classList.toggle('on', i >= 0);
+      if (i < 0) { tip.hidden = true; return; }
+      var a = ALL[i].a, est = ALL[i].est;
+      tip.innerHTML = S.esc(a[0]) + '<small>' + S.esc(a[1]) + ' · ' + S.esc(a[2]) + (est ? ' · ' + est.tag : '') + '</small>';
+      tip.hidden = false; mueveTip(l);
+    }
+    function mueveTip(l) { tip.style.left = Math.min(l[0], W - 40) + 'px'; tip.style.top = l[1] + 'px'; tip.classList.toggle('izq', l[0] > W - 220); }
+    function sinTip() { sobre = -1; tip.hidden = true; cv.classList.remove('on'); }
+    cv.addEventListener('pointerleave', sinTip);
     cv.addEventListener('pointerdown', function (e) {
       try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-      var l = loc(e); pts[e.pointerId] = l; moving = true;
+      var l = loc(e); pts[e.pointerId] = l; moving = true; sinTip(); cv.classList.add('drag');
       tap = Object.keys(pts).length === 1 ? { x: l[0], y: l[1], t: Date.now(), d: 0 } : null;
     });
     cv.addEventListener('pointermove', function (e) {
-      var o = pts[e.pointerId]; if (!o) return;
+      var o = pts[e.pointerId]; if (!o) { if (e.pointerType === 'mouse') hover(e); return; }
       var l = loc(e), ids = Object.keys(pts);
       if (ids.length === 1) {
         cx -= (l[0] - o[0]) / k; cy -= (l[1] - o[1]) / k; if (tap) tap.d += Math.abs(l[0] - o[0]) + Math.abs(l[1] - o[1]);
@@ -249,12 +269,8 @@
     function up(e) {
       if (!pts[e.pointerId]) return;
       delete pts[e.pointerId];
-      if (!Object.keys(pts).length) { moving = false; paint(); }
-      if (tap && e.type === 'pointerup' && tap.d < 10 && Date.now() - tap.t < 500) {
-        var best = -1, bd = 26;
-        ALL.forEach(function (p) { if (!vis(p)) return; var d = Math.hypot(sx(p) - tap.x, sy(p) - tap.y) - (p.mine ? 0 : 6); if (d < bd) { bd = d; best = p.i; } });
-        pick(best, false);
-      }
+      if (!Object.keys(pts).length) { moving = false; cv.classList.remove('drag'); paint(); }
+      if (tap && e.type === 'pointerup' && tap.d < 10 && Date.now() - tap.t < 500) pick(cerca(tap.x, tap.y, e.pointerType === 'mouse' ? 14 : 26), false);
       tap = null;
     }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -301,7 +317,7 @@
     list.addEventListener('click', function (e) {
       var a = e.target.closest('a[data-p]'); if (!a) return;
       e.preventDefault(); e.stopPropagation(); pick(+a.dataset.p, true);
-      try { root.querySelector('.mapa').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) {}
+      if (!S.dk) try { root.querySelector('.mapa').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) {}   // en computadora el mapa siempre está a la vista
     });
 
     function inicio() {
@@ -330,6 +346,9 @@
       if (!paths) paths = { paises: new Path2D(S.mapaPaises), vias: new Path2D(S.mapaVias), caminos: new Path2D(S.mapaCaminos), caminos2: new Path2D(S.mapaCaminos2) };
       st.style.display = 'none'; paint();
     }, function () { st.textContent = 'No se pudo cargar el mapa base. Revisa la conexión y vuelve a abrir esta pantalla.'; });
+    /* Si cambia el tamaño de la ventana, el mapa se vuelve a dibujar a su nuevo tamaño */
+    function alCambiar() { if (!cv.isConnected) { window.removeEventListener('resize', alCambiar); return; } paint(); }
+    window.addEventListener('resize', alCambiar);
     S._mapa = { fit: fit, pick: pick, state: function () { return { cx: cx, cy: cy, k: k, kMin: kMin, sel: sel, W: W, H: H, minas: verMinas, activas: activas, nP: P.length }; } };
   }
 })();
