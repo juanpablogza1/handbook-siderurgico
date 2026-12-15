@@ -31,7 +31,7 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  if (/\/v1\//.test(url.pathname)) return;                                   // la versión anterior se atiende sola
+  if (/\/v[12]\//.test(url.pathname)) return;                                   // la versión anterior se atiende sola
   if (/\/data\/precios\.json$/.test(url.pathname)) return;                   // precios: siempre de la red; sin red, la app usa lo guardado
   if (/[?&]v=/.test(url.search)) {
     e.respondWith(caches.match(e.request).then(function (h) { return h || desdeRed(e); }));
