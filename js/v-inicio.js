@@ -133,7 +133,7 @@
         box.innerHTML = '<div class="btns" style="margin-top:0"><button type="button" class="btn' + (editar ? ' pri' : '') + '" id="ged">' + (editar ? 'Listo' : 'Editar') + '</button></div>' + tipos.map(function (t) {
           return '<h3 class="grupo-t">' + esc(t) + '</h3>' + S.lista(grupos[t].map(function (x) {
             if (!editar) return S.filaItem(x);
-            return S.fila({ boton: 'data-quitar="' + esc(x.r) + '"', t: esc(x.t), s: esc(x.s || ''), m: '<span style="color:var(--alto);font-weight:650">Quitar</span>', b: S.badgeIco(S.tipoIco[x.tipo] || 'info') });
+            return S.fila({ boton: 'data-quitar="' + esc(x.r) + '"', t: esc(x.t), s: esc(x.s || ''), m: '<span style="color:var(--alto);font-weight:600">Quitar</span>', b: S.badgeIco(S.tipoIco[x.tipo] || 'info') });
           }), 'ico');
         }).join('');
       }
@@ -163,6 +163,7 @@
 
   /* ================= Ajustes ================= */
   var VERSIONES = [
+    ['3.0', '15 de diciembre de 2026', ['Nueva identidad visual «Colada»: tema claro por defecto (con Automático y Oscuro), un solo color de acción (cobalto), la brasa solo en temperaturas, esquinas rectas con un corte a 45° y líneas finas.', 'Letra IBM Plex Sans Condensed para títulos e IBM Plex Sans para el texto; íconos angulares nuevos y colores nuevos en mapa y gráficas.', 'La versión 2.0.1 queda guardada tal cual para poder regresar a ella.']],
     ['2.0.1', '14 de diciembre de 2026', ['Corrección: al abrir la ficha de una planta desde el mapa te quedas en Mapa; la pestaña Industria ya abre su página principal.']],
     ['2.0', '14 de diciembre de 2026', ['Rediseño completo: nueva navegación con cinco secciones (Inicio, Procesos, Aceros, Industria y Mapa), buscador en todas las pantallas y botón Atrás que regresa a donde estabas.', 'Guardados con la estrella, historial de lo que abriste y búsquedas recientes.', 'Mapa a pantalla completa, con hoja deslizable para la lista, la ficha de cada planta, el buscador y los filtros.', 'Química y Normas se unen en Aceros; cada grado muestra su composición, índices, alertas y grados parecidos.', 'Precios con una sola gráfica clara y la lista de todos los precios.', 'Tema claro u oscuro, letra más grande y botón para buscar actualizaciones.', 'Se quitó el simulador de aceros.']],
     ['1.20.1', '14 de diciembre de 2026', ['El mapa rotula cada punto con la empresa dueña de la planta.']],
@@ -179,7 +180,7 @@
   S.V.ajustes = function () {
     var g = S.guardados().length;
     var h = S.cab({ t: 'Ajustes' }) + '<div class="col2"><div>' +
-      '<h3 class="grupo-t" style="margin-top:0">Tema</h3>' + seg('aj-tema', [['auto', 'Automático'], ['oscuro', 'Oscuro'], ['claro', 'Claro']], S.lee('tema', 'oscuro')) +
+      '<h3 class="grupo-t" style="margin-top:0">Tema</h3>' + seg('aj-tema', [['auto', 'Automático'], ['oscuro', 'Oscuro'], ['claro', 'Claro']], S.lee('tema', 'claro')) +
       '<h3 class="grupo-t">Tamaño de letra</h3>' + seg('aj-letra', [['normal', 'Normal'], ['grande', 'Grande']], S.lee('letra', 'normal')) +
       '<h3 class="grupo-t">Tus datos en este dispositivo</h3>' + S.lista([
         S.fila({ h: '#/guardados', t: 'Guardados', b: S.badgeIco('estrella'), m: g }),
@@ -189,12 +190,13 @@
       '</div><div>' + S.sec('Historial de versiones') + '<div class="cambios">' + VERSIONES.map(function (v, i) {
         return '<details' + (i === 0 ? ' open' : '') + '><summary><span>' + v[0] + '</span><small>' + v[1] + '</small></summary>' + S.ul(v[2].map(esc)) + '</details>';
       }).join('') + '</div>' +
-      '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v1/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v1/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión anterior (1.20.1)</a></div>' +
-      '<p class="peq" style="margin:4px 2px">La versión 1.20.1 queda guardada tal cual, con su propia dirección, por si necesitas regresar a ella. El código de cada versión queda en el historial del repositorio.</p>' +
+      '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v2/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v2/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión anterior (2.0.1)</a></div>' +
+      '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v1/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v1/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión 1.20.1</a></div>' +
+      '<p class="peq" style="margin:4px 2px">Las versiones 2.0.1 y 1.20.1 quedan guardadas tal cual, cada una con su propia dirección, por si necesitas regresar a ellas. El código de cada versión queda en el historial del repositorio (rama respaldo-v2).</p>' +
       S.sec('Alcance') + S.ul(['Los valores de proceso son rangos típicos de la industria; cada planta tiene los suyos.', 'Los valores de normas son mínimos representativos. Para comprar, diseñar o certificar rige la edición vigente del documento oficial.', 'Los índices de cada grado (carbono equivalente, templabilidad, PREN) usan correlaciones empíricas publicadas: orientan, no sustituyen un ensayo.', 'Los datos de empresas corresponden a ' + esc(S.ind.corte) + '. Directivos y accionistas cambian.', 'Los fabricantes de equipo son los más comunes de cada proceso, no todos.', 'El mapa ubica una selección de acerías y minas de hierro de forma aproximada, con capacidades nominales. Base cartográfica: Natural Earth.']) +
       S.sec('Fuentes de Industria') + S.ul(S.ind.fuentes) +
       S.sec('Sin conexión') + '<p class="p2">Una vez instalada, la app guarda todo su contenido en el dispositivo y funciona sin internet. Los precios se actualizan cuando hay conexión.</p>' +
-      '<p class="peq">Letra Archivo, de Omnibus-Type, con licencia SIL Open Font.</p></div></div>';
+      '<p class="peq">Letra IBM Plex, de IBM, con licencia SIL Open Font.</p></div></div>';
     return { titulo: 'Ajustes', cls: 'ancho', html: h, despues: function (root) {
       function segm(id, k, fn) {
         root.querySelector('#' + id).addEventListener('click', function (e) {

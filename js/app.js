@@ -3,7 +3,7 @@
    en GitHub Pages, instalada en el teléfono o dentro de la vista previa. */
 window.S = {
   procesos: [], etapas: [], normas: [], orgs: [], empresas: [], grados: [], elementos: [],
-  anim: {}, V: {}, cur: '#/', version: '2.0'
+  anim: {}, V: {}, cur: '#/', version: '3.0'
 };
 
 /* ---------- Utilidades ---------- */
@@ -18,13 +18,13 @@ S.miles = function (n, d) { var s = Math.abs(n).toFixed(d || 0), p = s.split('.'
 S.buscarEn = function (arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; };
 /* Color de incandescencia aproximado para una temperatura en °C */
 S.tempColor = function (t) {
-  var st = [[0, [125, 139, 151]], [450, [125, 139, 151]], [700, [179, 38, 30]], [900, [217, 72, 43]], [1050, [242, 106, 27]], [1250, [255, 197, 61]], [1550, [255, 243, 214]]];
-  if (t == null) return 'rgb(125,139,151)';
+  var st = [[0, [142, 155, 168]], [450, [142, 155, 168]], [700, [158, 36, 16]], [900, [224, 74, 18]], [1050, [255, 138, 26]], [1250, [255, 194, 77]], [1550, [255, 240, 184]]];
+  if (t == null) return 'rgb(142,155,168)';
   for (var i = 1; i < st.length; i++) if (t <= st[i][0]) {
     var a = st[i - 1], b = st[i], k = (t - a[0]) / (b[0] - a[0] || 1);
     return 'rgb(' + a[1].map(function (v, j) { return Math.round(v + (b[1][j] - v) * k); }).join(',') + ')';
   }
-  return 'rgb(255,243,214)';
+  return 'rgb(255,240,184)';
 };
 /* Posición de un toque dentro de un elemento, como fracción 0–1, aun con la app contragirada */
 S.localFrac = function (el, cx, cy) {
@@ -34,40 +34,40 @@ S.localFrac = function (el, cx, cy) {
   return [(cx - r.left) / r.width, (cy - r.top) / r.height];
 };
 
-/* ---------- Íconos (trazo de 24 px) ---------- */
+/* ---------- Íconos Colada (cuadrícula de 24 px, trazo 1.75, puntas cuadradas) ---------- */
 S.I = {
-  inicio: 'M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1z',
-  procesos: 'M4.5 7.5h15l-1.7 11.1a2 2 0 0 1-2 1.7H8.2a2 2 0 0 1-2-1.7zM2.5 7.5h19M9 3.5c0 1.2 1.5 1.3 1.5 2.5M13.5 3c0 1.3 1.6 1.5 1.6 2.8M8 12h8',
-  aceros: 'M4 4h16M4 20h16M12 4v16M7 4v2.2M17 4v2.2M7 20v-2.2M17 20v-2.2',
-  industria: 'M3 20.5V11l5.5 3.4V11l5.5 3.4V7.5l2.2-3h2.6l1.7 3v13zM3 20.5h18M7 17.5h2M12 17.5h2M17 17.5h1',
-  mapa: 'M9 4 3.5 6.3v13.5L9 17.5l6 2.5 5.5-2.3V4.2L15 6.5zM9 4v13.5M15 6.5V20',
-  buscar: 'M10.8 4a6.8 6.8 0 1 1 0 13.6 6.8 6.8 0 0 1 0-13.6zM20 20l-4.4-4.4',
-  atras: 'M15 4.5 7.5 12l7.5 7.5',
-  estrella: 'M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z',
-  ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8v4.4M9 14.8v4.4',
-  cerrar: 'M6 6l12 12M18 6 6 18',
-  filtro: 'M4 6h16M7 12h10M10 18h4',
-  ubicar: 'M12 3v3M12 18v3M3 12h3M18 12h3M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z',
-  ext: 'M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
-  reloj: 'M12 7.5V12l3 2M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z',
-  libro: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19',
-  pin: 'M12 21s-6.5-6.2-6.5-11.3a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21zM12 7.4a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8z',
-  precio: 'M4 4v16h16M7.5 15l3.5-4 3 2.5 5-6',
-  ruta: 'M6 5.5a2 2 0 1 1 0 .1M18 18.5a2 2 0 1 1 0 .1M8 5.5h7.5a3.5 3.5 0 0 1 0 7h-7a3.5 3.5 0 0 0 0 7H16',
-  temp: 'M10 13.8V5a2 2 0 1 1 4 0v8.8a4 4 0 1 1-4 0zM12 9v7',
-  llave: 'M14.6 3.6a5 5 0 0 0-4.8 6.6L3.5 16.5v4h4l6.3-6.3a5 5 0 0 0 6.6-4.8l-3 3-3.3-.4-.4-3.3z',
-  matraz: 'M9 3.5h6M10 3.5v5.8L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-8.7V3.5M7.6 14h8.8',
-  doc: 'M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 12.5h7M9 16.5h5',
-  barras: 'M5 20v-8M10 20V5M15 20v-6M20 20V9',
-  globo: 'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17',
-  planta: 'M4 20.5V9.5l4 2.5V9.5l4 2.5V9.5l4 2.5V4h3.5v16.5zM2.5 20.5h19',
-  capas: 'M12 3.5 21 8l-9 4.5L3 8zM3 12.5l9 4.5 9-4.5M3 16.5 12 21l9-4.5',
-  tema: 'M12 3.5a8.5 8.5 0 1 0 8.5 8.5A6.5 6.5 0 0 1 12 3.5z',
-  letra: 'M4 19 9 5l5 14M5.7 14.5h6.6M15 19l3-8 3 8M15.9 16.6h4.2',
-  historia: 'M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 8v4.5l3 1.8',
-  descarga: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14',
-  borrar: 'M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13',
-  info: 'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 11v5.5M12 7.6v.2'
+  inicio: 'M3 11 L12 3 L21 11 M5 9 V21 H19 V9 M10 21 V14 H14 V21',
+  procesos: 'M3 3 H10 V10 H3 Z M14 14 H21 V21 H14 Z M10 6.5 H17.5 V14',
+  aceros: 'M4 4 H20 V8 H4 Z M4 16 H20 V20 H4 Z M10 8 H14 V16 H10 Z',
+  industria: 'M3 21 V11 L9 15 V11 L15 15 V4 H20 V21 Z M8 21 V18 M12 21 V18 M16 21 V18',
+  mapa: 'M12 21 L5 13 V7 L8 3 H16 L19 7 V13 Z M10 8 H14 V12 H10 Z',
+  buscar: 'M4 10 L7 4 H13 L16 10 L13 16 H7 Z M14 14 L20 20',
+  atras: 'M15 4 L7 12 L15 20',
+  estrella: 'M6 3 H18 V21 L12 16.5 L6 21 Z',
+  ajustes: 'M4 7 H13 M17 7 H20 M4 17 H7 M11 17 H20 M13 4 V10 H17 V4 Z M7 14 V20 H11 V14 Z',
+  cerrar: 'M5 5 L19 19 M19 5 L5 19',
+  filtro: 'M3 5 H21 L14 13 V20 L10 22 V13 Z',
+  ubicar: 'M12 2 V6 M12 18 V22 M2 12 H6 M18 12 H22 M9 8 H15 L17 10 V14 L15 16 H9 L7 14 V10 Z',
+  ext: 'M14 4 H20 V10 M20 4 L11 13 M18 14 V20 H4 V6 H10',
+  reloj: 'M8 3 H16 L21 8 V16 L16 21 H8 L3 16 V8 Z M12 7 V12 L16 14',
+  libro: 'M5 3 H19 V18 H7 L5 20 Z M5 20 H19 V18 M9 8 H15',
+  pin: 'M12 21 L6 13 V8 L9 3 H15 L18 8 V13 Z',
+  precio: 'M3 3 V21 H21 M6 16 L11 11 L14 14 L20 7 M16 7 H20 V11',
+  ruta: 'M4 4 H8 V8 H4 Z M16 16 H20 V20 H16 Z M8 6 H15 V11 H8 V18 H16',
+  temp: 'M12 2 L18 10 V16 L14 22 H10 L6 16 V12 L9 14 L10 8 Z',
+  llave: 'M15 3 L21 9 L18 12 L15 11 L7 19 L4 20 L3 17 L11 9 L10 6 Z',
+  matraz: 'M9 3 H15 M10 3 V9 L4 20 H20 L14 9 V3',
+  doc: 'M6 3 H15 L19 7 V21 H6 Z M15 3 V7 H19 M9 14 L11 16 L15 12',
+  barras: 'M5 20 V12 M10 20 V5 M15 20 V14 M20 20 V9',
+  globo: 'M8 3 H16 L21 8 V16 L16 21 H8 L3 16 V8 Z M3 12 H21 M12 3 V21',
+  planta: 'M3 21 V12 L8 15 V12 L13 15 V6 L21 3 V21 Z',
+  capas: 'M12 3 L21 8 L12 13 L3 8 Z M3 12.5 L12 17.5 L21 12.5 M3 16.5 L12 21.5 L21 16.5',
+  tema: 'M9 4 L5 8 V15 L9 19 H16 L20 15 L14 15 L10 11 Z',
+  letra: 'M4 20 L10 4 H12 L18 20 M6.5 14 H15.5 M19 8 H22',
+  historia: 'M8 3 H16 L21 8 V16 L16 21 H8 L3 16 V8 Z M12 7 V12 L16 14',
+  descarga: 'M12 3 V15 M7 10 L12 15 L17 10 M4 20 H20',
+  borrar: 'M4 6 H20 M9 6 V3 H15 V6 M6 6 L7 21 H17 L18 6 M10 10 V17 M14 10 V17',
+  info: 'M8 3 H16 L21 8 V16 L16 21 H8 L3 16 V8 Z M12 11 V17 M12 7 V7.5'
 };
 S.ico = function (k, cls) { return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (S.I[k] || '') + '"/></svg>'; };
 var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>', PAUSA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>';
@@ -125,11 +125,11 @@ S.filaItem = function (x, m) { return S.fila({ h: x.r, t: S.esc(x.t), s: S.esc([
 
 /* Tema y tamaño de letra */
 S.aplicarTema = function () {
-  var t = S.lee('tema', 'oscuro'), oscuroSis = !window.matchMedia || matchMedia('(prefers-color-scheme: dark)').matches;
-  var claro = t === 'claro' || (t === 'auto' && !oscuroSis), root = document.documentElement;
-  root.classList.toggle('claro', claro);
+  var t = S.lee('tema', 'claro'), oscuroSis = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  var oscuro = t === 'oscuro' || (t === 'auto' && oscuroSis), root = document.documentElement;
+  root.classList.toggle('oscuro', oscuro);
   root.classList.toggle('grande', S.lee('letra', 'normal') === 'grande');
-  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', claro ? '#eef1f4' : '#101519');
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', oscuro ? '#0C1620' : '#F3F5F7');
 };
 
 /* ---------- Navegación ----------

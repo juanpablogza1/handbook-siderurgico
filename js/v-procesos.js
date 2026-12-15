@@ -2,7 +2,7 @@
    con su animación, y fabricantes de equipo. */
 (function () {
   var esc = S.esc, find = S.buscarEn;
-  function colorP(p) { return p.temp == null ? '#7d8b97' : S.tempColor(p.temp); }
+  function colorP(p) { return p.temp == null ? '#8E9BA8' : S.tempColor(p.temp); }
   function corto(t) { return t.replace(/^Laminación/, 'Lam.').replace(/^Metalurgia secundaria/, 'Metalurgia sec.'); }
   function badgeP(p, n) { return '<span class="badge temp" style="--c:' + colorP(p) + '">' + n + '</span>'; }
 
@@ -20,7 +20,7 @@
 
   /* ================= Portada ================= */
   function rutasMini() {
-    function tc(id) { var p = find(S.procesos, id); return p ? colorP(p) : '#7d8b97'; }
+    function tc(id) { var p = find(S.procesos, id); return p ? colorP(p) : '#8E9BA8'; }
     var H = 30, N = [
       ['i', 95, 20, 168, 'Alto horno y convertidor', '70 % del acero mundial', tc('bof')],
       ['e', 265, 20, 150, 'Horno eléctrico', '30 %, sobre todo chatarra', tc('eaf')],
@@ -133,7 +133,7 @@
       g += '<g class="pf-e" data-a="' + e[0] + '" data-b="' + e[1] + '"><path class="ln" d="' + d + '" marker-end="url(#pfa)"' + (e[2] ? ' stroke-dasharray="3 3"' : '') + '/><path class="fl" d="' + d + '"/></g>';
     });
     FL.forEach(function (f) {
-      var n = nd[f[0]], x = n.x - n.w / 2, y = n.y - H / 2, ch = f[0][0] === '*', p = ch ? null : find(S.procesos, f[0]), c = ch ? '#a3b2be' : colorP(p);
+      var n = nd[f[0]], x = n.x - n.w / 2, y = n.y - H / 2, ch = f[0][0] === '*', p = ch ? null : find(S.procesos, f[0]), c = ch ? '#8E9BA8' : colorP(p);
       g += '<g class="pf-n" data-id="' + f[0] + '" role="button" tabindex="0" aria-label="' + esc(ch ? 'Chatarra' : p.t) + '">' +
         '<rect x="' + x + '" y="' + y + '" width="' + n.w + '" height="' + H + '" rx="' + (ch ? 17 : 7) + '" fill="' + c + '" fill-opacity=".18" stroke="' + c + '" stroke-width="1.4"/>' +
         '<text x="' + n.x + '" y="' + (n.y - 2) + '" text-anchor="middle" class="nm">' + f[3] + '</text><text x="' + n.x + '" y="' + (n.y + 10.5) + '" text-anchor="middle" class="sb">' + f[4] + '</text></g>';
@@ -145,7 +145,7 @@
     c.ids.forEach(function (id) {
       if (id === '*chatarra') {
         if (sel.r !== 'E') return; n++;
-        h += '<li style="--c:#a3b2be"><i></i><div class="p"><span class="t"><span>' + n + '. Chatarra</span><em>Ambiente</em></span><span class="s"><b>Sale:</b> chatarra clasificada por tipo y limpieza. Se compra, se separa y se carga en cestas al horno eléctrico.</span></div></li>';
+        h += '<li style="--c:#8E9BA8"><i></i><div class="p"><span class="t"><span>' + n + '. Chatarra</span><em>Ambiente</em></span><span class="s"><b>Sale:</b> chatarra clasificada por tipo y limpieza. Se compra, se separa y se carga en cestas al horno eléctrico.</span></div></li>';
         return;
       }
       var p = find(S.procesos, id); if (!p) return; n++;
@@ -206,7 +206,7 @@
       ps.forEach(function (p) {
         n++;
         var r = rango(p), lo = Math.min.apply(null, r), hi = Math.max.apply(null, r), barra, val;
-        if (!r.length) { barra = '<i style="left:calc(' + x(25) + '% - 4px);width:8px;background:#7d8b97"></i>'; val = '<b style="left:calc(' + x(25) + '% + 10px)">Ambiente</b>'; }
+        if (!r.length) { barra = '<i style="left:calc(' + x(25) + '% - 4px);width:8px;background:#8E9BA8"></i>'; val = '<b style="left:calc(' + x(25) + '% + 10px)">Ambiente</b>'; }
         else {
           var txt = r.length === 1 ? S.miles(r[0]) : S.miles(r[0]) + (/→/.test(p.tt) ? ' → ' : '–') + S.miles(r[1]);
           barra = '<i style="left:' + x(lo) + '%;width:max(8px, ' + x(hi - lo) + '%);background:linear-gradient(90deg,' + S.tempColor(lo) + ',' + S.tempColor(hi) + ')"></i>';

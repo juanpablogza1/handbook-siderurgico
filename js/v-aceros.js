@@ -4,9 +4,9 @@
   var esc = S.esc, find = S.buscarEn;
   S.normaNombre = function (n) { return n.cod.indexOf(n.org) === 0 ? n.cod : n.org + ' ' + n.cod; };
   function pts(a, fx, fy) { return a.map(function (p) { return fx(p[0]).toFixed(1) + ' ' + fy(p[1]).toFixed(1); }).join('L'); }
-  function colEl(s) { var e = null; S.elementos.forEach(function (x) { if (x.s === s) e = x; }); return e ? S.grupos[e.g][1] : '#a3b2be'; }
-  var ORG = { ASTM: '#f58a2e', EN: '#6aa3d8', JIS: '#ef6b5a', GB: '#a3b2be', NMX: '#7fc8a0', API: '#ffc53d', SAE: '#b9d6e2' };
-  function ocol(o) { return ORG[o] || '#7d8b97'; }
+  function colEl(s) { var e = null; S.elementos.forEach(function (x) { if (x.s === s) e = x; }); return e ? S.grupos[e.g][1] : '#8E9BA8'; }
+  var ORG = { ASTM: '#3C6FE8', EN: '#0E9A8C', JIS: '#E8501A', GB: '#6B7C8C', NMX: '#7A5CC4', API: '#C79A2E', SAE: '#8FB0DB' };
+  function ocol(o) { return ORG[o] || '#8E9BA8'; }
   function badgeOrg(o) { return '<span class="badge" style="background:color-mix(in srgb,' + ocol(o) + ' 20%,var(--capa-2));color:var(--tx);font-size:' + (o.length > 4 ? '.6' : '.68') + 'rem">' + esc(o) + '</span>'; }
 
   /* Familias para filtrar grados */
@@ -27,16 +27,16 @@
     function linea(a, dash) { return '<path class="lin" d="M' + pts(a, fx, fy) + '"' + (dash ? ' stroke-dasharray="3 3"' : '') + '/>'; }
     function txt(c, t, s, cl, anc) { return '<text x="' + fx(c).toFixed(1) + '" y="' + fy(t).toFixed(1) + '" text-anchor="' + (anc || 'middle') + '"' + (cl ? ' class="' + cl + '"' : '') + '>' + s + '</text>'; }
     var liqC = 1346, g = '';
-    g += area([[0, 1600], [CM, 1600], [CM, liqC], [0.53, 1495], [0, 1538]], '#f26a1b', 0.4);
-    g += area([[0, 1538], [0.53, 1495], [CM, liqC], [CM, 1147], [0.17, 1495], [0.09, 1495]], '#d9482b', 0.3);
-    g += area([[0, 1538], [0.09, 1495], [0.17, 1495], [CM, 1147], [0.76, 727], [0, 912]], '#ffc53d', 0.2);
-    g += area([[0, 912], [0.76, 727], [0, 727]], '#b9d6e2', 0.18);
-    g += area([[0.76, 727], [CM, 1147], [CM, 727]], '#f58a2e', 0.14);
-    g += area([[0, 727], [0.76, 727], [0.76, 500], [0, 500]], '#6aa3d8', 0.22);
-    g += area([[0.76, 727], [CM, 727], [CM, 500], [0.76, 500]], '#6aa3d8', 0.36);
+    g += area([[0, 1600], [CM, 1600], [CM, liqC], [0.53, 1495], [0, 1538]], '#E04A12', 0.4);
+    g += area([[0, 1538], [0.53, 1495], [CM, liqC], [CM, 1147], [0.17, 1495], [0.09, 1495]], '#9E2410', 0.3);
+    g += area([[0, 1538], [0.09, 1495], [0.17, 1495], [CM, 1147], [0.76, 727], [0, 912]], '#FFC24D', 0.2);
+    g += area([[0, 912], [0.76, 727], [0, 727]], '#8FB0DB', 0.18);
+    g += area([[0.76, 727], [CM, 1147], [CM, 727]], '#E04A12', 0.14);
+    g += area([[0, 727], [0.76, 727], [0.76, 500], [0, 500]], '#3C6FE8', 0.22);
+    g += area([[0.76, 727], [CM, 727], [CM, 500], [0.76, 500]], '#3C6FE8', 0.36);
     g += linea([[0, 1538], [0.53, 1495], [CM, liqC]]) + linea([[0, 1538], [0.09, 1495], [0.17, 1495], [CM, 1147]]) +
       linea([[0, 912], [0.76, 727], [CM, 1147]]) + linea([[0, 727], [CM, 727]]) + linea([[0.76, 727], [0.76, 500]], true);
-    g += '<circle cx="' + fx(0.76).toFixed(1) + '" cy="' + fy(727).toFixed(1) + '" r="3.2" fill="#ffc53d"/>';
+    g += '<circle cx="' + fx(0.76).toFixed(1) + '" cy="' + fy(727).toFixed(1) + '" r="3.2" fill="#FFC24D"/>';
     [600, 900, 1200, 1500].forEach(function (t) { g += '<text x="' + (X0 - 4) + '" y="' + (fy(t) + 3.5).toFixed(1) + '" text-anchor="end" class="ax">' + t + '</text>'; });
     [[0, '0'], [0.5, '0.5'], [1, '1.0'], [1.5, '1.5'], [2, '2.0 % C']].forEach(function (c) { g += '<text x="' + fx(c[0]).toFixed(1) + '" y="' + (Y0 + 12) + '" text-anchor="' + (c[0] ? 'middle' : 'start') + '" class="ax">' + c[1] + '</text>'; });
     g += txt(1.35, 1505, 'Líquido') + txt(0.98, 1010, 'Austenita γ') + txt(0.38, 585, 'Ferrita + perlita', 'sm') + txt(1.45, 585, 'Perlita + cementita', 'sm') + txt(CM - 0.03, 742, '727 °C', 'ax', 'end');
@@ -246,9 +246,9 @@
   var MARCAS = [['IF', 0.003], ['1018', 0.18], ['1045', 0.45], ['1080', 0.8], ['52100', 1.0], ['D2', 1.5], ['Gris', 3.4]];
   function fec() {
     var g = '';
-    g += '<path d="M' + P(0, 912) + 'L' + P(0, 1394) + 'L' + P(0.17, 1495) + 'L' + P(2.14, 1147) + 'L' + P(0.76, 727) + 'Z" fill="#f26a1b" opacity=".18"/>';
-    g += '<path d="M' + P(0, 1538) + 'L' + P(0.53, 1495) + 'L' + P(4.3, 1147) + 'L' + P(5, 1178) + 'L' + P(5, 1600) + 'L' + P(0, 1600) + 'Z" fill="#ffc53d" opacity=".16"/>';
-    g += '<rect x="' + fpx(0) + '" y="' + fpy(727) + '" width="' + (fpx(2.14) - fpx(0)) + '" height="' + (fpy(400) - fpy(727)) + '" fill="#6aa3d8" opacity=".14"/>';
+    g += '<path d="M' + P(0, 912) + 'L' + P(0, 1394) + 'L' + P(0.17, 1495) + 'L' + P(2.14, 1147) + 'L' + P(0.76, 727) + 'Z" fill="#E04A12" opacity=".18"/>';
+    g += '<path d="M' + P(0, 1538) + 'L' + P(0.53, 1495) + 'L' + P(4.3, 1147) + 'L' + P(5, 1178) + 'L' + P(5, 1600) + 'L' + P(0, 1600) + 'Z" fill="#FFC24D" opacity=".16"/>';
+    g += '<rect x="' + fpx(0) + '" y="' + fpy(727) + '" width="' + (fpx(2.14) - fpx(0)) + '" height="' + (fpy(400) - fpy(727)) + '" fill="#3C6FE8" opacity=".14"/>';
     [400, 600, 800, 1000, 1200, 1400, 1600].forEach(function (t) { g += '<path class="gr" d="M' + X0 + ' ' + fpy(t).toFixed(1) + 'H' + X1 + '"/><text class="ax" x="' + (X0 - 4) + '" y="' + (fpy(t) + 3).toFixed(1) + '" text-anchor="end">' + t + '</text>'; });
     [0, 1, 2, 3, 4, 5].forEach(function (c) { g += '<path class="gr" d="M' + fpx(c).toFixed(1) + ' ' + FY0 + 'V' + FY1 + '"/><text class="ax" x="' + fpx(c).toFixed(1) + '" y="' + (FY0 + 11) + '" text-anchor="middle">' + c + '</text>'; });
     g += '<text class="ax" x="' + X1 + '" y="' + (FY0 + 22) + '" text-anchor="end">% de carbono en peso</text><text class="ax" x="4" y="10">°C</text>';
@@ -290,7 +290,7 @@
   /* ================= Metalurgia ================= */
   function ciclos() {
     function y(t) { return (160 - t * 0.15).toFixed(1); }
-    var R = '#6aa3d8', N = '#4fc38a', T = '#f26a1b';
+    var R = '#3C6FE8', N = '#0E9A8C', T = '#E04A12';
     var g = '<path class="gr" d="M30 ' + y(727) + 'H352" stroke-dasharray="3 3"/><text x="352" y="' + (y(727) - 4) + '" text-anchor="end" class="ax">A₁ 727 °C</text>' +
       '<path class="lin" d="M14 ' + y(25) + 'L62 ' + y(850) + 'H112" stroke-width="2.4"/>' +
       '<text x="87" y="' + (y(850) - 6) + '" text-anchor="middle" class="sm">Austenizado 850 °C</text>' +
@@ -307,7 +307,7 @@
     ['IF', 260, 380, 38, 50, 'c', -14, 0], ['Suave', 270, 420, 28, 42, 'c', 0, 4], ['HSLA', 400, 650, 16, 30, 'c', 0, 0],
     ['DP', 500, 1200, 8, 28, 'a', 22, 4], ['TRIP', 600, 1000, 20, 34, 'a', 0, -2], ['CP', 800, 1250, 6, 14, 'a', 18, 2],
     ['Martensítico', 1000, 1750, 2, 9, 'a', 10, 2], ['TWIP', 850, 1150, 48, 64, 'u', 0, 0], ['Inox. austenítico', 500, 780, 40, 60, 'u', 0, 0]];
-  var BCOL = { c: ['#6aa3d8', 'Convencionales'], a: ['#f26a1b', 'Avanzados (AHSS)'], u: ['#4fc38a', 'Austeníticos'] };
+  var BCOL = { c: ['#3C6FE8', 'Convencionales'], a: ['#E04A12', 'Avanzados (AHSS)'], u: ['#0E9A8C', 'Austeníticos'] };
   function banana() {
     var X0b = 34, X1b = 352, Y0b = 160, Y1b = 10, R0 = 200, R1 = 1800, E1 = 70;
     function fx(r) { return X0b + (X1b - X0b) * (r - R0) / (R1 - R0); }
@@ -343,7 +343,7 @@
   function designaciones(i) {
     if (i != null && S.sistemas[+i]) { var s = S.sistemas[+i]; return { titulo: s.t, html: S.cab({ ctx: 'Cómo leer una designación', t: esc(s.t) }) + s.h, item: { t: s.t, s: 'Designación', tipo: 'Designación' } }; }
     return { titulo: 'Designaciones', html: S.cab({ t: 'Cómo leer una designación', s: 'Cada sistema codifica algo distinto: química, resistencia o uso.' }) +
-      '<div class="tarjeta" style="display:flex;align-items:center;gap:16px"><span style="font:800 2.6rem/1 var(--disp);font-stretch:80%"><span style="color:#6aa3d8">41</span><span style="color:var(--acento-tx)">40</span></span><span class="peq" style="color:var(--tx-2)"><b style="color:#6aa3d8">41</b>: familia cromo-molibdeno<br><b style="color:var(--acento-tx)">40</b>: 0.40 % de carbono</span></div>' +
+      '<div class="tarjeta" style="display:flex;align-items:center;gap:16px"><span style="font:600 2.6rem/1 var(--disp);"><span style="color:#3C6FE8">41</span><span style="color:var(--acento-tx)">40</span></span><span class="peq" style="color:var(--tx-2)"><b style="color:#3C6FE8">41</b>: familia cromo-molibdeno<br><b style="color:var(--acento-tx)">40</b>: 0.40 % de carbono</span></div>' +
       S.lista(S.sistemas.map(function (x, k) { return S.fila({ h: '#/aceros/designaciones/' + k, t: esc(x.t), b: S.badgeIco('libro') }); }), 'ico') };
   }
   function organismos() {

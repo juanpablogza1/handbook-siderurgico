@@ -8,9 +8,9 @@
   var ST = 0.90718474, GT = 1.0160469;
   var RANGOS = [['2', '2 años', 24], ['5', '5 años', 60], ['t', 'Desde 2015', 0]];
   var META = {
-    hrc: { n: 'Rollo caliente EE. UU.', k: 'Rollo caliente', c: '#e8792b', u: 't', cot: [ST, 'tonelada corta'], uso: 'Lámina rolada en caliente' },
-    bus: { n: 'Chatarra busheling', k: 'Chatarra', c: '#2fae73', u: 't', cot: [GT, 'tonelada larga'], uso: 'Recorte de lámina limpia' },
-    mineral: { n: 'Mineral de hierro 62 %', k: 'Mineral', c: '#4f93e8', u: 't', uso: 'Finos en puerto de China' },
+    hrc: { n: 'Rollo caliente EE. UU.', k: 'Rollo caliente', c: '#E8501A', u: 't', cot: [ST, 'tonelada corta'], uso: 'Lámina rolada en caliente' },
+    bus: { n: 'Chatarra busheling', k: 'Chatarra', c: '#0E9A8C', u: 't', cot: [GT, 'tonelada larga'], uso: 'Recorte de lámina limpia' },
+    mineral: { n: 'Mineral de hierro 62 %', k: 'Mineral', c: '#3C6FE8', u: 't', uso: 'Finos en puerto de China' },
     zinc: { n: 'Zinc', k: 'Zinc', uso: 'Galvanizado', u: 't' },
     estano: { n: 'Estaño', k: 'Estaño', uso: 'Hojalata', u: 't' },
     niquel: { n: 'Níquel', k: 'Níquel', uso: 'Inoxidable', u: 't' },
@@ -18,7 +18,7 @@
     gas: { n: 'Gas natural', k: 'Gas natural', uso: 'Reducción directa', u: 'MMBtu', dec: 2 },
     mxn: { n: 'Tipo de cambio', k: 'Dólar', uso: 'Pesos por dólar', u: 'fx', dec: 2 }
   };
-  var PRINC = ['hrc', 'bus', 'mineral'], OTROS = ['zinc', 'estano', 'niquel', 'aluminio', 'gas', 'mxn'], COL_O = '#9a8cf0', COL_M = '#8f9daa';
+  var PRINC = ['hrc', 'bus', 'mineral'], OTROS = ['zinc', 'estano', 'niquel', 'aluminio', 'gas', 'mxn'], COL_O = '#7A5CC4', COL_M = '#8E9BA8';
   var EVENTOS = [[2020, 4, 'Pandemia'], [2022, 3, 'Guerra en Ucrania'], [2025, 6, 'Arancel de 50 % en EE. UU.']];
 
   function D() { return S.preciosData; }

@@ -7,10 +7,10 @@
   var R = 36000 / (2 * Math.PI), Y0 = R * Math.log(Math.tan(Math.PI / 4 + 85 * Math.PI / 360));
   function px(lon) { return (lon + 180) * 100; }
   function py(lat) { return Y0 - R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
-  var OSCURO = { mar: '#0e1418', tierra: '#222c35', borde: '#35424d', camino: '#6f7b86', via: '#35c8f2', planta: '#ff4a3d', tenue: '#7a4744', mina: '#ffc53d', minaTenue: '#6b5e36',
-    off: '#a7b2bc', offTenue: '#56636e', borA: '#2a0806', borM: '#2b2205', txt: '#ffffff', txtM: '#ffe7a8', txtOff: '#aab4bd', halo: 'rgba(14,20,24,.92)', sel: '#ffffff' };
-  var CLARO = { mar: '#cfdbe5', tierra: '#f7f8f9', borde: '#b3bec8', camino: '#a1abb4', via: '#1597c7', planta: '#e3342a', tenue: '#e3aaa5', mina: '#e2a300', minaTenue: '#e6d39b',
-    off: '#7f8b96', offTenue: '#b9c1c8', borA: '#ffffff', borM: '#ffffff', txt: '#13181d', txtM: '#5c4300', txtOff: '#6c7782', halo: 'rgba(255,255,255,.92)', sel: '#13181d' };
+  var OSCURO = { mar: '#08111A', tierra: '#14232F', borde: '#2F4356', camino: '#6B8196', via: '#2FC4B2', planta: '#6B9BFF', tenue: '#3B5385', mina: '#FF7A45', minaTenue: '#6B4130',
+    off: '#93A4B3', offTenue: '#3B4D5D', borA: '#0C1620', borM: '#0C1620', txt: '#E7EDF3', txtM: '#FFB894', txtOff: '#93A4B3', halo: 'rgba(8,17,26,.92)', sel: '#FFFFFF' };
+  var CLARO = { mar: '#DCE3EA', tierra: '#FAFBFC', borde: '#B3BEC8', camino: '#A1ABB4', via: '#0E9A8C', planta: '#1F58E8', tenue: '#9DB4E8', mina: '#E8501A', minaTenue: '#EDBBA3',
+    off: '#7F8B96', offTenue: '#B9C1C8', borA: '#FFFFFF', borM: '#FFFFFF', txt: '#0F1B27', txtM: '#9A3410', txtOff: '#566472', halo: 'rgba(255,255,255,.92)', sel: '#0F1B27' };
   var REG = [['Mundo', -125, 155, -42, 68], ['México', -118, -86, 14, 33], ['Norteamérica', -128, -62, 14, 55], ['Sudamérica', -82, -34, -40, 12],
     ['Europa', -11, 45, 35, 68], ['Oriente Medio y África', -18, 62, -36, 40], ['India', 67, 90, 7, 31], ['China', 97, 126, 19, 45],
     ['Japón y Corea', 124, 146, 30, 45], ['Asia-Pacífico', 95, 178, -42, 25]];
@@ -72,7 +72,7 @@
     /* Si todas las acerías de la empresa están paradas, esta vista las muestra (no cambia la preferencia) */
     if (eid && activas && P.some(function (q) { return q.mine; }) && P.every(function (q) { return !q.mine || q.off; })) activas = false;
     function capDe(q) { return (q.k === 'm' ? q.a[5] : q.a[6]) || 0; }
-    function C() { return document.documentElement.classList.contains('claro') ? CLARO : OSCURO; }
+    function C() { return document.documentElement.classList.contains('oscuro') ? OSCURO : CLARO; }
 
     function size() {
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return false;

@@ -2,7 +2,7 @@
 
 Manual de bolsillo de la industria del acero. Aplicación web instalable (PWA) que funciona sin conexión: en el teléfono, sin zoom y siempre en vertical; en la computadora, con barra lateral y vistas en columnas.
 
-Versión actual: **2.0** (rediseño completo). La versión anterior, **1.20.1**, sigue disponible tal cual en [`/v1/`](https://juanpablogza1.github.io/handbook-siderurgico/v1/) y en la rama `respaldo-v1`.
+Versión actual: **3.0** (identidad visual «Colada»: tema claro por defecto, cobalto como color de acción, IBM Plex, corte a 45°). La versión anterior, **2.0.1**, sigue disponible tal cual en [`/v2/`](https://juanpablogza1.github.io/handbook-siderurgico/v2/) y en la rama `respaldo-v2`; la **1.20.1** en [`/v1/`](https://juanpablogza1.github.io/handbook-siderurgico/v1/) y en la rama `respaldo-v1`.
 
 ## Contenido
 
