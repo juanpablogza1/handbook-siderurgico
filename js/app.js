@@ -3,7 +3,7 @@
    en GitHub Pages, instalada en el teléfono o dentro de la vista previa. */
 window.S = {
   procesos: [], etapas: [], normas: [], orgs: [], empresas: [], grados: [], elementos: [],
-  anim: {}, V: {}, cur: '#/', version: '3.1'
+  anim: {}, V: {}, cur: '#/', version: '3.1.1'
 };
 
 /* ---------- Utilidades ---------- */

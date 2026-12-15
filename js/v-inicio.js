@@ -163,6 +163,7 @@
 
   /* ================= Ajustes ================= */
   var VERSIONES = [
+    ['3.1.1', '15 de diciembre de 2026', ['Ícono nuevo: dos rodillos de laminación con el filete de incandescencia entre ellos, sobre fondo grafito.']],
     ['3.1', '15 de diciembre de 2026', ['Nuevo diseño «Brasa», mezcla de la versión 2.0 y de Colada: tema oscuro por defecto, naranja como único color de acción, títulos en Archivo condensado y esquinas suaves.', 'De Colada se conservan las líneas finas, las etiquetas con ícono y palabra, los íconos angulares, la pestaña activa con línea superior, el texto secundario con más contraste y la letra IBM Plex Sans en el texto.', 'Ícono de la app nuevo, colores de gráficas y del mapa ajustados al tema oscuro, y la versión 3.0.1 queda guardada tal cual para poder regresar a ella.']],
     ['3.0.1', '15 de diciembre de 2026', ['Las animaciones de Procesos adoptan el diseño Colada: marcadores cobalto, brasa solo en temperaturas, grises de acero y esquinas rectas; el botón Pausar ya no tapa el dibujo.', 'Mapa: acerías en rojo y minas en amarillo.']],
     ['3.0', '15 de diciembre de 2026', ['Nueva identidad visual «Colada»: tema claro por defecto (con Automático y Oscuro), un solo color de acción (cobalto), la brasa solo en temperaturas, esquinas rectas con un corte a 45° y líneas finas.', 'Letra IBM Plex Sans Condensed para títulos e IBM Plex Sans para el texto; íconos angulares nuevos y colores nuevos en mapa y gráficas.', 'La versión 2.0.1 queda guardada tal cual para poder regresar a ella.']],
