@@ -1,7 +1,7 @@
 /* Service worker de Siderúrgica 3.0: guarda la app para usarla sin conexión.
    Sube VERSION en cada publicación para que los teléfonos descarguen el contenido nuevo.
    La versión anterior (1.20.1) vive en /v1/ con su propio service worker: aquí no se toca ni su carpeta ni sus copias. */
-var VERSION = 'siderurgica-v3.0.0';
+var VERSION = 'siderurgica-v3.0.1';
 var ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/estilo.css', 'fonts/plex-sans-400.woff2', 'fonts/plex-sans-500.woff2', 'fonts/plex-sans-600.woff2', 'fonts/plex-condensed-500.woff2', 'fonts/plex-condensed-600.woff2', 'fonts/plex-condensed-700.woff2',
   'js/app.js', 'js/data-procesos.js', 'js/data-quimica.js', 'js/data-grados.js', 'js/data-normas.js', 'js/data-galvanizado.js', 'js/data-industria.js',

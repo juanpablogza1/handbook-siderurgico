@@ -312,7 +312,7 @@
     var lista = PRINC.concat(['margen'], OTROS.filter(function (id) { return D().series[id]; })).map(function (id) {
       var s = serie(id, mon), a = actual(s), c = id === 'margen' ? null : cambio(s, 12);
       return S.fila({ boton: 'data-s="' + id + '"', t: esc(s.m.n), s: esc(s.m.uso + ' · ' + a.txt.charAt(0).toLowerCase() + a.txt.slice(1)), m: '<b class="num">' + num(a.v, dec(s)) + '</b> <span class="peq">' + unidad(s, true) + '</span>' + (c == null ? '' : '<br>' + cb(c)),
-        b: '<span class="badge" style="background:color-mix(in srgb,' + color(s) + ' 22%,var(--capa-2))"><i style="display:block;width:14px;height:3px;border-radius:2px;background:' + color(s) + '"></i></span>' });
+        b: '<span class="badge" style="background:color-mix(in srgb,' + color(s) + ' 22%,var(--capa-2))"><i style="display:block;width:14px;height:3px;border-radius:0;background:' + color(s) + '"></i></span>' });
     });
     var h = S.cab({ t: 'Precios', s: 'Referencias del acero y de lo que se usa para hacerlo. Se actualizan solas cada día hábil.' }) +
       '<div class="seg" id="pz-mon" role="group" aria-label="Moneda"><button type="button" data-m="USD">Dólares</button><button type="button" data-m="MXN">Pesos</button></div>' +

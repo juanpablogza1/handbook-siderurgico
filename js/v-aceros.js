@@ -201,7 +201,7 @@
   function elemento(e) {
     var con = S.grados.filter(function (g) { return (g.c[e.s] || 0) > 0 && ['P', 'S', 'Al', 'Si', 'Mn', 'C'].indexOf(e.s) < 0; }).sort(function (a, b) { return b.c[e.s] - a.c[e.s]; }).slice(0, 6);
     var c = S.grupos[e.g][1];
-    var h = '<div class="emp-cab"><span class="badge el" style="--c:' + c + ';width:64px;height:64px;font-size:1.7rem;border-radius:16px">' + e.s + '</span><div><p class="ctx" style="margin:0 0 2px;font:600 .82rem var(--txt);color:var(--tx-2)">' + S.grupos[e.g][0] + '</p><h2 class="h1">' + esc(e.n) + '</h2></div></div>' +
+    var h = '<div class="emp-cab"><span class="badge el" style="--c:' + c + ';width:64px;height:64px;font-size:1.7rem;border-radius:0;">' + e.s + '</span><div><p class="ctx" style="margin:0 0 2px;font:600 .82rem var(--txt);color:var(--tx-2)">' + S.grupos[e.g][0] + '</p><h2 class="h1">' + esc(e.n) + '</h2></div></div>' +
       '<p class="sub lead">' + e.res + '</p><div class="datos" style="margin-top:12px"><div class="dato ancho"><small>Contenido típico</small><b>' + e.rango + '</b></div></div>' +
       S.sec('Efectos') + S.ul(e.ef) + (e.nota ? '<div class="aviso"><p>' + e.nota + '</p></div>' : '') +
       (con.length ? S.sec('Grados donde destaca') + S.lista(con.map(function (g) { return S.fila({ h: '#/aceros/grados/' + g.id, t: esc(g.n), s: esc(g.fam), m: g.c[e.s] + ' %', b: S.badge(esc(g.n.replace(/^(SAE|AISI|ASTM|API|EN|JIS|UNS)\s+/, '').slice(0, 4))) }); }), 'ico') : '');
@@ -301,7 +301,7 @@
       '<path class="gr" d="M14 ' + y(0) + 'H352"/><text x="352" y="' + (+y(0) + 12) + '" text-anchor="end" class="ax">tiempo, sin escala</text>';
     var ley = [[R, 'Recocido, en horno', 'perlita gruesa: blando y maquinable'], [N, 'Normalizado, al aire', 'perlita fina: grano afinado'], [T, 'Temple y revenido', 'martensita revenida: duro y tenaz']];
     return '<div class="tarjeta fec"><b style="display:block;padding:4px 8px 0">La misma química, tres aceros</b><p class="peq" style="margin:2px 8px 6px">Según cómo se enfría desde la austenita.</p><svg viewBox="0 0 360 176" aria-hidden="true">' + g + '</svg>' +
-      '<ul class="lista" style="background:none">' + ley.map(function (l) { return '<li><div class="fila" style="min-height:40px;padding:6px 8px"><i style="width:16px;height:4px;border-radius:2px;flex:none;background:' + l[0] + '"></i><span class="tx"><span class="t">' + l[1] + '</span><span class="s">' + l[2] + '</span></span></div></li>'; }).join('') + '</ul></div>';
+      '<ul class="lista" style="background:none">' + ley.map(function (l) { return '<li><div class="fila" style="min-height:40px;padding:6px 8px"><i style="width:16px;height:4px;border-radius:0;flex:none;background:' + l[0] + '"></i><span class="tx"><span class="t">' + l[1] + '</span><span class="s">' + l[2] + '</span></span></div></li>'; }).join('') + '</ul></div>';
   }
   var BAN = [
     ['IF', 260, 380, 38, 50, 'c', -14, 0], ['Suave', 270, 420, 28, 42, 'c', 0, 4], ['HSLA', 400, 650, 16, 30, 'c', 0, 0],

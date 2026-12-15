@@ -7,10 +7,10 @@
   var R = 36000 / (2 * Math.PI), Y0 = R * Math.log(Math.tan(Math.PI / 4 + 85 * Math.PI / 360));
   function px(lon) { return (lon + 180) * 100; }
   function py(lat) { return Y0 - R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
-  var OSCURO = { mar: '#08111A', tierra: '#14232F', borde: '#2F4356', camino: '#6B8196', via: '#2FC4B2', planta: '#6B9BFF', tenue: '#3B5385', mina: '#FF7A45', minaTenue: '#6B4130',
-    off: '#93A4B3', offTenue: '#3B4D5D', borA: '#0C1620', borM: '#0C1620', txt: '#E7EDF3', txtM: '#FFB894', txtOff: '#93A4B3', halo: 'rgba(8,17,26,.92)', sel: '#FFFFFF' };
-  var CLARO = { mar: '#DCE3EA', tierra: '#FAFBFC', borde: '#B3BEC8', camino: '#A1ABB4', via: '#0E9A8C', planta: '#1F58E8', tenue: '#9DB4E8', mina: '#E8501A', minaTenue: '#EDBBA3',
-    off: '#7F8B96', offTenue: '#B9C1C8', borA: '#FFFFFF', borM: '#FFFFFF', txt: '#0F1B27', txtM: '#9A3410', txtOff: '#566472', halo: 'rgba(255,255,255,.92)', sel: '#0F1B27' };
+  var OSCURO = { mar: '#08111A', tierra: '#14232F', borde: '#2F4356', camino: '#6B8196', via: '#2FC4B2', planta: '#FF5A4A', tenue: '#6B3A36', mina: '#FFC24D', minaTenue: '#6B5E36',
+    off: '#93A4B3', offTenue: '#3B4D5D', borA: '#0C1620', borM: '#0C1620', txt: '#E7EDF3', txtM: '#FFE08A', txtOff: '#93A4B3', halo: 'rgba(8,17,26,.92)', sel: '#FFFFFF' };
+  var CLARO = { mar: '#DCE3EA', tierra: '#FAFBFC', borde: '#B3BEC8', camino: '#A1ABB4', via: '#0E9A8C', planta: '#E03B2E', tenue: '#F0B0AA', mina: '#F2B500', minaTenue: '#EBDCA0',
+    off: '#7F8B96', offTenue: '#B9C1C8', borA: '#FFFFFF', borM: '#FFFFFF', txt: '#0F1B27', txtM: '#7A5A00', txtOff: '#566472', halo: 'rgba(255,255,255,.92)', sel: '#0F1B27' };
   var REG = [['Mundo', -125, 155, -42, 68], ['México', -118, -86, 14, 33], ['Norteamérica', -128, -62, 14, 55], ['Sudamérica', -82, -34, -40, 12],
     ['Europa', -11, 45, 35, 68], ['Oriente Medio y África', -18, 62, -36, 40], ['India', 67, 90, 7, 31], ['China', 97, 126, 19, 45],
     ['Japón y Corea', 124, 146, 30, 45], ['Asia-Pacífico', 95, 178, -42, 25]];
@@ -224,8 +224,8 @@
         '<h3 class="grupo-t">Ruta de las acerías</h3><div class="chips" id="frut" style="flex-wrap:wrap;margin:0;padding:0"><button type="button" class="chip" data-r="">Todas</button>' + Object.keys(S.rutas).map(function (r) { return '<button type="button" class="chip" data-r="' + r + '">' + S.rutas[r][0] + '</button>'; }).join('') + '</div>' +
         '<h3 class="grupo-t">Leyenda</h3><ul class="lista ico">' + [['a', 'Acería; más grande, más capacidad'], ['m', 'Mina de hierro'], ['a-off', 'Hueca y gris: hoy no opera']].map(function (l) {
           return '<li><div class="fila">' + S.marca(l[0][0], l[0].indexOf('off') > 0) + '<span class="tx"><span class="t">' + l[1] + '</span></span></div></li>'; }).join('') +
-        '<li><div class="fila"><span class="badge mk"><i style="width:18px;height:3px;border-radius:2px;background:' + C().via + '"></i></span><span class="tx"><span class="t">Ferrocarril</span></span></div></li>' +
-        '<li><div class="fila"><span class="badge mk"><i style="width:18px;height:2px;border-radius:2px;background:' + C().camino + '"></i></span><span class="tx"><span class="t">Carretera principal</span></span></div></li></ul>' +
+        '<li><div class="fila"><span class="badge mk"><i style="width:18px;height:3px;border-radius:0;background:' + C().via + '"></i></span><span class="tx"><span class="t">Ferrocarril</span></span></div></li>' +
+        '<li><div class="fila"><span class="badge mk"><i style="width:18px;height:2px;border-radius:0;background:' + C().camino + '"></i></span><span class="tx"><span class="t">Carretera principal</span></span></div></li></ul>' +
         '<p class="peq" style="margin-top:12px">Selección de acerías y minas principales, no un inventario completo: en el mundo operan más de mil acerías. Ubicación aproximada y capacidades nominales a ' + S.aceriasCorte + '; estado de operación a ' + S.estadoCorte + '. Países, carreteras y vías: Natural Earth.</p></div>';
       hb.querySelectorAll('#frut .chip').forEach(function (b) { b.classList.toggle('on', b.dataset.r === ruta); });
       hb.scrollTop = 0;

@@ -12,7 +12,7 @@
   --fondo:#F3F5F7; --capa:#FFFFFF; --capa-2:#EBEFF3; --capa-3:#E1E6EB; --linea:#DDE3E9; --linea-2:#C3CCD5;
   --tx:#0F1B27; --tx-2:#3F4D5B; --tx-3:#5B6977;
   --acento:#1F58E8; --acento-tx:#1747C0; --acento-fondo:#E6EEFF; --sobre-acento:#FFFFFF;
-  --ok:#0B7A58; --aviso:#A15C00; --alto:#C8352A; --info:#1747C0; --brasa:#E8501A;
+  --planta:#E03B2E; --mina:#F2B500; --ok:#0B7A58; --aviso:#A15C00; --alto:#C8352A; --info:#1747C0; --brasa:#E8501A;
   --mar:#DCE3EA; --tierra:#F3F5F7; --tinta:#0F1B27; --acero:#16293A;
   --sombra:0 8px 24px rgba(15,27,39,.16);
   --corte:12px;
@@ -26,7 +26,7 @@ html.oscuro{
   --fondo:#0C1620; --capa:#14232F; --capa-2:#1A2C3B; --capa-3:#223648; --linea:#243544; --linea-2:#33495C;
   --tx:#E7EDF3; --tx-2:#B4C2CF; --tx-3:#8B9CAB;
   --acento:#6B9BFF; --acento-tx:#8FB3FF; --acento-fondo:rgba(107,155,255,.15); --sobre-acento:#0C1620;
-  --ok:#3DC79A; --aviso:#F0A940; --alto:#FF7A6B; --info:#8FB3FF; --brasa:#FF7A45;
+  --planta:#FF5A4A; --mina:#FFC24D; --ok:#3DC79A; --aviso:#F0A940; --alto:#FF7A6B; --info:#8FB3FF; --brasa:#FF7A45;
   --mar:#08111A; --tierra:#16293A; --tinta:#E7EDF3; --acero:#16293A;
   --sombra:0 10px 30px rgba(0,0,0,.5);
   color-scheme:dark;
@@ -174,7 +174,7 @@ table.kv tr+tr th,table.kv tr+tr td{border-top:1px solid var(--linea)}
 .hola{margin:6px 2px 16px}
 .hola small{display:block;font:600 .84rem/1.3 var(--txt);color:var(--tx-2)}
 .hola .h1{margin:4px 0 0;font:600 2.05rem/1.02 var(--disp);}
-.escala{height:5px;border-radius:0;background:linear-gradient(90deg,#7d8b97 0%,#7d8b97 22%,#b3261e 38%,#d9482b 50%,#f26a1b 62%,#ffc53d 80%,#fff3d6 100%)}
+.escala{height:5px;border-radius:0;background:linear-gradient(90deg,var(--tx-3) 0%,var(--tx-3) 22%,#9E2410 38%,#E04A12 50%,#FF8A1A 62%,#FFC24D 80%,#FFF0B8 100%)}
 .hola .escala{width:118px;margin-top:12px}
 .tick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tk{display:block;background:var(--capa);border-radius:0;padding:11px 12px 9px;min-width:0}
@@ -209,8 +209,8 @@ html:not(.dk) .mos.cola svg.ico{margin:0}
 .inst .btn{flex:none}
 
 /* ---------- Procesos ---------- */
-.stage{position:relative;margin:0 -16px 14px;background:#0F1B27;border-bottom:1px solid var(--linea)}
-.stage .ctl{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:0;border:1px solid rgba(255,255,255,.14);background:rgba(16,21,25,.82);color:#edf1f4;font:600 .8rem/1 var(--txt)}
+.stage{position:relative;margin:0 -16px 14px;padding-bottom:46px;background:#0F1B27;border-bottom:1px solid var(--linea)}
+.stage .ctl{position:absolute;right:10px;bottom:7px;display:flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:0;border:1px solid rgba(255,255,255,.14);background:#1A2C3B;color:#edf1f4;font:600 .8rem/1 var(--txt)}
 .stage .ctl svg{width:14px;height:14px;fill:currentColor;stroke:none}
 .io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}
 .io div{background:var(--capa);border-radius:0;padding:10px 12px}
@@ -391,9 +391,9 @@ html.mapa-on #barra{border-bottom-color:var(--linea)}
 .mp-z button+button{border-top:1px solid var(--linea)}
 .mp-ley{position:absolute;left:10px;top:64px;z-index:2;display:flex;flex-direction:column;gap:4px;padding:7px 10px;border-radius:0;background:color-mix(in srgb,var(--capa) 88%,transparent);font:600 .72rem/1.2 var(--txt);color:var(--tx-2)}
 .mp-ley span{display:flex;align-items:center;gap:6px}
-.mp-ley i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4a3d}
-.mp-ley i.m{border-radius:0;transform:rotate(45deg);width:8px;height:8px;background:#ffc53d}
-.mp-ley i.v{width:14px;height:3px;border-radius:0;background:#35d0ff}
+.mp-ley i{display:inline-block;width:9px;height:9px;border-radius:0;background:var(--planta)}
+.mp-ley i.m{border-radius:0;transform:rotate(45deg);width:8px;height:8px;background:var(--mina)}
+.mp-ley i.v{width:14px;height:3px;border-radius:0;background:var(--tx-3)}
 .mp-ley i.o{background:none;border:2px solid #a7b2bc;width:10px;height:10px}
 .mp-st{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:2;padding:10px 14px;border-radius:0;background:var(--capa);color:var(--tx-2);font-size:.9rem}
 .mp-tip{position:absolute;z-index:4;pointer-events:none;background:color-mix(in srgb,var(--capa) 96%,transparent);border:1px solid var(--linea-2);border-radius:0;padding:6px 10px;font:600 .8rem/1.3 var(--txt);color:var(--tx);white-space:nowrap;transform:translate(14px,-50%);box-shadow:var(--sombra)}
@@ -450,31 +450,31 @@ html.mapa-on #barra{border-bottom-color:var(--linea)}
 
 /* ---------- Animaciones de proceso (biblioteca SVG) ---------- */
 .anim{display:block;width:100%;height:auto}
-.anim .ln{fill:none;stroke:#8fa2b1;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
-.anim .ln2{fill:none;stroke:#5b6c7a;stroke-width:1;stroke-linejoin:round}
-.anim .sh{fill:#26313b;stroke:#8fa2b1;stroke-width:1.4;stroke-linejoin:round}
-.anim .sh2{fill:#1b242c;stroke:#5b6c7a;stroke-width:1.2;stroke-linejoin:round}
-.anim .roll{fill:#3a4957;stroke:#b7c5d0;stroke-width:1.3}
-.anim .spoke{stroke:#b7c5d0;stroke-width:1.2}
+.anim .ln{fill:none;stroke:#93A4B3;stroke-width:1.4;stroke-linejoin:miter;stroke-linecap:square}
+.anim .ln2{fill:none;stroke:#566472;stroke-width:1;stroke-linejoin:miter}
+.anim .sh{fill:#16293A;stroke:#93A4B3;stroke-width:1.4;stroke-linejoin:miter}
+.anim .sh2{fill:#111F2C;stroke:#566472;stroke-width:1.2;stroke-linejoin:miter}
+.anim .roll{fill:#243544;stroke:#B4C2CF;stroke-width:1.3}
+.anim .spoke{stroke:#B4C2CF;stroke-width:1.2}
 .anim .hot{fill:url(#gHot)} .anim .hoth{fill:url(#gHotH)}
-.anim .hs{stroke:#ffc53d;fill:none;stroke-width:3;stroke-linecap:round}
-.anim .hs2{stroke:#f26a1b;fill:none;stroke-width:3;stroke-linecap:round}
-.anim .st{stroke:#c9d3da;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.anim .stdark{stroke:#6f5a4c;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.anim .flow{fill:none;stroke-dasharray:5 6;stroke-linecap:round;stroke-width:2}
-.anim .gas{stroke:#9fd0e8} .anim .o2{stroke:#8fd3ff} .anim .wat{stroke:#5fb0ff} .anim .red{stroke:#7fc8a0} .anim .fire{stroke:#f58a2e}
-.anim .at{font:600 9.5px var(--txt);fill:#c5d1da}
-.anim .at.k{fill:#1b232b;font-weight:600} .anim .at.d{fill:#8496a4;font-weight:500} .anim .at.h{fill:#ffc53d} .anim .at.b{fill:#8fd3ff} .anim .at.g{fill:#9be0b8}
-.anim .an circle{fill:#ffc53d} .anim .an text{font:600 9px var(--txt);fill:#1b232b;text-anchor:middle}
-.anim .wfill{fill:#2a5d86;opacity:.55} .anim .zn{fill:#9fc3d3} .anim .acid{fill:#8a9a3a;opacity:.5}
+.anim .hs{stroke:#FFC24D;fill:none;stroke-width:3;stroke-linecap:butt}
+.anim .hs2{stroke:#E04A12;fill:none;stroke-width:3;stroke-linecap:butt}
+.anim .st{stroke:#C3CDD6;fill:none;stroke-width:2.6;stroke-linecap:butt;stroke-linejoin:miter}
+.anim .stdark{stroke:#6B7C8C;fill:none;stroke-width:2.6;stroke-linecap:butt;stroke-linejoin:miter}
+.anim .flow{fill:none;stroke-dasharray:5 6;stroke-linecap:butt;stroke-width:2}
+.anim .gas{stroke:#8FB0DB} .anim .o2{stroke:#6B9BFF} .anim .wat{stroke:#4F86FF} .anim .red{stroke:#2FC4B2} .anim .fire{stroke:#FF8A1A}
+.anim .at{font:500 9.5px var(--txt);fill:#D3DAE1}
+.anim .at.k{fill:#0F1B27;font-weight:600} .anim .at.d{fill:#8B9CAB;font-weight:400} .anim .at.h{fill:#8FB3FF;font-weight:600} .anim .at.hh{fill:#FFC24D;font-weight:600} .anim .at.b{fill:#8FB0DB} .anim .at.g{fill:#2FC4B2}
+.anim .an path{fill:#6B9BFF} .anim .an text{font:600 9px var(--txt);fill:#0C1620;text-anchor:middle}
+.anim .wfill{fill:#2F5FC4;opacity:.5} .anim .zn{fill:#8FB0DB} .anim .acid{fill:#0E9A8C;opacity:.45}
 
 /* ---------- Piezas compartidas (2) ---------- */
 .enl{color:var(--acento-tx);font-weight:600}
 a.enl:active{opacity:.7}
 .badge.mk{background:var(--capa-2)}
 .mk-a,.mk-m,.mk-p{display:block;flex:none}
-.mk-a{width:12px;height:12px;border-radius:50%;background:#ff4a3d;box-shadow:0 0 0 2px color-mix(in srgb,#ff4a3d 25%,transparent)}
-.mk-m{width:10px;height:10px;border-radius:0;transform:rotate(45deg);background:#ffc53d}
+.mk-a{width:12px;height:12px;border-radius:50%;background:var(--planta);box-shadow:none}
+.mk-m{width:10px;height:10px;border-radius:0;transform:rotate(45deg);background:var(--mina)}
 .mk-p{width:10px;height:10px;border-radius:0;background:var(--tx-3)}
 .mk-a.off,.mk-m.off,.mk-p.off{background:none;border:2px solid var(--tx-3);box-shadow:none}
 .lista .fila.on{background:var(--acento-fondo)}
@@ -627,7 +627,7 @@ html.dk .mp canvas.mueve{cursor:grabbing}
 /* ================= Colada 3.0: forma y acabado ================= */
 :focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
 .escala{display:none}
-.stage .ctl{background:rgba(15,27,39,.86)}
+.stage .ctl{background:#1A2C3B;border-color:#33495C}
 /* Un corte a 45° en las tarjetas, con línea fina */
 .tarjeta,.dato,.tk,.mos,.comp,.ix,.pz-graf,.lista,.dia,.fec,.pf,.pl,.cli,.eq,.fuente,.fec-out,.pf-info,.ver,.cambios,.glos,.og,.barras,.inst,.aviso-ver,.vacio,.io div,.ant-sig a,.cj{
   position:relative;box-shadow:inset 0 0 0 1px var(--linea-2);
@@ -694,11 +694,11 @@ ol.pasos li::before{border-radius:0;background:var(--tinta);color:var(--fondo)}
 .mp-q,.mp-b,.mp-z button{background:var(--capa)}
 .mp-ley{background:color-mix(in srgb,var(--capa) 92%,transparent);box-shadow:0 0 0 1px var(--linea-2)}
 .mp-st,.mp-tip{box-shadow:0 0 0 1px var(--linea-2)}
-.mk-a{border-radius:0;background:var(--acento);box-shadow:none;width:11px;height:11px}
-.mk-m{border-radius:0;background:var(--brasa);width:10px;height:10px;transform:rotate(45deg)}
+.mk-a{border-radius:0;background:var(--planta);box-shadow:none;width:11px;height:11px}
+.mk-m{border-radius:0;background:var(--mina);width:10px;height:10px;transform:rotate(45deg)}
 .mk-p{border-radius:0}
-.mp-ley i{border-radius:0;background:var(--acento);width:9px;height:9px}
-.mp-ley i.m{background:var(--brasa);transform:rotate(45deg);width:8px;height:8px}
+.mp-ley i{border-radius:0;background:var(--planta);width:9px;height:9px}
+.mp-ley i.m{background:var(--mina);transform:rotate(45deg);width:8px;height:8px}
 .mp-ley i.v{background:var(--tx-3);width:14px;height:2px;transform:none}
 .mp-ley i.o{background:none;border:2px solid var(--tx-3);width:10px;height:10px}
 .hoja{clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%);box-shadow:none;border-top:1px solid var(--linea-2)}

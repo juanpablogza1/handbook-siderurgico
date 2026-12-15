@@ -14,7 +14,7 @@
     var x1 = 540, x2 = 3360, y1 = my(72), y2 = my(-48);
     return '<svg class="fondo" viewBox="' + x1 + ' ' + y1.toFixed(0) + ' ' + (x2 - x1) + ' ' + (y2 - y1).toFixed(0) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
       '<path d="' + (S.mapaMini || '') + '" fill="var(--capa-3)" stroke="none"/>' +
-      S.acerias.map(function (a, i) { return S.activa('a', i) ? '<circle cx="' + ((a[4] + 180) * 10).toFixed(0) + '" cy="' + my(a[3]).toFixed(0) + '" r="' + (a[6] >= 8 ? 30 : 20) + '" fill="#3C6FE8"/>' : ''; }).join('') + '</svg>';
+      S.acerias.map(function (a, i) { return S.activa('a', i) ? '<circle cx="' + ((a[4] + 180) * 10).toFixed(0) + '" cy="' + my(a[3]).toFixed(0) + '" r="' + (a[6] >= 8 ? 30 : 20) + '" fill="#E03B2E"/>' : ''; }).join('') + '</svg>';
   };
   function activas() { return S.acerias.filter(function (a, i) { return S.activa('a', i); }).length + ' acerías y ' + (S.minas || []).filter(function (m, i) { return S.activa('m', i); }).length + ' minas'; }
 
