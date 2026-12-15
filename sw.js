@@ -1,11 +1,14 @@
-/* Service worker: guarda toda la app para uso sin conexión.
-   Sube VERSION en cada publicación para que los teléfonos descarguen el contenido nuevo. */
-var VERSION = 'siderurgica-v1.20.1';
+/* Service worker de Siderúrgica 2.0: guarda la app para usarla sin conexión.
+   Sube VERSION en cada publicación para que los teléfonos descarguen el contenido nuevo.
+   La versión anterior (1.20.1) vive en /v1/ con su propio service worker: aquí no se toca ni su carpeta ni sus copias. */
+var VERSION = 'siderurgica-v2.0.0';
 var ASSETS = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/core.js', 'js/anim-lib.js', 'js/anim-1.js', 'js/anim-2.js', 'js/anim-3.js',
-  'js/data-procesos.js', 'js/data-quimica.js', 'js/data-grados.js', 'js/data-normas.js', 'js/data-galvanizado.js', 'js/data-industria.js', 'js/data-plantas.js', 'js/data-clientes.js', 'js/data-equipos.js', 'js/data-acerias.js', 'js/data-minas.js', 'js/data-org.js', 'js/mapa.js', 'js/mapa-mini.js', 'js/industria.js', 'js/portadas.js', 'js/precios.js', 'js/data-precios.js', 'js/mapa-paises.js', 'js/mapa-vias.js', 'js/mapa-caminos.js', 'js/mapa-caminos2.js', 'js/data-logos.js',
-  'js/sim.js', 'js/fec.js', 'js/views.js', 'js/plantas.js',
+  './', 'index.html', 'manifest.webmanifest', 'css/estilo.css', 'fonts/archivo.woff2',
+  'js/app.js', 'js/data-procesos.js', 'js/data-quimica.js', 'js/data-grados.js', 'js/data-normas.js', 'js/data-galvanizado.js', 'js/data-industria.js',
+  'js/data-plantas.js', 'js/data-clientes.js', 'js/data-equipos.js', 'js/data-acerias.js', 'js/data-minas.js', 'js/data-org.js', 'js/data-precios.js', 'js/mapa-mini.js',
+  'js/anim-lib.js', 'js/anim-1.js', 'js/anim-2.js', 'js/anim-3.js', 'js/metal.js', 'js/plantas.js', 'js/precios.js', 'js/mapa.js',
+  'js/v-inicio.js', 'js/v-procesos.js', 'js/v-aceros.js', 'js/v-industria.js',
+  'js/mapa-paises.js', 'js/mapa-vias.js', 'js/mapa-caminos.js', 'js/mapa-caminos2.js',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'
 ];
 
@@ -13,9 +16,10 @@ self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ASSETS.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
+/* Borra solo las copias de versiones anteriores de esta app; las del respaldo (siderurgica-respaldo-…) se quedan */
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && k.indexOf('siderurgica-v') === 0; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -24,9 +28,12 @@ self.addEventListener('activate', function (e) {
    guardada, y la descarga sigue en segundo plano para la próxima vez. */
 function guardada(req) { return caches.match(req, { ignoreSearch: true }); }
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  if (/\/data\/precios\.json$/.test(new URL(e.request.url).pathname)) return; // precios: siempre de la red; sin red, la app usa lo guardado
-  if (/[?&]v=/.test(e.request.url)) {
+  if (e.request.method !== 'GET') return;
+  var url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  if (/\/v1\//.test(url.pathname)) return;                                   // la versión anterior se atiende sola
+  if (/\/data\/precios\.json$/.test(url.pathname)) return;                   // precios: siempre de la red; sin red, la app usa lo guardado
+  if (/[?&]v=/.test(url.search)) {
     e.respondWith(caches.match(e.request).then(function (h) { return h || desdeRed(e); }));
     return;
   }

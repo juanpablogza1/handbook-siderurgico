@@ -1,8 +1,53 @@
-/* Plantas: une la lista de plantas de cada empresa (S.plantas) con las acerías y minas del mapa (S.acerias, S.minas)
-   cuando son el mismo lugar. De ese índice salen la búsqueda de plantas, la ficha de cada planta y el directorio.
-   Rutas: #/industria/plantas (directorio), #/industria/plantas/<clave> (ficha), #/industria/plantas/<clave>/mapa. */
+/* Siderúrgica 2.0 — plantas: estado de operación, índice que une las plantas de cada empresa con las acerías y minas
+   del mapa cuando son el mismo lugar, buscador, directorio y ficha de cada planta.
+   Rutas: #/industria/plantas (directorio) y #/industria/plantas/<clave> (ficha). */
 (function () {
   var esc = S.esc, IDX = null;
+
+  /* ---------- Estado de operación ----------
+     null = opera con normalidad. off = hoy no produce (parada o en reconversión). */
+  var EST = { p: 'Parada', r: 'En reconversión', a: 'Acería en arranque', v: 'Opera en parte' };
+  S.estadoDe = function (t, i) {
+    var a = t === 'm' ? (S.minas || [])[i] : S.acerias[i], m = t === 'm' ? S.estadoMinas : S.estadoAcerias, x = a && m && m[a[0]];
+    return x ? { e: x[0], tag: EST[x[0]] || '', t: x[1], off: x[0] === 'p' || x[0] === 'r' } : null;
+  };
+  S.activa = function (t, i) { var x = S.estadoDe(t, i); return !x || !x.off; };
+  S.etqEstado = function (x) { return x ? S.etq(x.tag, x.off ? 'off' : 'obra') : ''; };
+  /* Lugar al inicio de la nota de un sitio del mapa («Monclova, Coahuila. …») */
+  S.lugarNota = function (nota) {
+    var t = (nota || '').replace(/\b(Ste|St|Sta|Sto|Cd|Gral)\. /g, '$1\u0002').split('.')[0].replace(/\u0002/g, '. ').trim();
+    return t && t.length <= 32 && !/\d/.test(t) && !/única|cuna|capacidad|proceso|reconversión|antes|considerada|grupo|planta|opera/i.test(t) ? t : '';
+  };
+  S.gmaps = function (q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); };
+  /* Marcador como el del mapa: círculo rojo (acería), rombo amarillo (mina), hueco gris (no opera) */
+  S.marca = function (tipo, off) { return '<span class="badge mk"><i class="mk-' + (tipo === 'm' ? 'm' : tipo === 'a' ? 'a' : 'p') + (off ? ' off' : '') + '"></i></span>'; };
+
+  /* ---------- Procesos de cada planta, deducidos de su descripción, en orden de flujo ----------
+     Las frases sobre lo que está parado, en obra o en reconversión no generan etiquetas de proceso. */
+  var TAGS = [[/(^|[^a-záéíóúñ])minas?(?![a-záéíóúñ])|miner[ií]a/i, 'Minería'], [/pélet|peletizadora/i, 'Pélet'], [/coquer[ií]a/i, 'Coque'], [/reducci[oó]n directa|hierro esponja|\bHBI\b/i, 'Reducción directa'],
+    [/integradas?|altos? hornos?/i, 'Integrada'], [/acer[ií]as? el[eé]ctricas?|hornos? el[eé]ctricos?|miniacer[ií]as?/i, 'Horno eléctrico'],
+    [/en caliente|rollo caliente/i, 'Laminación en caliente'], [/(?<!acabado )en fr[ií]o|(^|[\s:])fr[ií]o y/i, 'Laminación en frío'], [/acabado en fr[ií]o/i, 'Acabado en frío'], [/galvan/i, 'Galvanizado'], [/pintado|prepintado/i, 'Pintado'], [/hojalata|esta[ñn]ado/i, 'Hojalata'],
+    [/acero el[eé]ctrico|silicio|grano orientado/i, 'Acero eléctrico'], [/inoxidable/i, 'Inoxidable'], [/\bplaca\b/i, 'Placa'], [/\btub(o|os|er[ií]a)\b/i, 'Tubería'], [/\bplanos\b/i, 'Planos'],
+    [/varilla|alambr[oó]n|\blargos\b|\bbarras?\b|vigas|rieles|perfiles (estructurales|comerciales|pesados|especiales|H\b)/i, 'Largos'], [/\balambres?\b|trefilado|malla|clavo/i, 'Alambre'],
+    [/chatarra|reciclaje/i, 'Chatarra'], [/centros? de servicio|corte (longitudinal|a medida)/i, 'Centro de servicio']];
+  var NOPROC = /parad[ao]s?\b|cerrad[ao]s?\b|apag|sin alto horno|se sustituye|en construcci[oó]n|conversi[oó]n|transici[oó]n/i;
+  /* Devuelve [[texto, clase]] */
+  S.plantaTags = function (txt) {
+    var cl = String(txt).split(/[.;]\s+(?=[A-ZÁÉÍÓÚ])|;\s*/), live = [], out = [], obra = false, off = false;
+    cl.forEach(function (c) {
+      if (!NOPROC.test(c)) { live.push(c); return; }
+      if (/en construcci[oó]n|conversi[oó]n|transici[oó]n|se sustituye/i.test(c)) obra = true;
+      if (/(^|\s)(parad[ao]s?|cerrad[ao]s?) (desde|entre|en)\b/i.test(c) && !/área/i.test(c)) off = true;
+    });
+    var t = live.join('. ');
+    var fb = [[/laminaci[oó]n|laminador/i, 'Laminación'], [/l[aá]mina|rollo/i, 'Planos'], [/recubiert/i, 'Recubiertos'], [/estructuras|edificios/i, 'Estructuras']];
+    TAGS.forEach(function (x) { if (out.length < 5 && x[0].test(t)) out.push([x[1], '']); });
+    fb.forEach(function (x) { if (!out.length && x[0].test(t)) out.push([x[1], '']); });
+    if (obra) out.unshift(['En obra o reconversión', 'obra']);
+    if (off) out.unshift(['Parada', 'off']);
+    return out;
+  };
+  S.etqs = function (arr) { return arr.length ? '<div class="etqs">' + arr.map(function (x) { return S.etq(esc(x[0]), x[1]); }).join('') + '</div>' : ''; };
 
   /* ---------- Comparación de nombres ---------- */
   var STOP = {};
@@ -30,7 +75,7 @@
     function clave(base) { var k = S.slug(base) || 'planta', kk = k, n = 2; while (claves[kk]) kk = k + '-' + n++; claves[kk] = 1; return kk; }
     function paisesEn(txt) { var t = ' ' + limpio(txt) + ' ', o = []; Object.keys(paises).forEach(function (p) { if (t.indexOf(' ' + p + ' ') >= 0 && o.indexOf(paises[p]) < 0) o.push(paises[p]); }); return o; }
 
-    function est(t, i) { return S.estadoDe ? S.estadoDe(t, i) : null; }
+    function est(t, i) { return S.estadoDe(t, i); }
     var sitios = S.acerias.map(function (a, i) { return { t: 'a', i: i, n: a[0], lab: a[1], pais: a[2], ruta: a[5], cap: a[6], emp: a[7], nota: a[8] || '', est: est('a', i), usos: [] }; })
       .concat((S.minas || []).map(function (m, i) { return { t: 'm', i: i, n: m[0], lab: m[1], pais: m[2], cap: m[5], emp: m[6], nota: m[7] || '', est: est('m', i), usos: [] }; }));
 
@@ -68,7 +113,7 @@
     /* 2. Acerías y minas del mapa que no están en ninguna ficha: entrada propia */
     sitios.forEach(function (s) {
       if (s.usos.length) return;
-      var lg = S.lugarNota ? S.lugarNota(s.nota) : '', resto = s.nota;
+      var lg = S.lugarNota(s.nota), resto = s.nota;
       if (lg && resto.indexOf(lg) === 0) resto = resto.slice(lg.length).replace(/^[.\s]+/, '');
       var x = { tipo: s.t, key: clave((s.t === 'm' ? 'mina ' : 'aceria ') + s.n), n: s.n, lugar: lg, desc: resto, grupo: '', emp: empresa(s.emp), sitios: [s] };
       s.usos.push(x); L.push(x);
@@ -104,18 +149,19 @@
     return s && s.usos.length ? s.usos[0].key : null;
   };
 
+  S.plantasIndice = function () { return idx(); };
+  S.plantasCuenta = function () { return idx().L.length; };
+  /* Plantas de la ficha de una empresa, en el mismo orden que S.plantas[id] */
+  S.plantasDeEmpresa = function (id) { return idx().L.filter(function (x) { return x.tipo === 'p' && x.emp && x.emp.id === id; }); };
+
   /* ---------- Piezas ---------- */
-  function fila(href, tt, ss, rt, rtc) {
-    return '<li><a href="' + href + '"><span class="gr"><span class="tt">' + tt + '</span>' + (ss ? '<span class="ss">' + ss + '</span>' : '') + '</span>' + (rt ? '<span class="rt' + (rtc ? ' ' + rtc : '') + '">' + rt + '</span>' : '') + '<i class="chev"></i></a></li>';
-  }
   function mt(v) { return String(Math.round(v * 10) / 10) + ' Mt'; }
   function capDe(x) { var c = 0; x.sitios.forEach(function (s) { c += s.cap || 0; }); return c; }
   function sub(x) { return [x.quien, x.lugar || x.pais].filter(Boolean).join(' · '); }
-  function filaDe(x) {
-    var c = capDe(x);
-    if (x.off) return fila('#/industria/plantas/' + x.key, esc(x.n), esc(sub(x)), x.estTag, 'off');
-    return fila('#/industria/plantas/' + x.key, esc(x.n), esc(sub(x)), x.mina ? (c ? '≈ ' + mt(c) : 'Mina') : c ? '≈ ' + mt(c) : '');
-  }
+  function tipoDe(x) { return x.mina ? 'm' : x.sitios.length ? 'a' : 'p'; }
+  function dato(x) { var c = capDe(x); return x.off ? [x.estTag, 'off'] : [c ? '≈ ' + mt(c) : x.mina ? 'Mina' : '', '']; }
+  function filaDe(x) { var d = dato(x); return S.fila({ h: '#/industria/plantas/' + x.key, t: esc(x.n), s: esc(sub(x)), m: d[0], mc: d[1], b: S.marca(tipoDe(x), x.off) }); }
+  S.filaPlanta = filaDe;
   function lugarLargo(x) {
     var l = x.lugar, p = x.pais;
     if (!l) return p;
@@ -126,14 +172,12 @@
     return f.map(function (s) { return /[.:]$/.test(s) ? s : s + '.'; });
   }
   function rutaDe(s) { return s.t === 'm' ? 'Mina de hierro' : S.rutas[s.ruta] ? S.rutas[s.ruta][0] : ''; }
-  var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.1 7 12 7 12s7-6.9 7-12a7 7 0 0 0-7-7Zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2Z"/></svg>';
-  var MAPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4Zm1 2.2 4 1.6v10l-4-1.6v-10Zm-5 1.6 3-1.2v10l-3 1.2V7.8Zm11 0 3-1.2v10l-3 1.2v-10Z"/></svg>';
-  function gmaps(x) {
-    var s = x.sitios[0], q;
-    if (x.tipo !== 'p' && s) q = x.n + (s.lab && x.n.indexOf(s.lab) < 0 ? ' ' + s.lab : '') + (x.tipo === 'm' ? ' mina' : '') + (x.lugar ? ', ' + x.lugar : '') + ', ' + s.pais;
-    else q = x.n + (x.emp && x.n.indexOf(x.emp.n) < 0 ? ' ' + x.emp.n : '') + ', ' + lugarLargo(x);
-    return '<a class="mgm" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) + '" target="_blank" rel="noopener">' + PIN + 'Ver en Google Maps</a>';
+  function consulta(x) {
+    var s = x.sitios[0];
+    if (x.tipo !== 'p' && s) return x.n + (s.lab && x.n.indexOf(s.lab) < 0 ? ' ' + s.lab : '') + (x.tipo === 'm' ? ' mina' : '') + (x.lugar ? ', ' + x.lugar : '') + ', ' + s.pais;
+    return x.n + (x.emp && x.n.indexOf(x.emp.n) < 0 ? ' ' + x.emp.n : '') + ', ' + lugarLargo(x);
   }
+  S.plantaGmaps = function (x) { return S.gmaps(consulta(x)); };
 
   /* ---------- Ficha de una planta ---------- */
   function ficha(x) {
@@ -142,20 +186,16 @@
     ac.forEach(function (s) { cap += s.cap || 0; }); mi.forEach(function (s) { prod += s.cap || 0; });
     if (ac.some(function (s) { return !s.cap; })) cap = 0;                                                 // sin cifra de algún sitio, no se suma
     if (mi.some(function (s) { return !s.cap; })) prod = 0;
-    var rutas = ac.map(function (s) { return rutaDe(s); }).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    var rutas = ac.map(rutaDe).filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+    var estS = s0.filter(function (s) { return s.est; });
 
-    /* Etiquetas: procesos leídos de la descripción; para sitios del mapa, ruta y tipo */
-    var estS = s0.filter(function (s) { return s.est; }), et = S.estadoTag || function () { return ''; };
-    var tg = x.tipo === 'p' ? (S.plantaTags ? S.plantaTags(x.n + '. ' + x.desc) : '') :
-      '<div class="tags">' + (estS.length ? et(estS[0].est) : '') + '<i>' + (x.tipo === 'm' ? 'Mina de hierro' : rutas[0] || 'Acería') + '</i></div>';
-    /* En plantas de ficha, la etiqueta de estado solo si ningún sitio opera y la descripción no lo dice ya */
-    if (x.tipo === 'p' && x.off && tg.indexOf('class="off"') < 0 && tg.indexOf('class="obra"') < 0) {
-      var ti = et(estS[0].est);
-      tg = tg ? tg.replace('<div class="tags">', '<div class="tags">' + ti) : '<div class="tags">' + ti + '</div>';
-    }
+    /* Etiquetas: estado primero; en plantas de ficha, los procesos de la descripción; en sitios del mapa, tipo y ruta */
+    var tg = x.tipo === 'p' ? S.plantaTags(x.n + '. ' + x.desc) : [[x.tipo === 'm' ? 'Mina de hierro' : rutas[0] || 'Acería', '']];
+    if (x.tipo !== 'p' && estS.length) tg.unshift([estS[0].est.tag, estS[0].est.off ? 'off' : 'obra']);
+    if (x.tipo === 'p' && x.off && !tg.some(function (t) { return t[1]; })) tg.unshift([estS[0].est.tag, 'off']);
 
     var t = [];
-    if (x.emp) t.push(['Empresa', '<a href="#/industria/' + x.emp.id + '">' + esc(x.emp.n) + '</a>']);
+    if (x.emp) t.push(['Empresa', '<a href="#/industria/' + x.emp.id + '" class="enl">' + esc(x.emp.n) + '</a>']);
     else if (x.quien) t.push(['Empresa', esc(x.quien)]);
     if (x.ops.length) t.push([x.ops.length > 1 ? 'Operan' : 'Opera', esc(x.ops.join(', '))]);
     if (rutas.length && x.tipo === 'p') t.push(['Ruta', rutas.join(', ')]);
@@ -164,83 +204,88 @@
     if (x.pais) t.push([x.pais.indexOf(',') > 0 ? 'Países' : 'País', esc(x.pais)]);
     if (x.segmento) t.push(['Negocio', esc(x.segmento)]);
 
-    var h = '<h2>' + esc(x.n) + '</h2><p class="lead" style="margin-bottom:8px">' + esc(lugarLargo(x) || '') + '</p>' + tg +
-      (t.length ? '<div class="tiles pd-t">' + t.map(function (r) { return '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('') + '</div>' : '');
-
-    /* Estado de operación, si algún sitio no opera con normalidad */
-    if (estS.length) h += '<div class="alert pd-est' + (estS.some(function (s) { return s.est.off; }) ? ' off' : '') + '">' + estS.map(function (s) {
-      var nombre = s0.length > 1 || limpio(s.n) !== limpio(x.n);                                             // el sitio, si la planta se llama distinto
+    var acc = (s0.length ? '<a class="btn pri" href="#/mapa/planta/' + x.key + '">' + S.ico('mapa') + 'Ver en el mapa</a>' : '') +
+      '<a class="btn" href="' + S.plantaGmaps(x) + '" target="_blank" rel="noopener">' + S.ico('pin') + 'Google Maps</a>';
+    var izq = S.cab({ ctx: esc(x.mina ? (x.quien ? x.quien + ' · mina de hierro' : 'Mina de hierro') : x.quien || 'Acería'), t: esc(x.n), s: esc(lugarLargo(x) || '') }) +
+      S.etqs(tg) + '<div class="btns">' + acc + '</div>';
+    if (estS.length) izq += '<div class="aviso' + (estS.some(function (s) { return s.est.off; }) ? ' off' : '') + '">' + estS.map(function (s) {
+      var nombre = s0.length > 1 || limpio(s.n) !== limpio(x.n);
       return '<p>' + (nombre ? '<b>' + esc(s.n) + ':</b> ' + esc(s.est.t.charAt(0).toLowerCase() + s.est.t.slice(1)) : esc(s.est.t)) + '.</p>';
     }).join('') + '</div>';
-
-    /* Qué hace */
+    if (t.length) izq += '<div class="datos" style="margin-top:14px">' + t.map(function (r) { return '<div class="dato"><small>' + r[0] + '</small><b>' + r[1] + '</b></div>'; }).join('') + '</div>';
     var fr = frases(x.desc);
-    if (fr.length) h += '<h3>' + (x.tipo === 'p' ? 'Qué hace' : 'Datos') + '</h3>' + (fr.length > 1 ? S.ul(fr) : '<p>' + fr[0] + '</p>');
+    if (fr.length) izq += S.sec(x.tipo === 'p' ? 'Qué hace' : 'Datos') + (fr.length > 1 ? S.ul(fr) : '<p>' + fr[0] + '</p>');
 
-    /* Dónde está */
-    h += '<h3>Dónde está</h3>';
-    if (s0.length) {
-      h += '<ul class="rows">' + s0.map(function (s) {
-        var d = [rutaDe(s), s.cap ? '≈ ' + mt(s.cap) + (s.t === 'm' ? ' de mineral' : '') + ' al año' : ''].filter(Boolean).join(', ');
-        var nt = x.tipo === 'p' && s.nota ? s.nota : '';
-        return fila('#/industria/plantas/' + x.key + '/mapa', esc(s.n), esc(d + (nt ? '. ' + nt : '')), 'Mapa');
-      }).join('') + '</ul>';
-    } else h += '<p class="small" style="margin:-4px 0 8px">Esta planta no está en el mapa de la app.</p>';
-    h += '<div class="pd-bt">' + (s0.length ? '<a class="mgm app" href="#/industria/plantas/' + x.key + '/mapa">' + MAPA + 'Ver en el mapa</a>' : '') + gmaps(x) + '</div>';
-    var izq = h; h = '';                                                                                   // en computadora, «Más…» va en otra columna
+    var der = S.sec('Dónde está');
+    if (s0.length) der += S.lista(s0.map(function (s) {
+      var d = [rutaDe(s), s.cap ? '≈ ' + mt(s.cap) + (s.t === 'm' ? ' de mineral' : '') + ' al año' : ''].filter(Boolean).join(', ');
+      var nt = x.tipo === 'p' && s.nota ? s.nota : '';
+      return S.fila({ h: '#/mapa/planta/' + x.key, t: esc(s.n), s: esc(d + (nt ? '. ' + nt : '')), m: 'Mapa', b: S.marca(s.t, s.est && s.est.off) });
+    }), 'ico');
+    else der += '<p class="peq">Esta planta no está en el mapa de la app. Google Maps la busca por nombre y ciudad.</p>';
 
     /* Más plantas: de la misma empresa (mismo grupo primero) o, sin empresa, del mismo país */
-    var L = idx().L, mas = [], tit = '';
+    var L = idx().L, mas;
     if (x.emp) {
       var misma = L.filter(function (y) { return y !== x && y.emp === x.emp; });
       var grp = x.grupo ? misma.filter(function (y) { return y.grupo === x.grupo; }) : [];
       mas = (grp.length ? grp : misma).slice(0, 8);
-      tit = 'Más de ' + esc(x.emp.n) + (grp.length ? (x.segmento ? ': ' + esc(x.segmento.toLowerCase()) : ' en ' + esc(x.grupo)) : '');
-      h += '<h3>' + tit + '</h3><ul class="rows">' + mas.map(filaDe).join('') +
-        fila('#/industria/' + x.emp.id, 'Ficha de ' + esc(x.emp.n), 'Todas sus plantas, historia, líderes y clientes') + '</ul>';
+      der += S.sec('Más de ' + esc(x.emp.n) + (grp.length ? (x.segmento ? ': ' + esc(x.segmento.toLowerCase()) : ' en ' + esc(x.grupo)) : '')) +
+        S.lista(mas.map(filaDe).concat([S.fila({ h: '#/industria/' + x.emp.id, t: 'Ficha de ' + esc(x.emp.n), s: 'Todas sus plantas, historia, gente y clientes', b: S.badge(esc(S.iniciales(x.emp.n))) })]), 'ico');
     } else if (x.pais) {
       mas = L.filter(function (y) { return y !== x && y.pais === x.pais && y.mina === x.mina; })
         .sort(function (a, b) { return capDe(b) - capDe(a) || a.n.localeCompare(b.n, 'es'); }).slice(0, 8);
-      if (mas.length) h += '<h3>Más ' + (x.mina ? 'minas' : 'plantas') + ' en ' + esc(x.pais) + '</h3><ul class="rows">' + mas.map(filaDe).join('') + '</ul>';
+      if (mas.length) der += S.sec('Más ' + (x.mina ? 'minas' : 'plantas') + ' en ' + esc(x.pais)) + S.lista(mas.map(filaDe), 'ico');
     }
-    h = S.dk ? '<div class="dk-2 dk-pl"><div>' + izq + '</div><div>' + h + '</div></div>' : izq + h;
     var pie = (s0.length && x.tipo === 'p' && S.aceriasCorte === S.ind.corte ? ['Descripción, ubicación aproximada y capacidad nominal a ' + S.ind.corte + '.']
       : [s0.length ? 'Ubicación aproximada y capacidad nominal a ' + S.aceriasCorte + '.' : '', x.tipo === 'p' ? 'Descripción a ' + S.ind.corte + '.' : ''])
       .concat([s0.length && S.estadoCorte ? 'Estado de operación a ' + S.estadoCorte + '.' : '']).filter(Boolean).join(' ');
-    h += '<p class="small" style="margin-top:14px">' + pie + '</p>';
-    return { title: x.n, cls: 'ancho', html: h };
+    der += '<p class="peq" style="margin-top:18px">' + pie + '</p>';
+    return { titulo: x.n, cls: 'ancho', html: '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>',
+      item: { t: x.n, s: sub(x), tipo: x.mina ? 'Mina' : 'Planta' } };
   }
 
-  /* ---------- Directorio ---------- */
-  function directorio() {
-    var L = idx().L, grupos = [], porEmp = {};
-    L.forEach(function (x) {
-      var k = x.emp ? x.emp.id : x.mina ? '~m' : '~a';
-      if (!porEmp[k]) { porEmp[k] = []; }
-      porEmp[k].push(x);
-    });
-    S.empresas.forEach(function (e) { if (porEmp[e.id]) grupos.push([esc(e.n), porEmp[e.id]]); });
-    function orden(a) { return a.slice().sort(function (p, q) { return p.pais.localeCompare(q.pais, 'es') || p.n.localeCompare(q.n, 'es'); }); }
-    if (porEmp['~a']) grupos.push(['Otras acerías del mapa', orden(porEmp['~a'])]);
-    if (porEmp['~m']) grupos.push(['Otras minas de hierro', orden(porEmp['~m'])]);
-    var nEmp = grupos.length - (porEmp['~a'] ? 1 : 0) - (porEmp['~m'] ? 1 : 0);
-    var h = '<p class="lead">' + L.length + ' plantas, acerías y minas: las de ' + nEmp + ' empresas con ficha y el resto del mapa. ' + S.toca() + ' una para ver su detalle.</p>' +
-      '<input class="search" id="pq" type="search" placeholder="Buscar planta, empresa, ciudad o país" autocomplete="off" aria-label="Buscar planta" style="margin:2px 0 10px">' +
-      '<div id="pres"></div><div id="pall">' +
-      grupos.map(function (g) { return '<details class="sub"><summary><span class="st">' + g[0] + '</span><span class="ct">' + g[1].length + '</span></summary><div class="in"><ul class="rows">' + g[1].map(filaDe).join('') + '</ul></div></details>'; }).join('') +
-      '</div><p class="small" style="margin-top:14px">Sitios principales; la lista no es exhaustiva. Las plantas de cada ficha se unen con su acería o mina del mapa cuando son el mismo lugar.</p>';
-    return { title: 'Plantas y minas', html: h, after: function (root) {
-      var q = root.querySelector('#pq'), res = root.querySelector('#pres'), all = root.querySelector('#pall');
+  /* ---------- Directorio con buscador ---------- */
+  var FILTROS = [['', 'Todas'], ['a', 'Acerías y plantas'], ['m', 'Minas'], ['off', 'Que no operan']];
+  function pasa(x, f) { return !f || (f === 'm' ? x.mina : f === 'a' ? !x.mina : x.off); }
+  function directorio(q) {
+    var L = idx().L, nEmp = 0, porEmp = {};
+    L.forEach(function (x) { var k = x.emp ? x.emp.id : x.mina ? '~m' : '~a'; if (!porEmp[k]) { porEmp[k] = []; if (x.emp) nEmp++; } porEmp[k].push(x); });
+    var st = S.lee('plantasFiltro', ''), texto = q.q != null ? q.q : (S._pdq || '');
+    var h = S.cab({ t: 'Plantas y minas', s: L.length + ' plantas, acerías y minas: las de ' + nEmp + ' empresas con ficha y el resto del mapa.' }) +
+      '<label class="campo">' + S.ico('buscar') + '<input id="pq" type="search" placeholder="Planta, empresa, ciudad o país" autocomplete="off" enterkeyhint="search" aria-label="Buscar planta"></label>' +
+      '<div class="chips" id="pf" role="group" aria-label="Filtrar">' + FILTROS.map(function (f) {
+        var n = L.filter(function (x) { return pasa(x, f[0]); }).length;
+        return '<button type="button" class="chip" data-f="' + f[0] + '">' + f[1] + ' <small>' + n + '</small></button>';
+      }).join('') + '</div><div id="pl"></div>' +
+      '<p class="peq" style="margin-top:18px">Sitios principales; la lista no es exhaustiva. Las plantas de cada ficha se unen con su acería o mina del mapa cuando son el mismo lugar.</p>';
+    return { titulo: 'Plantas y minas', html: h, despues: function (root) {
+      var inp = root.querySelector('#pq'), out = root.querySelector('#pl');
       function pinta() {
-        var t = S.norm(q.value.trim());
-        S._pdq = q.value;
-        if (t.length < 2) { res.innerHTML = ''; all.hidden = false; return; }
-        all.hidden = true;
-        var r = buscar(t, 80);
-        res.innerHTML = r.length ? '<ul class="rows">' + r.map(function (x) { return filaDe(x[0]); }).join('') + '</ul>' : '<p class="lead" style="margin-top:6px">Ninguna planta coincide con «' + esc(q.value) + '». Prueba con el nombre de la ciudad, de la empresa o del país.</p>';
+        var t = S.norm(inp.value.trim()); S._pdq = inp.value;
+        root.querySelectorAll('#pf .chip').forEach(function (b) { b.classList.toggle('on', b.dataset.f === st); b.setAttribute('aria-pressed', b.dataset.f === st ? 'true' : 'false'); });
+        if (t.length >= 2) {
+          var r = buscar(t, 400).filter(function (x) { return pasa(x[0], st); });
+          out.innerHTML = r.length ? '<p class="res-g"><span>' + r.length + (r.length === 1 ? ' resultado' : ' resultados') + '</span></p>' + S.lista(r.map(function (x) { return filaDe(x[0]); }), 'ico')
+            : '<div class="vacio"><b>Ninguna planta coincide con «' + esc(inp.value) + '»</b>Prueba con la ciudad, la empresa o el país.</div>';
+          return;
+        }
+        var html = '';
+        S.empresas.forEach(function (e) {
+          var xs = (porEmp[e.id] || []).filter(function (x) { return pasa(x, st); });
+          if (xs.length) html += '<h3 class="grupo-t">' + esc(e.n) + ' · ' + xs.length + '</h3>' + S.lista(xs.map(filaDe), 'ico');
+        });
+        [['~a', 'Otras acerías del mapa'], ['~m', 'Otras minas de hierro']].forEach(function (g) {
+          var xs = (porEmp[g[0]] || []).filter(function (x) { return pasa(x, st); }).sort(function (p, q2) { return p.pais.localeCompare(q2.pais, 'es') || p.n.localeCompare(q2.n, 'es'); });
+          if (xs.length) html += '<h3 class="grupo-t">' + g[1] + ' · ' + xs.length + '</h3>' + S.lista(xs.map(filaDe), 'ico');
+        });
+        out.innerHTML = html || '<div class="vacio">Nada con ese filtro.</div>';
       }
-      q.addEventListener('input', pinta);
-      if (S._pdq) { q.value = S._pdq; pinta(); }
+      inp.value = texto;
+      inp.addEventListener('input', pinta);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
+      root.querySelector('#pf').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; st = b.dataset.f; S.guarda('plantasFiltro', st); pinta(); });
+      pinta();
     } };
   }
 
@@ -258,22 +303,18 @@
     r.sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; });
     return r.slice(0, max);
   }
-  /* Filas para el buscador de Inicio: [enlace, título, subtítulo, tipo, puntaje] */
   S.plantasBuscar = function (t, max) {
     return buscar(t, max || 30).map(function (r) {
-      var x = r[0];
-      return ['#/industria/plantas/' + x.key, esc(x.n), esc(sub(x)), x.off ? x.estTag : x.mina ? 'Mina' : 'Planta', r[1]];
+      var x = r[0], d = dato(x);
+      return { r: '#/industria/plantas/' + x.key, tipo: x.mina ? 'Mina' : 'Planta', t: x.n, s: sub(x), p: r[1], m: d[0], mc: d[1], x: x };
     });
   };
-  S.plantasCuenta = function () { return idx().L.length; };
-  S.plantasIndice = function () { return idx(); };
 
-  /* Router: #/industria/plantas[/<clave>[/mapa]] */
-  S.plantaView = function (p) {
-    if (!p[0]) return directorio();
+  /* Router: #/industria/plantas[/<clave>] */
+  S.vistaPlantas = function (p, q) {
+    if (!p[0]) return directorio(q || {});
     var x = idx().por[p[0]];
-    if (!x) return { title: 'Plantas y minas', html: '<p class="lead">No encontré esa planta. Puede haber cambiado de nombre en una actualización.</p><ul class="rows">' + fila('#/industria/plantas', 'Ver todas las plantas', 'Directorio con buscador') + '</ul>' };
-    if (p[1] === 'mapa' && x.sitios.length && S.vistaMapa) return S.vistaMapa(null, { n: x.n, key: x.key, s: x.sitios.map(function (s) { return [s.t, s.i]; }) });
+    if (!x) return { titulo: 'Plantas y minas', html: S.cab({ t: 'No encontré esa planta', s: 'Puede haber cambiado de nombre en una actualización.' }) + S.lista([S.fila({ h: '#/industria/plantas', t: 'Ver todas las plantas', s: 'Directorio con buscador', b: S.badgeIco('planta') })], 'ico') };
     return ficha(x);
   };
 })();

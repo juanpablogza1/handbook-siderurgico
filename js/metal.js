@@ -1,5 +1,5 @@
-/* Simulador de composición: clasifica la aleación, busca grados parecidos y calcula índices metalúrgicos.
-   Las fórmulas son correlaciones empíricas de uso común; sirven para orientar, no para certificar. */
+/* Siderúrgica 2.0 — metalurgia: clasificación de una composición, índices (carbono equivalente, templabilidad, PREN…),
+   alertas y grados parecidos. Correlaciones empíricas de uso común: orientan, no certifican. (Antes, parte del simulador de 1.x.) */
 (function () {
   var EL = [
     ['C', 4.5, 0.01, 1], ['Mn', 20, 0.05, 1], ['Si', 4, 0.05, 1], ['Cr', 30, 0.1, 1], ['Ni', 25, 0.1, 1], ['Mo', 7, 0.05, 1],
@@ -153,7 +153,7 @@
   };
 
   /* ---------- Grados parecidos ---------- */
-  S.parecidos = function (c) {
+  S.parecidos = function (c, cuantos) {
     c = full(c);
     var out = S.grados.map(function (g) {
       var gc = full(g.c), d2 = 0;
@@ -164,84 +164,8 @@
       return { g: g, sim: Math.round(100 * Math.exp(-d2 / 20)) };
     });
     out.sort(function (a, b) { return b.sim - a.sim; });
-    return out.slice(0, 3);
+    return out.slice(0, cuantos || 3);
   };
 
-  /* ---------- Interfaz ---------- */
-  var comp = null;
-  function u2v(u, max, step) { var v = max * u * u; return Math.round(v / step) * step; }
-  function v2u(v, max) { return Math.sqrt(Math.max(0, v) / max); }
-
-  S.simView = function () {
-    if (!comp) comp = full(S.grados.filter(function (g) { return g.id === 'a36'; })[0].c);
-    function row(e) {
-      return '<div class="sl" data-el="' + e[0] + '"><label title="' + NOM[e[0]] + '">' + e[0] + '</label>' +
-        '<input type="range" min="0" max="1000" step="1" aria-label="' + NOM[e[0]] + '">' +
-        '<span class="val"><button type="button" data-d="-1" aria-label="Menos ' + NOM[e[0]] + '">−</button><output></output><button type="button" data-d="1" aria-label="Más ' + NOM[e[0]] + '">+</button></span></div>';
-    }
-    var res = '<div class="simres" id="simres" aria-live="polite"></div>';
-    var h = (S.dk ? '<div class="dk-2 dk-sim"><div class="dk-pega">' : res) +
-      '<p class="small">Mueve los elementos o parte de un grado conocido. Porcentajes en peso; el resto es hierro.</p>' +
-      '<div class="presets">' + PRESETS.map(function (id) { var g = S.grados.filter(function (x) { return x.id === id; })[0]; return '<button type="button" data-p="' + id + '">' + g.n.replace(/ \(.*/, '').replace('Inoxidable ', '').replace('ASTM ', '').replace('SAE ', '').replace('API 5L ', '') + '</button>'; }).join('') + '</div>' +
-      EL.filter(function (e) { return e[3]; }).map(row).join('') +
-      '<details id="simmas"><summary>Microaleantes, residuales y otros</summary><div class="in">' + EL.filter(function (e) { return !e[3]; }).map(row).join('') + '</div></details>' +
-      '<p style="margin-top:12px"><button type="button" class="pill" id="simreset" style="border:0;padding:7px 14px">Poner todo en cero</button></p>' +
-      (S.dk ? '</div><div>' + res : '') +
-      '<h3>Grados comerciales más parecidos</h3><div id="simmatch"></div>' +
-      '<h3>Índices calculados</h3><div class="ind" id="simind"></div>' +
-      '<div id="simalert"></div>' +
-      '<p class="nota">Estimaciones con fórmulas empíricas (IIW, Ito-Bessyo, Andrews, ASTM A255). Las propiedades reales dependen del proceso: laminación, enfriamiento y tratamiento térmico. Para especificar un material rige la norma y el certificado de calidad.</p>' + (S.dk ? '</div></div>' : '');
-    return { title: 'Simulador de aceros', cls: 'ancho', html: h, after: init };
-  };
-
-  function init(root) {
-    var rows = root.querySelectorAll('.sl');
-    function paint() {
-      for (var i = 0; i < rows.length; i++) {
-        var k = rows[i].dataset.el, e = EL.filter(function (x) { return x[0] === k; })[0];
-        rows[i].querySelector('input').value = Math.round(v2u(comp[k], e[1]) * 1000);
-        rows[i].querySelector('output').textContent = fmt(comp[k], e[2]);
-      }
-      var cl = S.clasificar(comp), tot = sum(comp);
-      var tone = cl.k === 'no' ? 'bad' : '';
-      root.querySelector('#simres').innerHTML = '<div class="fam ' + tone + '">' + cl.fam + '</div><div class="why">' + cl.why + '</div>' +
-        '<div class="why" style="margin-top:5px;color:var(--tx)">Hierro: <b>' + Math.max(0, 100 - tot).toFixed(2) + ' %</b>&ensp;Aleantes: <b>' + tot.toFixed(2) + ' %</b></div>';
-      var m = S.parecidos(comp), mh = '';
-      m.forEach(function (x, i) {
-        mh += '<div class="match"><div><b>' + x.g.n + '</b><div class="small">' + x.g.fam + '. ' + x.g.std + '</div></div><div class="pc">' + x.sim + ' %</div></div>';
-        if (i === 0) {
-          mh += x.sim >= 45
-            ? '<div class="nota" style="margin-top:8px"><b style="color:var(--tx)">Propiedades típicas de ' + x.g.n + '</b><br>' + x.g.p + '<br><b style="color:var(--tx)">Usos comunes</b><br>' + x.g.u + '</div>'
-            : '<div class="nota" style="margin-top:8px">Ningún grado de la base se parece lo suficiente para estimar propiedades. Acerca la composición a uno de la lista.</div>';
-        }
-      });
-      root.querySelector('#simmatch').innerHTML = mh;
-      var ind = S.indices(comp, cl);
-      root.querySelector('#simind').innerHTML = ind.length ? ind.map(function (r) { return '<div><b>' + r[0] + '</b><strong class="' + r[3] + '">' + r[1] + '</strong><em>' + r[2] + '</em></div>'; }).join('') : '<div style="grid-column:1/-1"><em>Los índices de soldabilidad y temple aplican a aceros al carbono y de baja aleación.</em></div>';
-      var al = S.alertas(comp, cl);
-      root.querySelector('#simalert').innerHTML = al.length ? '<h3>Puntos de atención</h3>' + al.map(function (t) { return '<div class="alert">' + t + '</div>'; }).join('') : '';
-    }
-    root.addEventListener('input', function (ev) {
-      var r = ev.target.closest('.sl'); if (!r) return;
-      var k = r.dataset.el, e = EL.filter(function (x) { return x[0] === k; })[0];
-      comp[k] = u2v(ev.target.value / 1000, e[1], e[2]);
-      paint();
-    });
-    root.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button'); if (!b) return;
-      if (b.dataset.d) {
-        var r = b.closest('.sl'), k = r.dataset.el, e = EL.filter(function (x) { return x[0] === k; })[0];
-        comp[k] = Math.min(e[1], Math.max(0, Math.round((comp[k] + (+b.dataset.d) * e[2]) / e[2]) * e[2]));
-        paint();
-      } else if (b.dataset.p) {
-        comp = full(S.grados.filter(function (g) { return g.id === b.dataset.p; })[0].c);
-        var has = EL.some(function (e) { return !e[3] && comp[e[0]] > 0; });
-        if (has) root.querySelector('#simmas').open = true;
-        paint();
-      } else if (b.id === 'simreset') {
-        comp = full({}); paint();
-      }
-    });
-    paint();
-  }
+  S.nombreElemento = function (s) { return NOM[s] || s; };
 })();
