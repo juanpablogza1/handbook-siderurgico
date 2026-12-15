@@ -163,6 +163,7 @@
 
   /* ================= Ajustes ================= */
   var VERSIONES = [
+    ['2.0.1', '14 de diciembre de 2026', ['Corrección: al abrir la ficha de una planta desde el mapa te quedas en Mapa; la pestaña Industria ya abre su página principal.']],
     ['2.0', '14 de diciembre de 2026', ['Rediseño completo: nueva navegación con cinco secciones (Inicio, Procesos, Aceros, Industria y Mapa), buscador en todas las pantallas y botón Atrás que regresa a donde estabas.', 'Guardados con la estrella, historial de lo que abriste y búsquedas recientes.', 'Mapa a pantalla completa, con hoja deslizable para la lista, la ficha de cada planta, el buscador y los filtros.', 'Química y Normas se unen en Aceros; cada grado muestra su composición, índices, alertas y grados parecidos.', 'Precios con una sola gráfica clara y la lista de todos los precios.', 'Tema claro u oscuro, letra más grande y botón para buscar actualizaciones.', 'Se quitó el simulador de aceros.']],
     ['1.20.1', '14 de diciembre de 2026', ['El mapa rotula cada punto con la empresa dueña de la planta.']],
     ['1.20', '14 de diciembre de 2026', ['Diseño de computadora en todas las vistas; el celular sigue igual.']],

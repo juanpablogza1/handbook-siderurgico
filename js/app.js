@@ -207,6 +207,7 @@ S.puedeAtras = function () { return S.pila.length >= 2 || !!padre(S.cur); };
 S.pintar = function (restaurar) {
   var x = S.partes(S.cur), p = x.p, sec = p[0] || 'inicio';
   var tab = DE_TAB.hasOwnProperty(sec) ? DE_TAB[sec] : 'inicio';
+  if (x.q.de && DE_TAB[x.q.de]) tab = DE_TAB[x.q.de];   // ficha abierta desde otra pestaña (p. ej. el mapa): se queda en esa pestaña
   if (tab) S.tab = tab;
   var fn = S.V[sec] || S.V.inicio, out = null;
   try { out = fn(p.slice(1), x.q); } catch (e) { console.error(e); out = null; }
@@ -227,7 +228,7 @@ S.pintar = function (restaurar) {
   for (var i = 0; i < tabs.length; i++) { var on = tabs[i].dataset.tab === S.tab && sec !== 'buscar'; tabs[i].classList.toggle('on', on); if (on) tabs[i].setAttribute('aria-current', 'page'); else tabs[i].removeAttribute('aria-current'); }
   var mas = document.querySelectorAll('#lado nav.mas a');
   for (var j = 0; j < mas.length; j++) { var hh = mas[j].getAttribute('href'); mas[j].classList.toggle('on', S.cur === hh || S.cur.indexOf(hh + '/') === 0); }
-  if (S.tab && sec !== 'buscar') S.ultima[S.tab] = S.cur;
+  if (S.tab && sec !== 'buscar' && !x.q.de) S.ultima[S.tab] = S.cur;
   S.guarda('ultima', { r: S.cur, f: Date.now() });
   if (S._item) S.anotarReciente(S._item);
   var sc = S.scroller(); sc.scrollTop = 0;

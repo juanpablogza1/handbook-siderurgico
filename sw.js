@@ -1,7 +1,7 @@
 /* Service worker de Siderúrgica 2.0: guarda la app para usarla sin conexión.
    Sube VERSION en cada publicación para que los teléfonos descarguen el contenido nuevo.
    La versión anterior (1.20.1) vive en /v1/ con su propio service worker: aquí no se toca ni su carpeta ni sus copias. */
-var VERSION = 'siderurgica-v2.0.0';
+var VERSION = 'siderurgica-v2.0.1';
 var ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/estilo.css', 'fonts/archivo.woff2',
   'js/app.js', 'js/data-procesos.js', 'js/data-quimica.js', 'js/data-grados.js', 'js/data-normas.js', 'js/data-galvanizado.js', 'js/data-industria.js',
