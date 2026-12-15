@@ -5,7 +5,7 @@
   S.normaNombre = function (n) { return n.cod.indexOf(n.org) === 0 ? n.cod : n.org + ' ' + n.cod; };
   function pts(a, fx, fy) { return a.map(function (p) { return fx(p[0]).toFixed(1) + ' ' + fy(p[1]).toFixed(1); }).join('L'); }
   function colEl(s) { var e = null; S.elementos.forEach(function (x) { if (x.s === s) e = x; }); return e ? S.grupos[e.g][1] : '#8E9BA8'; }
-  var ORG = { ASTM: '#3C6FE8', EN: '#0E9A8C', JIS: '#E8501A', GB: '#6B7C8C', NMX: '#7A5CC4', API: '#C79A2E', SAE: '#8FB0DB' };
+  var ORG = { ASTM: '#f58a2e', EN: '#6aa3d8', JIS: '#ef6b5a', GB: '#a3b2be', NMX: '#7fc8a0', API: '#ffc53d', SAE: '#b9d6e2' };
   function ocol(o) { return ORG[o] || '#8E9BA8'; }
   function badgeOrg(o) { return '<span class="badge" style="background:color-mix(in srgb,' + ocol(o) + ' 20%,var(--capa-2));color:var(--tx);font-size:' + (o.length > 4 ? '.6' : '.68') + 'rem">' + esc(o) + '</span>'; }
 

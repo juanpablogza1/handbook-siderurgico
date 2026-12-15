@@ -2,7 +2,7 @@
 
 Manual de bolsillo de la industria del acero. Aplicación web instalable (PWA) que funciona sin conexión: en el teléfono, sin zoom y siempre en vertical; en la computadora, con barra lateral y vistas en columnas.
 
-Versión actual: **3.0.1** (identidad visual «Colada»: tema claro por defecto, cobalto como color de acción, IBM Plex, corte a 45°). La versión anterior, **2.0.1**, sigue disponible tal cual en [`/v2/`](https://juanpablogza1.github.io/handbook-siderurgico/v2/) y en la rama `respaldo-v2`; la **1.20.1** en [`/v1/`](https://juanpablogza1.github.io/handbook-siderurgico/v1/) y en la rama `respaldo-v1`.
+Versión actual: **3.1** (diseño «Brasa»: mezcla de la 2.0 y de Colada; tema oscuro por defecto, naranja como color de acción, Archivo condensado en títulos, IBM Plex Sans en el texto, líneas finas e íconos angulares). Las versiones anteriores siguen disponibles tal cual: **3.0.1** (Colada) en [`/v3/`](https://juanpablogza1.github.io/handbook-siderurgico/v3/) y en la rama `respaldo-v3`; **2.0.1** en [`/v2/`](https://juanpablogza1.github.io/handbook-siderurgico/v2/) y en la rama `respaldo-v2`; **1.20.1** en [`/v1/`](https://juanpablogza1.github.io/handbook-siderurgico/v1/) y en la rama `respaldo-v1`.
 
 ## Contenido
 
@@ -29,7 +29,7 @@ Después de la primera carga funciona sin internet. En **Ajustes → Buscar actu
 ```
 index.html              Carcasa de la app
 manifest.webmanifest    Datos de instalación
-sw.js                   Service worker (caché sin conexión; no toca /v1/)
+sw.js                   Service worker (caché sin conexión; no toca /v1/, /v2/ ni /v3/)
 css/estilo.css          Sistema de diseño y estilos
 fonts/archivo.woff2     Letra Archivo (SIL Open Font License, ver OFL-Archivo.txt)
 js/app.js               Núcleo: navegación, buscador, guardados, ajustes, instalación
@@ -46,7 +46,7 @@ js/anim-1..3.js         Una animación por proceso
 js/data-*.js            Contenido
 js/mapa-*.js            Base cartográfica (Natural Earth)
 data/precios.json       Precios; GitHub Actions lo actualiza cada día hábil (tools/precios.py)
-v1/                     Respaldo de la versión 1.20.1, con su propio service worker
+v1/ v2/ v3/             Respaldos de las versiones 1.20.1, 2.0.1 y 3.0.1, cada uno con su propio service worker
 icons/                  Iconos
 ```
 

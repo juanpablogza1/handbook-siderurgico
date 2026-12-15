@@ -1,9 +1,9 @@
-/* Service worker de Siderúrgica 3.0: guarda la app para usarla sin conexión.
+/* Service worker de Siderúrgica 3.1: guarda la app para usarla sin conexión.
    Sube VERSION en cada publicación para que los teléfonos descarguen el contenido nuevo.
-   La versión anterior (1.20.1) vive en /v1/ con su propio service worker: aquí no se toca ni su carpeta ni sus copias. */
-var VERSION = 'siderurgica-v3.0.1';
+   Las versiones anteriores viven en /v1/, /v2/ y /v3/ con su propio service worker: aquí no se tocan ni sus carpetas ni sus copias. */
+var VERSION = 'siderurgica-v3.1';
 var ASSETS = [
-  './', 'index.html', 'manifest.webmanifest', 'css/estilo.css', 'fonts/plex-sans-400.woff2', 'fonts/plex-sans-500.woff2', 'fonts/plex-sans-600.woff2', 'fonts/plex-condensed-500.woff2', 'fonts/plex-condensed-600.woff2', 'fonts/plex-condensed-700.woff2',
+  './', 'index.html', 'manifest.webmanifest', 'css/estilo.css', 'fonts/archivo.woff2', 'fonts/plex-sans-400.woff2', 'fonts/plex-sans-500.woff2', 'fonts/plex-sans-600.woff2', 'fonts/plex-condensed-500.woff2', 'fonts/plex-condensed-600.woff2', 'fonts/plex-condensed-700.woff2',
   'js/app.js', 'js/data-procesos.js', 'js/data-quimica.js', 'js/data-grados.js', 'js/data-normas.js', 'js/data-galvanizado.js', 'js/data-industria.js',
   'js/data-plantas.js', 'js/data-clientes.js', 'js/data-equipos.js', 'js/data-acerias.js', 'js/data-minas.js', 'js/data-org.js', 'js/data-precios.js', 'js/mapa-mini.js',
   'js/anim-lib.js', 'js/anim-1.js', 'js/anim-2.js', 'js/anim-3.js', 'js/metal.js', 'js/plantas.js', 'js/precios.js', 'js/mapa.js',
@@ -31,7 +31,7 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
-  if (/\/v[12]\//.test(url.pathname)) return;                                   // la versión anterior se atiende sola
+  if (/\/v[123]\//.test(url.pathname)) return;                                   // la versión anterior se atiende sola
   if (/\/data\/precios\.json$/.test(url.pathname)) return;                   // precios: siempre de la red; sin red, la app usa lo guardado
   if (/[?&]v=/.test(url.search)) {
     e.respondWith(caches.match(e.request).then(function (h) { return h || desdeRed(e); }));

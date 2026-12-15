@@ -3,7 +3,7 @@
    en GitHub Pages, instalada en el teléfono o dentro de la vista previa. */
 window.S = {
   procesos: [], etapas: [], normas: [], orgs: [], empresas: [], grados: [], elementos: [],
-  anim: {}, V: {}, cur: '#/', version: '3.0'
+  anim: {}, V: {}, cur: '#/', version: '3.1'
 };
 
 /* ---------- Utilidades ---------- */
@@ -125,11 +125,11 @@ S.filaItem = function (x, m) { return S.fila({ h: x.r, t: S.esc(x.t), s: S.esc([
 
 /* Tema y tamaño de letra */
 S.aplicarTema = function () {
-  var t = S.lee('tema', 'claro'), oscuroSis = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  var t = S.lee('tema', 'oscuro'), oscuroSis = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   var oscuro = t === 'oscuro' || (t === 'auto' && oscuroSis), root = document.documentElement;
   root.classList.toggle('oscuro', oscuro);
   root.classList.toggle('grande', S.lee('letra', 'normal') === 'grande');
-  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', oscuro ? '#0C1620' : '#F3F5F7');
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', oscuro ? '#0F151A' : '#F1F3F5');
 };
 
 /* ---------- Navegación ----------

@@ -7,8 +7,8 @@
   var R = 36000 / (2 * Math.PI), Y0 = R * Math.log(Math.tan(Math.PI / 4 + 85 * Math.PI / 360));
   function px(lon) { return (lon + 180) * 100; }
   function py(lat) { return Y0 - R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
-  var OSCURO = { mar: '#08111A', tierra: '#14232F', borde: '#2F4356', camino: '#6B8196', via: '#2FC4B2', planta: '#FF5A4A', tenue: '#6B3A36', mina: '#FFC24D', minaTenue: '#6B5E36',
-    off: '#93A4B3', offTenue: '#3B4D5D', borA: '#0C1620', borM: '#0C1620', txt: '#E7EDF3', txtM: '#FFE08A', txtOff: '#93A4B3', halo: 'rgba(8,17,26,.92)', sel: '#FFFFFF' };
+  var OSCURO = { mar: '#0A1015', tierra: '#1A242D', borde: '#34434F', camino: '#7A8A98', via: '#2FC4B2', planta: '#FF5A4A', tenue: '#6B3A36', mina: '#FFC24D', minaTenue: '#6B5E36',
+    off: '#93A4B3', offTenue: '#3A4753', borA: '#0F151A', borM: '#0F151A', txt: '#E7EDF3', txtM: '#FFE08A', txtOff: '#93A4B3', halo: 'rgba(10,16,21,.92)', sel: '#FFFFFF' };
   var CLARO = { mar: '#DCE3EA', tierra: '#FAFBFC', borde: '#B3BEC8', camino: '#A1ABB4', via: '#0E9A8C', planta: '#E03B2E', tenue: '#F0B0AA', mina: '#F2B500', minaTenue: '#EBDCA0',
     off: '#7F8B96', offTenue: '#B9C1C8', borA: '#FFFFFF', borM: '#FFFFFF', txt: '#0F1B27', txtM: '#7A5A00', txtOff: '#566472', halo: 'rgba(255,255,255,.92)', sel: '#0F1B27' };
   var REG = [['Mundo', -125, 155, -42, 68], ['México', -118, -86, 14, 33], ['Norteamérica', -128, -62, 14, 55], ['Sudamérica', -82, -34, -40, 12],

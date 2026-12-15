@@ -163,6 +163,7 @@
 
   /* ================= Ajustes ================= */
   var VERSIONES = [
+    ['3.1', '15 de diciembre de 2026', ['Nuevo diseño «Brasa», mezcla de la versión 2.0 y de Colada: tema oscuro por defecto, naranja como único color de acción, títulos en Archivo condensado y esquinas suaves.', 'De Colada se conservan las líneas finas, las etiquetas con ícono y palabra, los íconos angulares, la pestaña activa con línea superior, el texto secundario con más contraste y la letra IBM Plex Sans en el texto.', 'Ícono de la app nuevo, colores de gráficas y del mapa ajustados al tema oscuro, y la versión 3.0.1 queda guardada tal cual para poder regresar a ella.']],
     ['3.0.1', '15 de diciembre de 2026', ['Las animaciones de Procesos adoptan el diseño Colada: marcadores cobalto, brasa solo en temperaturas, grises de acero y esquinas rectas; el botón Pausar ya no tapa el dibujo.', 'Mapa: acerías en rojo y minas en amarillo.']],
     ['3.0', '15 de diciembre de 2026', ['Nueva identidad visual «Colada»: tema claro por defecto (con Automático y Oscuro), un solo color de acción (cobalto), la brasa solo en temperaturas, esquinas rectas con un corte a 45° y líneas finas.', 'Letra IBM Plex Sans Condensed para títulos e IBM Plex Sans para el texto; íconos angulares nuevos y colores nuevos en mapa y gráficas.', 'La versión 2.0.1 queda guardada tal cual para poder regresar a ella.']],
     ['2.0.1', '14 de diciembre de 2026', ['Corrección: al abrir la ficha de una planta desde el mapa te quedas en Mapa; la pestaña Industria ya abre su página principal.']],
@@ -181,7 +182,7 @@
   S.V.ajustes = function () {
     var g = S.guardados().length;
     var h = S.cab({ t: 'Ajustes' }) + '<div class="col2"><div>' +
-      '<h3 class="grupo-t" style="margin-top:0">Tema</h3>' + seg('aj-tema', [['auto', 'Automático'], ['oscuro', 'Oscuro'], ['claro', 'Claro']], S.lee('tema', 'claro')) +
+      '<h3 class="grupo-t" style="margin-top:0">Tema</h3>' + seg('aj-tema', [['auto', 'Automático'], ['oscuro', 'Oscuro'], ['claro', 'Claro']], S.lee('tema', 'oscuro')) +
       '<h3 class="grupo-t">Tamaño de letra</h3>' + seg('aj-letra', [['normal', 'Normal'], ['grande', 'Grande']], S.lee('letra', 'normal')) +
       '<h3 class="grupo-t">Tus datos en este dispositivo</h3>' + S.lista([
         S.fila({ h: '#/guardados', t: 'Guardados', b: S.badgeIco('estrella'), m: g }),
@@ -191,9 +192,10 @@
       '</div><div>' + S.sec('Historial de versiones') + '<div class="cambios">' + VERSIONES.map(function (v, i) {
         return '<details' + (i === 0 ? ' open' : '') + '><summary><span>' + v[0] + '</span><small>' + v[1] + '</small></summary>' + S.ul(v[2].map(esc)) + '</details>';
       }).join('') + '</div>' +
-      '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v2/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v2/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión anterior (2.0.1)</a></div>' +
+      '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v3/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v3/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión anterior (3.0.1, Colada)</a></div>' +
+      '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v2/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v2/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión 2.0.1</a></div>' +
       '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v1/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v1/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión 1.20.1</a></div>' +
-      '<p class="peq" style="margin:4px 2px">Las versiones 2.0.1 y 1.20.1 quedan guardadas tal cual, cada una con su propia dirección, por si necesitas regresar a ellas. El código de cada versión queda en el historial del repositorio (rama respaldo-v2).</p>' +
+      '<p class="peq" style="margin:4px 2px">Las versiones 3.0.1, 2.0.1 y 1.20.1 quedan guardadas tal cual, cada una con su propia dirección, por si necesitas regresar a ellas. El código de cada una queda en el repositorio (ramas respaldo-v3, respaldo-v2 y respaldo-v1).</p>' +
       S.sec('Alcance') + S.ul(['Los valores de proceso son rangos típicos de la industria; cada planta tiene los suyos.', 'Los valores de normas son mínimos representativos. Para comprar, diseñar o certificar rige la edición vigente del documento oficial.', 'Los índices de cada grado (carbono equivalente, templabilidad, PREN) usan correlaciones empíricas publicadas: orientan, no sustituyen un ensayo.', 'Los datos de empresas corresponden a ' + esc(S.ind.corte) + '. Directivos y accionistas cambian.', 'Los fabricantes de equipo son los más comunes de cada proceso, no todos.', 'El mapa ubica una selección de acerías y minas de hierro de forma aproximada, con capacidades nominales. Base cartográfica: Natural Earth.']) +
       S.sec('Fuentes de Industria') + S.ul(S.ind.fuentes) +
       S.sec('Sin conexión') + '<p class="p2">Una vez instalada, la app guarda todo su contenido en el dispositivo y funciona sin internet. Los precios se actualizan cuando hay conexión.</p>' +
