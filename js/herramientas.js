@@ -61,15 +61,16 @@
     tubo: [['e', 'Espesor', 'mm', '6.02'], ['d', 'Diám. exterior', 'mm', '114.3'], ['l', 'Largo', 'm', '6'], ['n', 'Piezas', '', '10']]
   };
   var PULG = [['3/8"', 9.525], ['1/2"', 12.7], ['5/8"', 15.875], ['3/4"', 19.05], ['1"', 25.4], ['1 1/4"', 31.75]];
-  /* Espesor en mm, pulgadas o calibre. Calibres en pulgadas: sin recubrir, del 3 al 30 (Manufacturers' Standard Gauge),
-     y galvanizada, del 8 al 30 (Galvanized Sheet Gauge, que incluye el zinc) */
+  /* Espesor en mm, pulgadas o calibre. Calibres en pulgadas: sin recubrir, del 3 al 32 (Manufacturers' Standard Gauge),
+     y galvanizada, del 8 al 32 (Galvanized Sheet Gauge, que incluye el zinc) */
   var CAL = {
-    negra: { de: 3, v: [.2391, .2242, .2092, .1943, .1793, .1644, .1495, .1345, .1196, .1046, .0897, .0747, .0673, .0598, .0538, .0478, .0418, .0359, .0329, .0299, .0269, .0239, .0209, .0179, .0164, .0149, .0135, .0120] },
-    galv: { de: 8, v: [.1681, .1532, .1382, .1233, .1084, .0934, .0785, .0710, .0635, .0575, .0516, .0456, .0396, .0366, .0336, .0306, .0276, .0247, .0217, .0202, .0187, .0172, .0157] }
+    negra: { de: 3, v: [.2391, .2242, .2092, .1943, .1793, .1644, .1495, .1345, .1196, .1046, .0897, .0747, .0673, .0598, .0538, .0478, .0418, .0359, .0329, .0299, .0269, .0239, .0209, .0179, .0164, .0149, .0135, .0120, .0105, .0097] },
+    galv: { de: 8, v: [.1681, .1532, .1382, .1233, .1084, .0934, .0785, .0710, .0635, .0575, .0516, .0456, .0396, .0366, .0336, .0306, .0276, .0247, .0217, .0202, .0187, .0172, .0157, .0142, .0134] }
   };
-  var UNI = [['mm', 'mm'], ['in', 'Pulg.'], ['cal', 'Calibre']], FRAC = ['1/8', '3/16', '1/4', '5/16', '3/8', '1/2', '5/8', '3/4', '1'], CALC = [7, 8, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+  var UNI = [['mm', 'mm'], ['in', 'Pulg.'], ['cal', 'Calibre']], FRAC = ['1/8', '3/16', '1/4', '5/16', '3/8', '1/2', '5/8', '3/4', '1'], CALC = [7, 8, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32];
   function dos(x) { return (x + 1e-9).toFixed(2); }
   function corta(x, d) { return String(+x.toFixed(d)); }
+  function calMax(tb) { return CAL[tb].de + CAL[tb].v.length - 1; }
   function calMM(n, tb) { var T = CAL[tb], p = T.v[n - T.de]; return p ? p * 25.4 : 0; }
   function calCerca(mm, tb) { var T = CAL[tb], m = 0; T.v.forEach(function (p, i) { if (Math.abs(p * 25.4 - mm) < Math.abs(T.v[m] * 25.4 - mm)) m = i; }); return m + T.de; }
   /* Texto escrito -> mm; 0 si no se entiende */
@@ -102,18 +103,21 @@
     if (!t) t = S.lee('calcTipo', 'rollo'); if (!CAMPOS[t]) return null; S.guarda('calcTipo', t);
     var gu = S.lee('calc', {}), v0 = gu[t] || {};
     var h = S.cab({ t: 'Peso, longitud y costo' }) + '<div class="seg" id="ct">' + TIPOS.map(function (x) { return '<button type="button" data-t="' + x[0] + '" class="' + (x[0] === t ? 'on' : '') + '" aria-pressed="' + (x[0] === t) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var tac = !S.dk && !!window.matchMedia && matchMedia('(pointer: coarse)').matches;   // táctil: campos con teclado propio
+    function caja(id, v, extra) { return tac ? '<button type="button" class="cal-b" id="' + id + '" value="' + esc(v) + '" aria-controls="tk"' + (extra || '') + '></button>' : '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(v) + '"' + (extra || '') + '>'; }
     var conE = CAMPOS[t][0][0] === 'e', uE = conE && v0.u || 'mm', tb = S.lee('calcTabla', 'negra');
-    var esp = !conE ? '' : '<div class="cal-u"><label class="cal-f"><small>Espesor</small><span><input id="c-e" type="text" inputmode="decimal" autocomplete="off" value="' + esc(v0.e || CAMPOS[t][0][3]) + '"><u id="ue"></u></span></label>' +
+    var esp = !conE ? '' : '<div class="cal-u"><label class="cal-f"><small>Espesor</small><span>' + caja('c-e', v0.e || CAMPOS[t][0][3]) + '<u id="ue"></u></span></label>' +
       '<div class="cal-s"><small id="ul">Unidad</small><div class="seg" id="un" role="group" aria-labelledby="ul">' + UNI.map(function (x) { return '<button type="button" data-u="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div></div><div id="ex"></div><p class="cal-q" id="eq"></p>';
-    var izq = esp + '<div class="cal-g tres">' + CAMPOS[t].slice(conE ? 1 : 0).map(function (c) { return '<label class="cal-f"><small>' + c[1] + '</small><span><input id="c-' + c[0] + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(v0[c[0]] || c[3]) + '"><u>' + c[2] + '</u></span></label>'; }).join('') + '</div>' +
+    var izq = esp + '<div class="cal-g tres">' + CAMPOS[t].slice(conE ? 1 : 0).map(function (c) { return '<label class="cal-f"><small>' + c[1] + '</small><span>' + caja('c-' + c[0], v0[c[0]] || c[3]) + '<u>' + c[2] + '</u></span></label>'; }).join('') + '</div>' +
       (t === 'barra' ? '<div class="chips" id="pul" role="group" aria-label="Diámetros comunes">' + PULG.map(function (x) { return '<button type="button" class="chip" data-d="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>' : '');
     var pr = S.lee('calcPrecio', null), hrc = Math.round(precioHoy('hrc'));
-    var der = '<div id="cres" aria-live="polite"></div><div class="tarjeta cal-p"><small>Valor del material</small><b id="cval"></b><label><span>a</span><input id="c-p" type="text" inputmode="decimal" autocomplete="off" aria-label="Precio en dólares por tonelada" value="' + (pr || hrc) + '"><span>USD/t</span></label><p class="peq" id="cnot"></p></div>' +
+    var der = '<div id="cres" aria-live="polite"></div><div class="tarjeta cal-p"><small>Valor del material</small><b id="cval"></b><label><span>a</span>' + caja('c-p', String(pr || hrc), tac ? '' : ' aria-label="Precio en dólares por tonelada"') + '<span>USD/t</span></label><p class="peq" id="cnot"></p></div>' +
       '<p class="peq">Peso teórico con densidad de 7.85 g/cm³, la del acero al carbono; el real cambia con las tolerancias. El valor no incluye extras, flete ni arancel.</p>';
-    var tira = S.dk ? '' : '<div class="rk" id="rk" hidden><div class="rk-r"></div><button type="button" tabindex="-1"></button></div>';
+    var tira = tac ? TECLADO : '';
     return { titulo: 'Calculadora', cls: 'ancho', html: h + '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>' + tira, despues: function (root) {
       function $(i) { return root.querySelector('#' + i); }
-      function resumen(h) { var k = $('rk'); if (k) k.firstChild.innerHTML = h; }
+      var tk = tac ? teclado(root, function (id) { return id === 'c-n' ? 'ent' : id !== 'c-e' || uE === 'mm' ? 'dec' : uE === 'in' ? 'pulg' : 'ent'; }) : null;
+      function resumen(h) { if (tk) $('tk').firstChild.innerHTML = h; }
       /* Bajo el espesor: medidas comunes y a cuánto equivale */
       function opciones() {
         root.querySelectorAll('#un button').forEach(function (b) { var on = b.dataset.u === uE; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -136,20 +140,21 @@
         if (u === uE) return; var i = $('c-e'), mm = S.espesorMM(i.value, uE, tb), antes = { u: uE, x: i.value };
         if (previo && previo.u === u && previo.sale === i.value) i.value = previo.x;
         else { if (!mm) mm = lee(CAMPOS[t][0][3]); i.value = u === 'mm' ? corta(mm, 2) : u === 'in' ? corta(mm / 25.4, 4) : calCerca(mm, tb); previo = { u: antes.u, x: antes.x, sale: i.value }; }
-        uE = u; opciones(); pinta(); centra();
+        uE = u; opciones(); pinta(); centra(); if (tk) tk.mira(true);
       }
       function pinta() {
+        if (tk) tk.mira();
         var v = {}, crudo = {}; CAMPOS[t].forEach(function (c) { crudo[c[0]] = $('c-' + c[0]).value; v[c[0]] = lee(crudo[c[0]]); });
         var malCal = '';
         if (conE) {
           crudo.u = uE; v.e = S.espesorMM(crudo.e, uE, tb);
-          if (uE === 'cal' && !v.e && crudo.e.trim()) malCal = 'La tabla ' + (tb === 'galv' ? 'galvanizada' : 'sin recubrir') + ' va del ' + CAL[tb].de + ' al 30.';
+          if (uE === 'cal' && !v.e && crudo.e.trim()) malCal = 'La tabla ' + (tb === 'galv' ? 'galvanizada' : 'sin recubrir') + ' va del ' + CAL[tb].de + ' al ' + calMax(tb) + '.';
           equivale(v.e);
         }
         gu[t] = crudo; S.guarda('calc', gu);
         var r = S.calcularAcero(t, v), p = lee($('c-p').value), fx = precioHoy('mxn');
         root.querySelectorAll('#pul .chip').forEach(function (b) { b.classList.toggle('on', Math.abs(+b.dataset.d - v.d) < .06); });
-        if (!r.ok) { $('cres').innerHTML = '<div class="vacio" style="margin-bottom:8px">' + (malCal ? '<b>Ese calibre no está en la tabla</b>' + malCal : r.mal ? '<b>El espesor no cabe en ese diámetro</b>Debe ser menor que la mitad del diámetro exterior.' : '<b>Falta un dato</b>Llena todos los campos con números mayores que cero.') + '</div>'; $('cval').innerHTML = '—'; $('cnot').textContent = ''; resumen('<p>' + (malCal ? 'Usa un calibre del ' + CAL[tb].de + ' al 30' : r.mal ? 'El espesor no cabe en ese diámetro' : 'Falta un dato') + '</p>'); return; }
+        if (!r.ok) { $('cres').innerHTML = '<div class="vacio" style="margin-bottom:8px">' + (malCal ? '<b>Ese calibre no está en la tabla</b>' + malCal : r.mal ? '<b>El espesor no cabe en ese diámetro</b>Debe ser menor que la mitad del diámetro exterior.' : '<b>Falta un dato</b>Llena todos los campos con números mayores que cero.') + '</div>'; $('cval').innerHTML = '—'; $('cnot').textContent = ''; resumen('<p>' + (malCal ? 'Usa un calibre del ' + CAL[tb].de + ' al ' + calMax(tb) : r.mal ? 'El espesor no cabe en ese diámetro' : 'Falta un dato') + '</p>'); return; }
         var g1 = t === 'rollo' ? ['Longitud del rollo', S.miles(Math.round(r.L)) + '<u>m</u>', 'Diámetro exterior', S.miles(r.D, 2) + '<u>m</u>'] : ['Peso total', kilos(r.kg), 'Por pieza', kilos(r.pza)];
         var ds = t === 'rollo' ? [['Peso por metro', S.miles(r.kgm, 2) + ' kg/m'], ['Peso por área', S.miles(r.kgm2, 2) + ' kg/m²']] : t === 'hoja' ? [['Peso por área', S.miles(r.kgm2, 2) + ' kg/m²'], ['Área total', S.miles(r.area, 1) + ' m²']] : [['Peso por metro', S.miles(r.kgm, 3) + ' kg/m'], ['Longitud total', S.miles(v.l * v.n, v.l * v.n % 1 ? 1 : 0) + ' m']];
         $('cres').innerHTML = '<div class="tarjeta cal-r"><svg viewBox="0 0 140 140" aria-hidden="true">' + dibujo(t, v, r) + '</svg><div><small>' + g1[0] + '</small><b>' + g1[1] + '</b><small>' + g1[2] + '</small><b class="b2">' + g1[3] + '</b></div></div><div class="datos">' + ds.map(function (d) { return '<div class="dato"><small>' + d[0] + '</small><b>' + d[1] + '</b></div>'; }).join('') + '</div>';
@@ -163,37 +168,77 @@
         $('un').addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (b) cambiaU(b.dataset.u); });
         $('ex').addEventListener('click', function (e) {
           var b = e.target.closest('[data-e]'), c = e.target.closest('[data-tb]');
-          if (b) { $('c-e').value = b.dataset.e; previo = null; pinta(); }
+          if (b) { $('c-e').value = b.dataset.e; previo = null; pinta(); if (tk) tk.mira(true); }
           if (c && c.dataset.tb !== tb) { tb = c.dataset.tb; S.guarda('calcTabla', tb); opciones(); pinta(); centra(); }
         });
       }
-      if (t === 'barra') $('pul').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) { $('c-d').value = b.dataset.d; pinta(); } });
-      root.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('.cal-f input,#c-p')) try { e.target.select(); } catch (x) {} });
+      if (t === 'barra') $('pul').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) { $('c-d').value = b.dataset.d; pinta(); if (tk) tk.mira(true); } });
+      root.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('.cal-f input,input#c-p')) try { e.target.select(); } catch (x) {} });
       var vis = root.querySelector('.col2'); vis.addEventListener('input', function (e) { if (e.target.id === 'c-p') { var p = lee(e.target.value); S.guarda('calcPrecio', p && Math.round(p) !== hrc ? p : null); } pinta(); });
-      if (conE) opciones(); pinta(); if (conE) centra(); if (!S.dk) tecla(root);
-      S._alPrecios = function () { var c = $('c-p'); if (!c || !c.isConnected) { S._alPrecios = null; return; } var antes = hrc; hrc = Math.round(precioHoy('hrc')); if (Math.round(lee(c.value)) === antes && document.activeElement !== c) c.value = hrc; pinta(); };
+      if (conE) opciones(); pinta(); if (conE) centra();
+      S._alPrecios = function () { var c = $('c-p'); if (!c || !c.isConnected) { S._alPrecios = null; return; } var antes = hrc; hrc = Math.round(precioHoy('hrc')); if (Math.round(lee(c.value)) === antes && document.activeElement !== c && !c.classList.contains('act')) c.value = hrc; pinta(); };
     } };
   };
-  /* En teléfono, mientras se escribe, el resultado va pegado al teclado. visualViewport dice hasta dónde llega lo visible */
-  function tecla(root) {
-    var k = root.querySelector('#rk'), bt = k.querySelector('button'), vv = window.visualViewport, ins = [].slice.call(root.querySelectorAll('.cal-f input, #c-p')), act = null, t = 0;
-    function pon() {
-      if (!act) return;
-      var alto = document.documentElement.clientHeight, tapa = vv ? Math.max(0, alto - vv.height - vv.offsetTop) : 0, tabs = document.getElementById('tabs').offsetHeight;
-      k.classList.toggle('tec', tapa > 80);   // con teclado, el fondo de la franja sigue por detrás de él
-      k.style.bottom = (tapa > 80 ? tapa : tabs) + 'px'; document.getElementById('vista').style.paddingBottom = (tapa > 80 ? tapa : tabs) + k.offsetHeight + 40 + 'px';
-      var falta = act.parentNode.getBoundingClientRect().bottom + 10 - k.getBoundingClientRect().top; if (falta > 0) S.scroller().scrollTop += falta;
+  /* Teclado propio en pantallas táctiles. El del iPhone tapa la página y recorre lo que está fijo, así que no hay modo confiable
+     de pegarle el resultado; con este, el resultado y las teclas son una sola pieza abajo de la pantalla */
+  function tq(k, c, n) { return '<button type="button" tabindex="-1" data-k="' + k + '" class="' + (c || '') + '"' + (n ? ' aria-label="' + n + '"' : '') + '>'; }
+  var TECLADO = '<div class="tk" id="tk" role="group" aria-label="Teclado numérico" hidden><div class="tk-r"></div><div class="tk-g">' +
+    [1, 2, 3, 'B', 4, 5, 6, 'C', 7, 8, 9, 'S', '.', 0].map(function (k) {
+      if (k === 'B') return tq(k, 'g', 'Borrar') + '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 7H24V21H10L4 14ZM13.5 11L19.5 17M19.5 11L13.5 17"/></svg></button>';
+      if (k === 'C') return tq(k, 'g', 'Cerrar el teclado') + '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 11L14 18L21 11"/></svg></button>';
+      return tq(k, k === 'S' ? 's' : k === '.' ? 'p' : '') + (k === 'S' ? 'Siguiente' : k) + '</button>';
+    }).join('') + tq('00', 'dc') + '00</button><div class="fr">' + tq('/', '', 'Diagonal') + '/</button>' + tq(' ', '', 'Espacio') + '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 14V19H21V14"/></svg></button></div></div></div>';
+  function teclado(root, tipo) {
+    var k = root.querySelector('#tk'), sig = k.querySelector('.s'), pto = k.querySelector('.p'), ins = [].slice.call(root.querySelectorAll('.cal-b')), vista = document.getElementById('vista'), act = null, nuevo = false, hecho = null, lar = 0;
+    function mira(otra) {
+      if (otra) nuevo = true;
+      ins.forEach(function (b) { b.innerHTML = '<i>' + esc(b.value) + '</i>'; b.classList.toggle('act', b === act); b.classList.toggle('sel', b === act && nuevo && !!b.value); b.setAttribute('aria-expanded', b === act); });
+      if (act) { var m = tipo(act.id); k.dataset.m = m; pto.disabled = m === 'ent'; }
     }
-    function limpia() { document.getElementById('vista').style.paddingBottom = ''; }
-    function sale() { act = null; k.hidden = true; limpia(); }
-    root.addEventListener('focusin', function (e) { if (ins.indexOf(e.target) < 0) return; clearTimeout(t); act = e.target; bt.textContent = act === ins[ins.length - 1] ? 'Listo' : 'Siguiente'; k.hidden = false; pon(); setTimeout(pon, 350); });
-    root.addEventListener('focusout', function (e) { if (ins.indexOf(e.target) >= 0) { clearTimeout(t); t = setTimeout(sale, 120); } });
-    /* Tocar el botón no debe cerrar el teclado */
-    ['mousedown', 'pointerdown'].forEach(function (n) { bt.addEventListener(n, function (e) { e.preventDefault(); }); });
-    bt.addEventListener('click', function () { var n = ins[ins.indexOf(act) + 1]; if (n) n.focus(); else if (act) act.blur(); });
-    ins.forEach(function (i) { i.setAttribute('enterkeyhint', i === ins[ins.length - 1] ? 'done' : 'next'); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); bt.click(); } }); });
-    if (vv) { vv.addEventListener('resize', pon); vv.addEventListener('scroll', pon); }
-    S._salir = function () { clearTimeout(t); act = null; limpia(); if (vv) { vv.removeEventListener('resize', pon); vv.removeEventListener('scroll', pon); } };
+    function abre(b) {
+      act = b; nuevo = true; k.hidden = false; sig.textContent = b === ins[ins.length - 1] ? 'Listo' : 'Siguiente'; mira();
+      vista.style.paddingBottom = k.offsetHeight + 28 + 'px';
+      if (document.documentElement.classList.contains('rot')) { b.parentNode.scrollIntoView({ block: 'center' }); return; }
+      var c = b.parentNode.getBoundingClientRect(), tope = document.querySelector('#barra').getBoundingClientRect().bottom + 34, baja = c.bottom + 14 - k.getBoundingClientRect().top, sube = tope - c.top;
+      if (baja > 0 || sube > 0) S.scroller().scrollTop += baja > 0 ? baja : -sube;
+    }
+    function cierra() { act = null; k.hidden = true; vista.style.paddingBottom = ''; clearTimeout(lar); mira(); }
+    function escribe(x) {
+      if (!act) return;
+      if (x === 'C') return cierra();
+      if (x === 'S') { var n = ins[ins.indexOf(act) + 1]; return n ? abre(n) : cierra(); }
+      var v = act.value, m = k.dataset.m;
+      if (x === 'B') v = nuevo ? '' : v.slice(0, -1);
+      else {
+        if (nuevo) v = '';
+        if (x === '.' && (m === 'ent' || /\.\d*$/.test(v) || v.indexOf('/') >= 0)) return;
+        if ((x === '/' || x === ' ') && (m !== 'pulg' || !/\d$/.test(v) || v.indexOf(x) >= 0 || v.indexOf('/') >= 0)) return;
+        if (x === '.' && !/\d$/.test(v)) x = '0.';
+        if ((v + x).length > 9) return;
+        v += x;
+      }
+      nuevo = false; act.value = v; act.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    function toque(e) {
+      var b = e.target.closest('.cal-b'); if (b) return abre(b);
+      if (act && !e.target.closest('#tk,.chips,.seg,label')) cierra();
+    }
+    vista.addEventListener('click', toque);
+    /* La tecla responde al tocar, no al soltar; el clic queda para lectores de pantalla */
+    k.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest('[data-k]'); if (!b || b.disabled) return; e.preventDefault(); clearTimeout(lar); hecho = b; escribe(b.dataset.k);
+      if (b.dataset.k === 'B') lar = setTimeout(function () { nuevo = true; escribe('B'); }, 500);   // dejar oprimido borra todo
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { k.addEventListener(n, function () { clearTimeout(lar); }); });
+    k.addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; if (hecho === b) { hecho = null; return; } escribe(b.dataset.k); });
+    function fisico(e) {   // teclado físico conectado
+      if (!act || e.metaKey || e.ctrlKey || e.altKey) return;
+      var x = /^[0-9./ ]$/.test(e.key) ? e.key : e.key === ',' ? '.' : e.key === 'Backspace' ? 'B' : e.key === 'Enter' ? 'S' : e.key === 'Escape' ? 'C' : '';
+      if (x) { e.preventDefault(); e.stopPropagation(); escribe(x); }
+    }
+    document.addEventListener('keydown', fisico, true);
+    S._salir = function () { act = null; clearTimeout(lar); vista.style.paddingBottom = ''; vista.removeEventListener('click', toque); document.removeEventListener('keydown', fisico, true); };
+    return { mira: mira };
   }
 
   /* ================= Energía y CO₂ por ruta =================
