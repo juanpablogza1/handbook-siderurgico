@@ -55,12 +55,30 @@
   var DEN = 7850;   // kg/m³
   var TIPOS = [['rollo', 'Rollo'], ['hoja', 'Hoja'], ['barra', 'Barra'], ['tubo', 'Tubo']];
   var CAMPOS = {
-    rollo: [['e', 'Espesor', 'mm', '2.0'], ['w', 'Ancho', 'mm', '1220'], ['m', 'Peso', 't', '20'], ['d', 'Diámetro interior', 'mm', '610']],
+    rollo: [['e', 'Espesor', 'mm', '2.0'], ['w', 'Ancho', 'mm', '1220'], ['m', 'Peso', 't', '20'], ['d', 'Diám. interior', 'mm', '610']],
     hoja: [['e', 'Espesor', 'mm', '6.35'], ['w', 'Ancho', 'mm', '1220'], ['l', 'Largo', 'mm', '2440'], ['n', 'Piezas', '', '10']],
     barra: [['d', 'Diámetro', 'mm', '12.7'], ['l', 'Largo', 'm', '12'], ['n', 'Piezas', '', '100']],
-    tubo: [['d', 'Diámetro exterior', 'mm', '114.3'], ['e', 'Espesor', 'mm', '6.02'], ['l', 'Largo', 'm', '6'], ['n', 'Piezas', '', '10']]
+    tubo: [['e', 'Espesor', 'mm', '6.02'], ['d', 'Diám. exterior', 'mm', '114.3'], ['l', 'Largo', 'm', '6'], ['n', 'Piezas', '', '10']]
   };
   var PULG = [['3/8"', 9.525], ['1/2"', 12.7], ['5/8"', 15.875], ['3/4"', 19.05], ['1"', 25.4], ['1 1/4"', 31.75]];
+  /* Espesor en mm, pulgadas o calibre. Calibres en pulgadas: sin recubrir, del 3 al 30 (Manufacturers' Standard Gauge),
+     y galvanizada, del 8 al 30 (Galvanized Sheet Gauge, que incluye el zinc) */
+  var CAL = {
+    negra: { de: 3, v: [.2391, .2242, .2092, .1943, .1793, .1644, .1495, .1345, .1196, .1046, .0897, .0747, .0673, .0598, .0538, .0478, .0418, .0359, .0329, .0299, .0269, .0239, .0209, .0179, .0164, .0149, .0135, .0120] },
+    galv: { de: 8, v: [.1681, .1532, .1382, .1233, .1084, .0934, .0785, .0710, .0635, .0575, .0516, .0456, .0396, .0366, .0336, .0306, .0276, .0247, .0217, .0202, .0187, .0172, .0157] }
+  };
+  var UNI = [['mm', 'mm'], ['in', 'Pulg.'], ['cal', 'Calibre']], FRAC = ['1/8', '3/16', '1/4', '5/16', '3/8', '1/2', '5/8', '3/4', '1'], CALC = [7, 8, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
+  function dos(x) { return (x + 1e-9).toFixed(2); }
+  function corta(x, d) { return String(+x.toFixed(d)); }
+  function calMM(n, tb) { var T = CAL[tb], p = T.v[n - T.de]; return p ? p * 25.4 : 0; }
+  function calCerca(mm, tb) { var T = CAL[tb], m = 0; T.v.forEach(function (p, i) { if (Math.abs(p * 25.4 - mm) < Math.abs(T.v[m] * 25.4 - mm)) m = i; }); return m + T.de; }
+  /* Texto escrito -> mm; 0 si no se entiende */
+  S.espesorMM = function (txt, u, tb) {
+    txt = String(txt).trim();
+    if (u === 'cal') return /^\d{1,2}$/.test(txt) ? calMM(+txt, tb || 'negra') : 0;
+    var f = /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(txt), x = f ? (+f[1] || 0) + (+f[3] ? f[2] / f[3] : 0) : lee(txt);
+    return u === 'in' ? x * 25.4 : x;
+  };
   /* Acepta 1,220 y 1220 (miles) y también 2,5 (decimal) */
   function lee(v) { v = String(v).replace(/\s/g, ''); v = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(v) ? v.replace(/,/g, '') : v.replace(',', '.'); var x = parseFloat(v); return isFinite(x) && x > 0 ? x : 0; }
   function precioHoy(id) { var s = S.preciosData && S.preciosData.series[id]; if (!s) return 0; if (s.ultimo && s.ultimo.v) return s.ultimo.v; for (var i = s.d.length - 1; i >= 0; i--) if (s.d[i] != null) return s.d[i]; return 0; }
@@ -84,7 +102,10 @@
     if (!t) t = S.lee('calcTipo', 'rollo'); if (!CAMPOS[t]) return null; S.guarda('calcTipo', t);
     var gu = S.lee('calc', {}), v0 = gu[t] || {};
     var h = S.cab({ t: 'Peso, longitud y costo' }) + '<div class="seg" id="ct">' + TIPOS.map(function (x) { return '<button type="button" data-t="' + x[0] + '" class="' + (x[0] === t ? 'on' : '') + '" aria-pressed="' + (x[0] === t) + '">' + x[1] + '</button>'; }).join('') + '</div>';
-    var izq = '<div class="cal-g' + (CAMPOS[t].length === 3 ? ' tres' : '') + '">' + CAMPOS[t].map(function (c) { return '<label class="cal-f"><small>' + c[1] + '</small><span><input id="c-' + c[0] + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(v0[c[0]] || c[3]) + '"><u>' + c[2] + '</u></span></label>'; }).join('') + '</div>' +
+    var conE = CAMPOS[t][0][0] === 'e', uE = conE && v0.u || 'mm', tb = S.lee('calcTabla', 'negra');
+    var esp = !conE ? '' : '<div class="cal-u"><label class="cal-f"><small>Espesor</small><span><input id="c-e" type="text" inputmode="decimal" autocomplete="off" value="' + esc(v0.e || CAMPOS[t][0][3]) + '"><u id="ue"></u></span></label>' +
+      '<div class="cal-s"><small id="ul">Unidad</small><div class="seg" id="un" role="group" aria-labelledby="ul">' + UNI.map(function (x) { return '<button type="button" data-u="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div></div><div id="ex"></div><p class="cal-q" id="eq"></p>';
+    var izq = esp + '<div class="cal-g tres">' + CAMPOS[t].slice(conE ? 1 : 0).map(function (c) { return '<label class="cal-f"><small>' + c[1] + '</small><span><input id="c-' + c[0] + '" type="text" inputmode="decimal" autocomplete="off" value="' + esc(v0[c[0]] || c[3]) + '"><u>' + c[2] + '</u></span></label>'; }).join('') + '</div>' +
       (t === 'barra' ? '<div class="chips" id="pul" role="group" aria-label="Diámetros comunes">' + PULG.map(function (x) { return '<button type="button" class="chip" data-d="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>' : '');
     var pr = S.lee('calcPrecio', null), hrc = Math.round(precioHoy('hrc'));
     var der = '<div id="cres" aria-live="polite"></div><div class="tarjeta cal-p"><small>Valor del material</small><b id="cval"></b><label><span>a</span><input id="c-p" type="text" inputmode="decimal" autocomplete="off" aria-label="Precio en dólares por tonelada" value="' + (pr || hrc) + '"><span>USD/t</span></label><p class="peq" id="cnot"></p></div>' +
@@ -93,12 +114,42 @@
     return { titulo: 'Calculadora', cls: 'ancho', html: h + '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>' + tira, despues: function (root) {
       function $(i) { return root.querySelector('#' + i); }
       function resumen(h) { var k = $('rk'); if (k) k.firstChild.innerHTML = h; }
+      /* Bajo el espesor: medidas comunes y a cuánto equivale */
+      function opciones() {
+        root.querySelectorAll('#un button').forEach(function (b) { var on = b.dataset.u === uE; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        $('ue').textContent = uE === 'mm' ? 'mm' : uE === 'in' ? 'pulg' : 'cal.'; $('c-e').inputMode = uE === 'cal' ? 'numeric' : 'decimal';
+        $('ex').innerHTML = uE === 'mm' ? '' : '<div class="chips" id="ce" role="group" aria-label="' + (uE === 'in' ? 'Fracciones de pulgada' : 'Calibres comunes') + '">' + (uE === 'in' ? FRAC : CALC.filter(function (n) { return n >= CAL[tb].de; })).map(function (x) { return '<button type="button" class="chip" data-e="' + x + '">' + x + (uE === 'in' ? '"' : '') + '</button>'; }).join('') + '</div>' +
+          (uE === 'cal' ? '<div class="seg cal-t" id="ct2" role="group" aria-label="Tabla de calibres">' + [['negra', 'Sin recubrir'], ['galv', 'Galvanizada']].map(function (x) { return '<button type="button" data-tb="' + x[0] + '" class="' + (x[0] === tb ? 'on' : '') + '" aria-pressed="' + (x[0] === tb) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '');
+      }
+      function equivale(mm) {
+        var q = '', c;
+        if (mm) {
+          if (uE === 'cal') q = dos(mm) + ' mm, ' + (mm / 25.4).toFixed(4) + ' pulg' + (t === 'tubo' ? '. En tubo de EE. UU. el calibre puede ser BWG, con otro espesor.' : '');
+          else { c = calCerca(mm, 'negra'); q = (uE === 'mm' ? (mm / 25.4).toFixed(4) + ' pulg' : dos(mm) + ' mm') + (Math.abs(calMM(c, 'negra') / mm - 1) < .08 ? ', cerca del calibre ' + c + ' (' + dos(calMM(c, 'negra')) + ' mm)' : ''); }
+        }
+        $('eq').textContent = q ? '= ' + q : '';
+        var chs = root.querySelectorAll('#ce .chip'); chs.forEach(function (b) { b.classList.toggle('on', !!mm && Math.abs(S.espesorMM(b.dataset.e, uE, tb) - mm) < .004); });
+      }
+      function centra() { var ch = $('ce'), on = ch && ch.querySelector('.on'); if (on) ch.scrollLeft = Math.max(0, on.offsetLeft - ch.clientWidth / 2 + on.offsetWidth / 2); }
+      var previo = null;   // lo último que se escribió, para regresar sin redondeos
+      function cambiaU(u) {
+        if (u === uE) return; var i = $('c-e'), mm = S.espesorMM(i.value, uE, tb), antes = { u: uE, x: i.value };
+        if (previo && previo.u === u && previo.sale === i.value) i.value = previo.x;
+        else { if (!mm) mm = lee(CAMPOS[t][0][3]); i.value = u === 'mm' ? corta(mm, 2) : u === 'in' ? corta(mm / 25.4, 4) : calCerca(mm, tb); previo = { u: antes.u, x: antes.x, sale: i.value }; }
+        uE = u; opciones(); pinta(); centra();
+      }
       function pinta() {
         var v = {}, crudo = {}; CAMPOS[t].forEach(function (c) { crudo[c[0]] = $('c-' + c[0]).value; v[c[0]] = lee(crudo[c[0]]); });
+        var malCal = '';
+        if (conE) {
+          crudo.u = uE; v.e = S.espesorMM(crudo.e, uE, tb);
+          if (uE === 'cal' && !v.e && crudo.e.trim()) malCal = 'La tabla ' + (tb === 'galv' ? 'galvanizada' : 'sin recubrir') + ' va del ' + CAL[tb].de + ' al 30.';
+          equivale(v.e);
+        }
         gu[t] = crudo; S.guarda('calc', gu);
         var r = S.calcularAcero(t, v), p = lee($('c-p').value), fx = precioHoy('mxn');
         root.querySelectorAll('#pul .chip').forEach(function (b) { b.classList.toggle('on', Math.abs(+b.dataset.d - v.d) < .06); });
-        if (!r.ok) { $('cres').innerHTML = '<div class="vacio" style="margin-bottom:8px">' + (r.mal ? '<b>El espesor no cabe en ese diámetro</b>Debe ser menor que la mitad del diámetro exterior.' : '<b>Falta un dato</b>Llena todos los campos con números mayores que cero.') + '</div>'; $('cval').innerHTML = '—'; $('cnot').textContent = ''; resumen('<p>' + (r.mal ? 'El espesor no cabe en ese diámetro' : 'Falta un dato') + '</p>'); return; }
+        if (!r.ok) { $('cres').innerHTML = '<div class="vacio" style="margin-bottom:8px">' + (malCal ? '<b>Ese calibre no está en la tabla</b>' + malCal : r.mal ? '<b>El espesor no cabe en ese diámetro</b>Debe ser menor que la mitad del diámetro exterior.' : '<b>Falta un dato</b>Llena todos los campos con números mayores que cero.') + '</div>'; $('cval').innerHTML = '—'; $('cnot').textContent = ''; resumen('<p>' + (malCal ? 'Usa un calibre del ' + CAL[tb].de + ' al 30' : r.mal ? 'El espesor no cabe en ese diámetro' : 'Falta un dato') + '</p>'); return; }
         var g1 = t === 'rollo' ? ['Longitud del rollo', S.miles(Math.round(r.L)) + '<u>m</u>', 'Diámetro exterior', S.miles(r.D, 2) + '<u>m</u>'] : ['Peso total', kilos(r.kg), 'Por pieza', kilos(r.pza)];
         var ds = t === 'rollo' ? [['Peso por metro', S.miles(r.kgm, 2) + ' kg/m'], ['Peso por área', S.miles(r.kgm2, 2) + ' kg/m²']] : t === 'hoja' ? [['Peso por área', S.miles(r.kgm2, 2) + ' kg/m²'], ['Área total', S.miles(r.area, 1) + ' m²']] : [['Peso por metro', S.miles(r.kgm, 3) + ' kg/m'], ['Longitud total', S.miles(v.l * v.n, v.l * v.n % 1 ? 1 : 0) + ' m']];
         $('cres').innerHTML = '<div class="tarjeta cal-r"><svg viewBox="0 0 140 140" aria-hidden="true">' + dibujo(t, v, r) + '</svg><div><small>' + g1[0] + '</small><b>' + g1[1] + '</b><small>' + g1[2] + '</small><b class="b2">' + g1[3] + '</b></div></div><div class="datos">' + ds.map(function (d) { return '<div class="dato"><small>' + d[0] + '</small><b>' + d[1] + '</b></div>'; }).join('') + '</div>';
@@ -108,10 +159,18 @@
         $('cnot').textContent = (p && fx ? S.miles(Math.round(usd * fx)) + ' MXN, a ' + fx.toFixed(2) + ' por dólar. ' : '') + (Math.round(p) === hrc ? (t === 'rollo' || t === 'hoja' ? 'Precio: último dato del rollo caliente en EE. UU.' : 'Es el precio del rollo caliente; para ' + (t === 'barra' ? 'varilla y barra' : 'tubo') + ' escribe tu cotización.') : 'Precio escrito por ti.');
       }
       $('ct').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b && b.dataset.t !== t) S.ir('#/aceros/calcular/' + b.dataset.t, { reemplazar: true }); });
+      if (conE) {
+        $('un').addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (b) cambiaU(b.dataset.u); });
+        $('ex').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-e]'), c = e.target.closest('[data-tb]');
+          if (b) { $('c-e').value = b.dataset.e; previo = null; pinta(); }
+          if (c && c.dataset.tb !== tb) { tb = c.dataset.tb; S.guarda('calcTabla', tb); opciones(); pinta(); centra(); }
+        });
+      }
       if (t === 'barra') $('pul').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) { $('c-d').value = b.dataset.d; pinta(); } });
       root.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('.cal-f input,#c-p')) try { e.target.select(); } catch (x) {} });
       var vis = root.querySelector('.col2'); vis.addEventListener('input', function (e) { if (e.target.id === 'c-p') { var p = lee(e.target.value); S.guarda('calcPrecio', p && Math.round(p) !== hrc ? p : null); } pinta(); });
-      pinta(); if (!S.dk) tecla(root);
+      if (conE) opciones(); pinta(); if (conE) centra(); if (!S.dk) tecla(root);
       S._alPrecios = function () { var c = $('c-p'); if (!c || !c.isConnected) { S._alPrecios = null; return; } var antes = hrc; hrc = Math.round(precioHoy('hrc')); if (Math.round(lee(c.value)) === antes && document.activeElement !== c) c.value = hrc; pinta(); };
     } };
   };
@@ -121,6 +180,7 @@
     function pon() {
       if (!act) return;
       var alto = document.documentElement.clientHeight, tapa = vv ? Math.max(0, alto - vv.height - vv.offsetTop) : 0, tabs = document.getElementById('tabs').offsetHeight;
+      k.classList.toggle('tec', tapa > 80);   // con teclado, el fondo de la franja sigue por detrás de él
       k.style.bottom = (tapa > 80 ? tapa : tabs) + 'px'; document.getElementById('vista').style.paddingBottom = (tapa > 80 ? tapa : tabs) + k.offsetHeight + 40 + 'px';
       var falta = act.parentNode.getBoundingClientRect().bottom + 10 - k.getBoundingClientRect().top; if (falta > 0) S.scroller().scrollTop += falta;
     }

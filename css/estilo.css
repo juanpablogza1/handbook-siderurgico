@@ -907,3 +907,12 @@ html.dk .fij{top:var(--barra-h);margin:0;padding:8px 0 10px}html.rot .fij,html.r
 .rk-r{overflow:hidden}
 @media (max-width:374px){.kpi .lar b{font-size:1.28rem}.acs a{font-size:.84rem}}
 .rk{gap:8px;padding-left:12px}.rk-r{gap:4px clamp(8px,2.6vw,16px)}.rk button{padding:0 11px}
+/* La barra de flechas del teclado del iPhone flota sobre la página: el fondo de la franja la cubre por detrás hasta abajo */
+.rk.tec::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:inherit;pointer-events:none}
+/* Espesor en mm, pulgadas o calibre */
+.cal-u{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px;margin:0 0 8px}
+.cal-s small{display:block;margin:0 0 5px;font-size:.86rem;color:var(--tx-2)}.cal-s .seg{margin:0;height:50px}.cal-s .seg button{height:100%;min-height:0;padding:0 2px}
+#ex .chips{margin-bottom:8px}#ex .chip{min-width:48px;justify-content:center;padding:0 13px}.seg.cal-t{margin:0 0 8px}
+.cal-q{margin:0 2px 14px;font-size:.88rem;line-height:1.4;color:var(--tx-2)}
+.cal-g.tres .cal-f input{padding:0 2px 0 11px}.cal-g.tres .cal-f span{padding-right:9px}.cal-g.tres small{white-space:nowrap}
+.cal-g.tres .cal-f input{font-size:1.14rem;padding-left:9px}.cal-g.tres .cal-f u{font-size:.84rem}.cal-g.tres .cal-f span{padding-right:7px}
