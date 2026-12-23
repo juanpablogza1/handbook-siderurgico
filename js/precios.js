@@ -106,6 +106,7 @@
   function repintar(hayNuevos) {
     var el = document.getElementById('pz-est'); if (el) el.innerHTML = estadoTxt();
     if (!hayNuevos) return;
+    if (S._alPrecios) try { S._alPrecios(); } catch (e) {}   // la calculadora toma el precio nuevo sin borrar lo escrito
     var p = S.partes(S.cur).p;
     if (!p.length || (p[0] === 'industria' && (!p[1] || p[1] === 'precios'))) { S.scrolls[S.cur] = S.scroller().scrollTop; S.pintar(true); }
   }
@@ -166,6 +167,15 @@
       return '<a class="tk" href="#/industria/precios?s=' + id + '"><small>' + esc(s.m.k) + '</small><b>' + num(a.v, dec(s)) + '<u>' + (id === 'mxn' ? 'MXN' : 'USD/t') + '</u></b>' +
         '<span class="c2">' + [[cambio(s, 1), 'mes'], [c, 'año']].map(function (z) { return z[0] == null ? '' : '<span class="cb ' + (z[0] >= 0 ? 'up' : 'dn') + '">' + pct(z[0]) + ' <span class="peq">' + z[1] + '</span></span>'; }).join('') + '</span>' + spark(s, 24, 100, 26) + '</a>';
     }).join('') + '</div><p class="tk-pie"><span>' + (h.ult ? 'Cierre del ' + dia(h.ult.f) : 'Promedio de ' + fecha(ultimoI(h))) + '</span><a href="#/industria/precios" class="enl">Todos los precios</a></p>';
+  };
+  /* Inicio en teléfono: los cuatro precios en un renglón, con su cambio del mes */
+  S.preciosTira = function () {
+    if (!S.preciosData) return '';
+    var K = { hrc: 'Rollo', bus: 'Chatarra', mineral: 'Mineral', mxn: 'Dólar' }, h = serie('hrc');
+    return '<div class="px">' + Object.keys(K).map(function (id) {
+      var s = serie(id, 'USD'), c = cambio(s, 1);
+      return '<a href="#/industria/precios?s=' + id + '" aria-label="' + esc(s.m.n) + ', ' + num(actual(s).v, dec(s)) + (id === 'mxn' ? ' pesos' : ' dólares por tonelada') + '"><small>' + K[id] + '</small><b>' + num(actual(s).v, dec(s)) + '</b>' + (c == null ? '' : '<span class="cb ' + (c >= 0 ? 'up' : 'dn') + '">' + pct(c) + '</span>') + '</a>';
+    }).join('') + '</div><p class="tk-pie"><span>Cambio en el mes. ' + (h.ult ? 'Cierre del ' + dia(h.ult.f) : 'Promedio de ' + fecha(ultimoI(h))) + '</span><a href="#/industria/precios" class="enl">Ver más</a></p>';
   };
   /* Industria: tarjeta con el rollo caliente y su tendencia de 5 años */
   S.preciosResumen = function () {

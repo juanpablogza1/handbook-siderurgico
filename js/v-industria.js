@@ -44,14 +44,15 @@
     var ps = S.plantas && S.plantas[e.id]; if (!ps) return null;
     var xs = S.plantasDeEmpresa(e.id), k = 0, n = 0, h = '';
     ps.forEach(function (p) {
-      if (typeof p === 'string') { h += (h ? '</div>' : '') + '<h3 class="pl-g">' + esc(p) + '</h3><div class="pl-grid">'; return; }
-      if (!h) h = '<div class="pl-grid">';
+      if (typeof p === 'string') { h += (h ? '</ul>' : '') + '<h3 class="grupo-t">' + esc(p) + '</h3><ul class="lista plr">'; return; }
+      if (!h) h = '<ul class="lista plr">';
       var x = xs[k++]; n++;
       var tg = S.plantaTags(p[0] + '. ' + p[2]);
       if (x && x.off && !tg.some(function (t) { return t[1]; })) tg.unshift([x.estTag, 'off']);
-      h += '<div class="pl"><div class="h"><b>' + esc(p[0]) + '</b>' + (x ? '<a href="#/industria/plantas/' + x.key + '">Detalle</a>' : '') + '</div><span class="u">' + esc(p[1]) + '</span>' + S.etqs(tg) + '<p>' + p[2] + '</p></div>';
+      var off = tg.some(function (t) { return t[1] === 'off'; }), mt = tg.length ? (tg[0][0] + (tg.length > 1 ? ' +' + (tg.length - 1) : '')) : '';
+      h += S.fila({ h: x ? '#/industria/plantas/' + x.key : '', t: esc(p[0]), s: esc(p[1]), m: mt, mc: off ? 'off' : '' });
     });
-    return { n: n, html: h + '</div><p class="peq" style="margin:10px 2px 0">Sitios principales; la lista no es exhaustiva. ' + S.toca() + ' «Detalle» para ver la planta en el mapa y en Google Maps.</p>' };
+    return { n: n, html: h + '</ul><p class="peq" style="margin:10px 2px 0">Sitios principales; la lista no es exhaustiva. ' + S.toca() + ' una planta para ver qué hace y dónde está.</p>' };
   }
   function clientesHtml(id) {
     var c = S.clientes && S.clientes[id]; if (!c) return null;
@@ -74,43 +75,41 @@
     if (rep.length === 1) h += nodo(rep[0], true); else if (rep.length) h += '<div class="og-g">' + rep.map(function (x) { return nodo(x, false); }).join('') + '</div>';
     return h + '</div><p class="peq" style="margin:8px 2px 0">' + (o.x ? o.x + ' ' : '') + 'Primer nivel a ' + S.orgCorte + '; los cargos cambian.</p>';
   }
-  function empresa(e) {
+  function empresa(e, q) {
     var r = (S.resumen && S.resumen[e.id]) || [], pl = plantasHtml(e), cli = clientesHtml(e.id), og = organigrama(e.id);
     var nAc = S.acerias.filter(function (a) { return a[7] === e.id; }).length + (S.minas || []).filter(function (m) { return m[6] === e.id; }).length;
     var lab = ['Sede', 'Fundada', 'Acero crudo 2025', 'Ruta', 'Dirige', 'Controla'];
-    var datos = lab.map(function (l, i) { return r[i] ? '<div class="dato"><small>' + l + '</small><b>' + r[i] + '</b></div>' : ''; }).join('');
+    function dato(i) { return r[i] ? '<div class="dato"><small>' + lab[i] + '</small><b>' + r[i] + '</b></div>' : ''; }
+    /* En teléfono, la ruta se lee en Especialidad y quién controla, en Quién dirige */
+    var gente = e.lid.length || e.acc.length || og, aEsp = !S.dk && e.esp.length && r[3], aGen = !S.dk && gente && r[5];
+    var datos = [0, 1, 2, 3, 4, 5].map(function (i) { return i === 3 && aEsp || i === 5 && aGen ? '' : dato(i); }).join('');
     var secs = [];
     if (pl) secs.push(['plantas', 'Plantas', pl.n, pl.html]);
     if (cli) secs.push(['clientes', 'Clientes', '', cli]);
     if (e.hist.length) secs.push(['historia', 'Historia', '', historia(e.hist)]);
-    if (e.lid.length || e.acc.length || og) secs.push(['gente', 'Quién dirige', '', (e.lid.length ? '<h3 class="grupo-t" style="margin-top:0">Dirección</h3>' + S.ul(e.lid) : '') + (e.acc.length ? '<h3 class="grupo-t">Accionistas</h3>' + S.ul(e.acc) : '') + (og ? '<h3 class="grupo-t">Organigrama</h3>' + og : '')]);
-    if (e.esp.length) secs.push(['esp', e.reg === 'ca' || e.id === 'otros-mx' ? 'Quiénes son' : 'Especialidad', '', S.ul(e.esp)]);
+    if (gente) secs.push(['gente', 'Quién dirige', '', (aGen ? '<div class="datos uno">' + dato(5) + '</div>' : '') + (e.lid.length ? '<h3 class="grupo-t" style="margin-top:0">Dirección</h3>' + S.ul(e.lid) : '') + (e.acc.length ? '<h3 class="grupo-t">Accionistas</h3>' + S.ul(e.acc) : '') + (og ? '<h3 class="grupo-t">Organigrama</h3>' + og : '')]);
+    if (e.esp.length) secs.push(['esp', e.reg === 'ca' || e.id === 'otros-mx' ? 'Quiénes son' : 'Especialidad', '', (aEsp ? '<div class="datos uno">' + dato(3) + '</div>' : '') + S.ul(e.esp)]);
     if (e.hoy.length) secs.push(['hoy', 'Hoy', '', S.ul(e.hoy)]);
+    var act = secs.some(function (s) { return s[0] === q.s; }) ? q.s : secs.length ? secs[0][0] : '';
     var h = '<div class="emp-cab"><span class="badge">' + esc(S.iniciales(e.n)) + '</span><div><h2 class="h1">' + esc(e.n) + '</h2><small>' + esc(e.pais || '') + (prodCorto(e) ? ' · ' + esc(prodCorto(e)) + ' en 2025' : '') + '</small></div></div>' +
       '<p class="sub lead" style="margin:0 0 12px">' + e.res + '</p>' + (datos ? '<div class="datos">' + datos + '</div>' : '') +
       (nAc ? '<div class="btns"><a class="btn pri" href="#/mapa/empresa/' + e.id + '">' + S.ico('mapa') + 'Ver en el mapa</a></div>' : '') +
-      (secs.length > 1 ? '<nav class="anclas" id="anc">' + secs.map(function (s) { return '<a href="#" data-a="' + s[0] + '">' + s[1] + (s[2] ? ' ' + s[2] : '') + '</a>'; }).join('') + '</nav>' : '') +
-      secs.map(function (s) { return '<section class="bloque" id="sec-' + s[0] + '">' + S.sec(s[1] + (s[2] ? ' · ' + s[2] : '')) + s[3] + '</section>'; }).join('') +
+      (secs.length > 1 ? '<div class="fij-0"></div><nav class="anclas" id="anc" aria-label="Secciones de la ficha">' + secs.map(function (s) { return '<a href="#/industria/' + e.id + '?s=' + s[0] + '" data-a="' + s[0] + '">' + s[1] + (s[2] ? ' ' + s[2] : '') + '</a>'; }).join('') + '</nav>' : '') +
+      secs.map(function (s) { return '<section class="bloque" id="sec-' + s[0] + '"' + (s[0] === act ? '' : ' hidden') + '>' + (secs.length > 1 ? '' : S.sec(s[1] + (s[2] ? ' · ' + s[2] : ''))) + s[3] + '</section>'; }).join('') +
       '<p class="peq" style="margin-top:18px">Datos a ' + esc(S.ind.corte) + '.</p>';
     return { titulo: e.n, cls: 'ancho', html: h, item: { t: e.n, s: e.pais || '', tipo: 'Empresa' }, despues: function (root) {
       var anc = root.querySelector('#anc'); if (!anc) return;
-      anc.addEventListener('click', function (ev) {
-        var a = ev.target.closest('[data-a]'); if (!a) return; ev.preventDefault();
-        var s = root.querySelector('#sec-' + a.dataset.a); if (s) try { s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { s.scrollIntoView(); }
-      });
-      /* El ancla de la sección que se está leyendo se resalta */
-      var links = anc.querySelectorAll('a'), secciones = root.querySelectorAll('section.bloque');
       function marca() {
-        var top = (S.dk ? 60 : 110), act = secciones[0];
-        for (var i = 0; i < secciones.length; i++) if (secciones[i].getBoundingClientRect().top - top <= 4) act = secciones[i];
-        for (var j = 0; j < links.length; j++) {
-          var on = 'sec-' + links[j].dataset.a === act.id; links[j].classList.toggle('on', on);
-          if (on && !S.dk && anc.scrollWidth > anc.clientWidth) { var x = links[j].offsetLeft - 16; if (Math.abs(anc.scrollLeft - x) > 40) anc.scrollLeft = x; }
-        }
+        anc.querySelectorAll('a').forEach(function (a) {
+          var on = a.dataset.a === act; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+          if (on && !S.dk) anc.scrollLeft = Math.max(0, a.offsetLeft - 60);
+        });
+        root.querySelectorAll('section.bloque').forEach(function (s) { s.hidden = s.id !== 'sec-' + act; });
       }
-      var t = 0; function alMover() { if (!t) t = requestAnimationFrame(function () { t = 0; marca(); }); }
-      window.addEventListener('scroll', alMover, { passive: true }); document.getElementById('vista').addEventListener('scroll', alMover, { passive: true });
-      S._salir = function () { window.removeEventListener('scroll', alMover); document.getElementById('vista').removeEventListener('scroll', alMover); };
+      anc.addEventListener('click', function (ev) {
+        var a = ev.target.closest('[data-a]'); if (!a) return; ev.preventDefault(); if (a.dataset.a === act) return;
+        act = a.dataset.a; marca(); S.alFijo(root); var t = S.titulos[S.cur]; S.reemplazarRuta('#/industria/' + e.id + '?s=' + act); S.titulos[S.cur] = t || e.n;
+      });
       marca();
     } };
   }
@@ -141,6 +140,6 @@
     if (p[0] === 'ranking') return ranking();
     if (p[0] === 'panorama') return panorama();
     var e = find(S.empresas, p[0]);
-    return e ? empresa(e) : null;
+    return e ? empresa(e, q || {}) : null;
   };
 })();

@@ -253,11 +253,11 @@
     L.forEach(function (x) { var k = x.emp ? x.emp.id : x.mina ? '~m' : '~a'; if (!porEmp[k]) { porEmp[k] = []; if (x.emp) nEmp++; } porEmp[k].push(x); });
     var st = S.lee('plantasFiltro', ''), texto = q.q != null ? q.q : (S._pdq || '');
     var h = S.cab({ t: 'Plantas y minas', s: L.length + ' plantas, acerías y minas: las de ' + nEmp + ' empresas con ficha y el resto del mapa.' }) +
-      '<label class="campo">' + S.ico('buscar') + '<input id="pq" type="search" placeholder="Planta, empresa, ciudad o país" autocomplete="off" enterkeyhint="search" aria-label="Buscar planta"></label>' +
+      S.fijo('<label class="campo">' + S.ico('buscar') + '<input id="pq" type="search" placeholder="Planta, empresa, ciudad o país" autocomplete="off" enterkeyhint="search" aria-label="Buscar planta"></label>' +
       '<div class="chips" id="pf" role="group" aria-label="Filtrar">' + FILTROS.map(function (f) {
         var n = L.filter(function (x) { return pasa(x, f[0]); }).length;
         return '<button type="button" class="chip" data-f="' + f[0] + '">' + f[1] + ' <small>' + n + '</small></button>';
-      }).join('') + '</div><div id="pl"></div>' +
+      }).join('') + '</div>') + '<div id="pl"></div>' +
       '<p class="peq" style="margin-top:18px">Sitios principales; la lista no es exhaustiva. Las plantas de cada ficha se unen con su acería o mina del mapa cuando son el mismo lugar.</p>';
     return { titulo: 'Plantas y minas', html: h, despues: function (root) {
       var inp = root.querySelector('#pq'), out = root.querySelector('#pl');
@@ -270,21 +270,23 @@
             : '<div class="vacio"><b>Ninguna planta coincide con «' + esc(inp.value) + '»</b>Prueba con la ciudad, la empresa o el país.</div>';
           return;
         }
-        var html = '';
+        var html = '', ab = S._plAb = S._plAb || {};
+        function grupo(id, t, b, xs) { return '<details class="plg" data-g="' + id + '"' + (ab[id] ? ' open' : '') + '><summary>' + b + '<b>' + esc(t) + '</b><em>' + xs.length + '</em><i class="ch"></i></summary>' + S.lista(xs.map(filaDe), 'ico') + '</details>'; }
         S.empresas.forEach(function (e) {
           var xs = (porEmp[e.id] || []).filter(function (x) { return pasa(x, st); });
-          if (xs.length) html += '<h3 class="grupo-t">' + esc(e.n) + ' · ' + xs.length + '</h3>' + S.lista(xs.map(filaDe), 'ico');
+          if (xs.length) html += grupo(e.id, e.n, S.badge(esc(S.iniciales(e.n))), xs);
         });
         [['~a', 'Otras acerías del mapa'], ['~m', 'Otras minas de hierro']].forEach(function (g) {
           var xs = (porEmp[g[0]] || []).filter(function (x) { return pasa(x, st); }).sort(function (p, q2) { return p.pais.localeCompare(q2.pais, 'es') || p.n.localeCompare(q2.n, 'es'); });
-          if (xs.length) html += '<h3 class="grupo-t">' + g[1] + ' · ' + xs.length + '</h3>' + S.lista(xs.map(filaDe), 'ico');
+          if (xs.length) html += grupo(g[0], g[1], S.badgeIco(g[0] === '~m' ? 'pin' : 'planta'), xs);
         });
         out.innerHTML = html || '<div class="vacio">Nada con ese filtro.</div>';
       }
       inp.value = texto;
-      inp.addEventListener('input', pinta);
+      out.addEventListener('toggle', function (e) { var d = e.target; if (d.dataset && d.dataset.g) S._plAb[d.dataset.g] = d.open; }, true);
+      inp.addEventListener('input', function () { pinta(); S.alFijo(root); });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') inp.blur(); });
-      root.querySelector('#pf').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; st = b.dataset.f; S.guarda('plantasFiltro', st); pinta(); });
+      root.querySelector('#pf').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; st = b.dataset.f; S.guarda('plantasFiltro', st); pinta(); S.alFijo(root); });
       pinta();
     } };
   }

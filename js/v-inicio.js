@@ -14,18 +14,6 @@
   };
 
   /* ================= Inicio ================= */
-  function mosaico() {
-    var T = [
-      ['#/procesos/ruta', 'ruta', 'Ruta del acero', 'Del mineral o la chatarra al producto'],
-      ['#/aceros/fe-c', 'temp', 'Diagrama hierro-carbono', 'Qué fase hay a cada temperatura'],
-      ['#/aceros/grados', 'aceros', 'Grados', S.grados.length + ' aceros: química e índices'],
-      ['#/aceros/normas', 'doc', 'Normas', S.normas.length + ': ASTM, NMX, API, EN, JIS'],
-      ['#/aceros/comparar', 'comparar', 'Comparar grados', 'Dos aceros lado a lado'],
-      ['#/aceros/calcular', 'calcular', 'Calculadora', 'Peso, longitud y costo'],
-      ['#/industria/precios', 'precio', 'Precios', 'Rollo, chatarra, mineral y más'],
-      ['#/industria/plantas', 'planta', 'Plantas y minas', S.plantasCuenta() + ' en el directorio']];
-    return '<div class="mosaico">' + T.map(function (t) { return '<a class="mos" href="' + t[0] + '">' + S.ico(t[1], 'ico') + '<span><b>' + t[2] + '</b><br><span>' + t[3] + '</span></span></a>'; }).join('') + '</div>';
-  }
   function delDia() {
     var d = new Date(), inicio = new Date(d.getFullYear(), 0, 0), n = Math.floor((d - inicio) / 864e5);
     var p = S.procesos[n % S.procesos.length], et = S.buscarEn(S.etapas, p.et);
@@ -36,15 +24,15 @@
     var d = new Date(), rec = S.recientes(), gua = S.guardados();
     var hola = '<div class="hola"><small>' + cap(DIAS[d.getDay()]) + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()] + '</small><h2 class="h1">Siderúrgica</h2><div class="escala" aria-hidden="true"></div></div>';
     var busca = S.dk ? '' : '<a class="campo" href="#/buscar">' + S.ico('buscar') + '<span>Buscar procesos, grados, normas, plantas…</span></a>';
-    var precios = S.sec('Hoy en el acero') + S.preciosTicker();
-    var cont = rec.length ? S.sec('Continuar', '<a href="#/recientes">Historial</a>') + S.lista(rec.slice(0, 3).map(function (x) { return S.filaItem(x); }), 'ico') : '';
+    var acc = S.accesos([['#/aceros/calcular', 'calcular', 'Calcular'], ['#/aceros/comparar', 'comparar', 'Comparar'], ['#/procesos/ruta', 'ruta', 'Ruta'], ['#/mapa', 'mapa', 'Mapa']]);
+    var precios = S.sec('Hoy en el acero') + (S.dk ? S.preciosTicker() : S.preciosTira());
+    var cont = rec.length ? S.sec('Continuar', '<a href="#/recientes">Historial</a>') + S.lista(rec.slice(0, S.dk ? 5 : 2).map(function (x) { return S.filaItem(x); }), 'ico') : '';
     var guar = gua.length ? S.sec('Guardados', '<a href="#/guardados">Ver ' + (gua.length > 4 ? 'los ' + gua.length : 'todos') + '</a>') + S.lista(gua.slice(0, 4).map(function (x) { return S.filaItem(x); }), 'ico') : '';
-    var explora = S.repasoTarjeta() + S.sec('Explora') + mosaico();
     var dia = S.sec('Proceso del día') + delDia();
     var mas = '<ul class="lista ico" style="margin-top:24px">' + S.fila({ h: '#/glosario', t: 'Glosario', s: 'Los términos de la planta y del mercado', b: S.badgeIco('libro'), m: S.glosario.length }) +
-      S.fila({ h: '#/ajustes', t: 'Ajustes', s: 'Tema, tamaño de letra, versiones y fuentes', b: S.badgeIco('ajustes') }) + '</ul>' + S.installBox();
-    var h = S.dk ? hola + '<div class="col2"><div>' + precios + explora + dia + '</div><div>' + (cont || guar ? cont + guar : S.sec('Primeros pasos') + primeros()) + mas + '</div></div>'
-      : hola + busca + cont + precios + explora + guar + dia + mas;
+      (S.dk ? S.fila({ h: '#/ajustes', t: 'Ajustes', s: 'Tema, tamaño de letra, versiones y fuentes', b: S.badgeIco('ajustes') }) : '') + '</ul>' + S.installBox();
+    var h = S.dk ? hola + '<div class="col2"><div>' + acc + precios + S.repasoTarjeta() + dia + '</div><div>' + (cont || guar ? cont + guar : S.sec('Primeros pasos') + primeros()) + mas + '</div></div>'
+      : hola + busca + acc + cont + precios + S.repasoTarjeta() + guar + dia + mas;
     return { titulo: 'Siderúrgica', corto: 'Inicio', cls: 'ancho', html: h, despues: function (root) {
       var svg = root.querySelector('.dia svg');
       if (svg && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) try { svg.pauseAnimations(); } catch (e) {}
@@ -165,6 +153,7 @@
 
   /* ================= Ajustes ================= */
   var VERSIONES = [
+    ['3.3', '23 de diciembre de 2026', ['Inicio ordenado por uso: calculadora, comparador, ruta y mapa a un toque, y los precios en un renglón. Ajustes sube a la barra.', 'Aceros empieza por Grados y Normas; Procesos, por la lista completa.', 'En cada proceso, el anterior y el siguiente quedan fijos junto al pulgar.', 'La ficha de grado abre con su resistencia y su soldabilidad.', 'Las fichas de empresa van por pestañas y el directorio de plantas, plegado por empresa.', 'La calculadora muestra el resultado sobre el teclado mientras escribes.', 'El buscador y los filtros se quedan arriba al bajar, con botones más grandes.']],
     ['3.2', '22 de diciembre de 2026', ['Animación guiada: el paso que eliges se enciende en el dibujo y su explicación se lee al lado, en los 21 procesos.', 'Comparador de dos grados: resistencia, química, soldabilidad y usos lado a lado.', 'Calculadora de peso, longitud y costo de rollo, hoja, barra y tubo, con el último precio del rollo caliente.', 'Energía y CO₂ por ruta, con datos de 2025 de worldsteel.', 'Repaso diario de 5 preguntas; las que falles vuelven a salir.', 'Grados con su límite elástico y agrupados por familia; normas ordenadas por su código.', 'Precios: cambio del mes además del año, y la gráfica comparativa muestra el último cierre.', 'El título de cada portada sube a la barra y la flecha dice a dónde regresa. Textos encimados corregidos en alto horno, reducción directa y minería.']],
     ['3.1.1', '15 de diciembre de 2026', ['Ícono nuevo: dos rodillos de laminación con el filete de incandescencia entre ellos, sobre fondo grafito.']],
     ['3.1', '15 de diciembre de 2026', ['Nuevo diseño «Brasa», mezcla de la versión 2.0 y de Colada: tema oscuro por defecto, naranja como único color de acción, títulos en Archivo condensado y esquinas suaves.', 'De Colada se conservan las líneas finas, las etiquetas con ícono y palabra, los íconos angulares, la pestaña activa con línea superior, el texto secundario con más contraste y la letra IBM Plex Sans en el texto.', 'Ícono de la app nuevo, colores de gráficas y del mapa ajustados al tema oscuro, y la versión 3.0.1 queda guardada tal cual para poder regresar a ella.']],
@@ -199,7 +188,7 @@
       '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v3/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v3/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión anterior (3.0.1, Colada)</a></div>' +
       '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v2/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v2/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión 2.0.1</a></div>' +
       '<div class="btns"><a class="btn" href="' + (/github\.io$/.test(location.hostname) ? 'v1/' : 'https://juanpablogza1.github.io/handbook-siderurgico/v1/') + '" target="_blank" rel="noopener">' + S.ico('historia') + 'Abrir la versión 1.20.1</a></div>' +
-      '<p class="peq" style="margin:4px 2px">Las versiones 3.0.1, 2.0.1 y 1.20.1 quedan guardadas tal cual, cada una con su propia dirección, por si necesitas regresar a ellas. El código de cada una queda en el repositorio (ramas respaldo-v3, respaldo-v2 y respaldo-v1). La 3.1.1, anterior a esta, está en la rama respaldo-v3.1.</p>' +
+      '<p class="peq" style="margin:4px 2px">Las versiones 3.0.1, 2.0.1 y 1.20.1 quedan guardadas tal cual, cada una con su propia dirección, por si necesitas regresar a ellas. El código de cada una queda en el repositorio (ramas respaldo-v3, respaldo-v2 y respaldo-v1). La 3.1.1 está en la rama respaldo-v3.1, y la 3.2, en respaldo-v3.2.</p>' +
       S.sec('Alcance') + S.ul(['Los valores de proceso son rangos típicos de la industria; cada planta tiene los suyos.', 'Los valores de normas son mínimos representativos. Para comprar, diseñar o certificar rige la edición vigente del documento oficial.', 'Los índices de cada grado (carbono equivalente, templabilidad, PREN) usan correlaciones empíricas publicadas: orientan, no sustituyen un ensayo.', 'Los datos de empresas corresponden a ' + esc(S.ind.corte) + '. Directivos y accionistas cambian.', 'Los fabricantes de equipo son los más comunes de cada proceso, no todos.', 'El mapa ubica una selección de acerías y minas de hierro de forma aproximada, con capacidades nominales. Base cartográfica: Natural Earth.']) +
       S.sec('Fuentes de Industria') + S.ul(S.ind.fuentes.concat(['worldsteel, Sustainability Indicators Report 2026: energía y CO₂ por ruta, datos de 2025.'])) +
       S.sec('Sin conexión') + '<p class="p2">Una vez instalada, la app guarda todo su contenido en el dispositivo y funciona sin internet. Los precios se actualizan cuando hay conexión.</p>' +

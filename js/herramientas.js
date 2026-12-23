@@ -89,28 +89,52 @@
     var pr = S.lee('calcPrecio', null), hrc = Math.round(precioHoy('hrc'));
     var der = '<div id="cres" aria-live="polite"></div><div class="tarjeta cal-p"><small>Valor del material</small><b id="cval"></b><label><span>a</span><input id="c-p" type="text" inputmode="decimal" autocomplete="off" aria-label="Precio en dólares por tonelada" value="' + (pr || hrc) + '"><span>USD/t</span></label><p class="peq" id="cnot"></p></div>' +
       '<p class="peq">Peso teórico con densidad de 7.85 g/cm³, la del acero al carbono; el real cambia con las tolerancias. El valor no incluye extras, flete ni arancel.</p>';
-    return { titulo: 'Calculadora', cls: 'ancho', html: h + '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>', despues: function (root) {
+    var tira = S.dk ? '' : '<div class="rk" id="rk" hidden><div class="rk-r"></div><button type="button" tabindex="-1"></button></div>';
+    return { titulo: 'Calculadora', cls: 'ancho', html: h + '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>' + tira, despues: function (root) {
       function $(i) { return root.querySelector('#' + i); }
+      function resumen(h) { var k = $('rk'); if (k) k.firstChild.innerHTML = h; }
       function pinta() {
         var v = {}, crudo = {}; CAMPOS[t].forEach(function (c) { crudo[c[0]] = $('c-' + c[0]).value; v[c[0]] = lee(crudo[c[0]]); });
         gu[t] = crudo; S.guarda('calc', gu);
         var r = S.calcularAcero(t, v), p = lee($('c-p').value), fx = precioHoy('mxn');
         root.querySelectorAll('#pul .chip').forEach(function (b) { b.classList.toggle('on', Math.abs(+b.dataset.d - v.d) < .06); });
-        if (!r.ok) { $('cres').innerHTML = '<div class="vacio" style="margin-bottom:8px">' + (r.mal ? '<b>El espesor no cabe en ese diámetro</b>Debe ser menor que la mitad del diámetro exterior.' : '<b>Falta un dato</b>Llena todos los campos con números mayores que cero.') + '</div>'; $('cval').innerHTML = '—'; $('cnot').textContent = ''; return; }
+        if (!r.ok) { $('cres').innerHTML = '<div class="vacio" style="margin-bottom:8px">' + (r.mal ? '<b>El espesor no cabe en ese diámetro</b>Debe ser menor que la mitad del diámetro exterior.' : '<b>Falta un dato</b>Llena todos los campos con números mayores que cero.') + '</div>'; $('cval').innerHTML = '—'; $('cnot').textContent = ''; resumen('<p>' + (r.mal ? 'El espesor no cabe en ese diámetro' : 'Falta un dato') + '</p>'); return; }
         var g1 = t === 'rollo' ? ['Longitud del rollo', S.miles(Math.round(r.L)) + '<u>m</u>', 'Diámetro exterior', S.miles(r.D, 2) + '<u>m</u>'] : ['Peso total', kilos(r.kg), 'Por pieza', kilos(r.pza)];
         var ds = t === 'rollo' ? [['Peso por metro', S.miles(r.kgm, 2) + ' kg/m'], ['Peso por área', S.miles(r.kgm2, 2) + ' kg/m²']] : t === 'hoja' ? [['Peso por área', S.miles(r.kgm2, 2) + ' kg/m²'], ['Área total', S.miles(r.area, 1) + ' m²']] : [['Peso por metro', S.miles(r.kgm, 3) + ' kg/m'], ['Longitud total', S.miles(v.l * v.n, v.l * v.n % 1 ? 1 : 0) + ' m']];
         $('cres').innerHTML = '<div class="tarjeta cal-r"><svg viewBox="0 0 140 140" aria-hidden="true">' + dibujo(t, v, r) + '</svg><div><small>' + g1[0] + '</small><b>' + g1[1] + '</b><small>' + g1[2] + '</small><b class="b2">' + g1[3] + '</b></div></div><div class="datos">' + ds.map(function (d) { return '<div class="dato"><small>' + d[0] + '</small><b>' + d[1] + '</b></div>'; }).join('') + '</div>';
         var usd = r.kg / 1000 * p;
         $('cval').innerHTML = p ? S.miles(usd, usd < 100 ? 2 : 0) + '<u>USD</u>' : '—';
+        resumen([[t === 'rollo' ? 'Longitud' : 'Peso total', g1[1]], [t === 'rollo' ? 'Diámetro' : 'Por pieza', g1[3]], ['Valor', $('cval').innerHTML]].map(function (x) { return '<div><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join(''));
         $('cnot').textContent = (p && fx ? S.miles(Math.round(usd * fx)) + ' MXN, a ' + fx.toFixed(2) + ' por dólar. ' : '') + (Math.round(p) === hrc ? (t === 'rollo' || t === 'hoja' ? 'Precio: último dato del rollo caliente en EE. UU.' : 'Es el precio del rollo caliente; para ' + (t === 'barra' ? 'varilla y barra' : 'tubo') + ' escribe tu cotización.') : 'Precio escrito por ti.');
       }
       $('ct').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b && b.dataset.t !== t) S.ir('#/aceros/calcular/' + b.dataset.t, { reemplazar: true }); });
       if (t === 'barra') $('pul').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) { $('c-d').value = b.dataset.d; pinta(); } });
       root.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches('.cal-f input,#c-p')) try { e.target.select(); } catch (x) {} });
       var vis = root.querySelector('.col2'); vis.addEventListener('input', function (e) { if (e.target.id === 'c-p') { var p = lee(e.target.value); S.guarda('calcPrecio', p && Math.round(p) !== hrc ? p : null); } pinta(); });
-      pinta();
+      pinta(); if (!S.dk) tecla(root);
+      S._alPrecios = function () { var c = $('c-p'); if (!c || !c.isConnected) { S._alPrecios = null; return; } var antes = hrc; hrc = Math.round(precioHoy('hrc')); if (Math.round(lee(c.value)) === antes && document.activeElement !== c) c.value = hrc; pinta(); };
     } };
   };
+  /* En teléfono, mientras se escribe, el resultado va pegado al teclado. visualViewport dice hasta dónde llega lo visible */
+  function tecla(root) {
+    var k = root.querySelector('#rk'), bt = k.querySelector('button'), vv = window.visualViewport, ins = [].slice.call(root.querySelectorAll('.cal-f input, #c-p')), act = null, t = 0;
+    function pon() {
+      if (!act) return;
+      var alto = document.documentElement.clientHeight, tapa = vv ? Math.max(0, alto - vv.height - vv.offsetTop) : 0, tabs = document.getElementById('tabs').offsetHeight;
+      k.style.bottom = (tapa > 80 ? tapa : tabs) + 'px'; document.getElementById('vista').style.paddingBottom = (tapa > 80 ? tapa : tabs) + k.offsetHeight + 40 + 'px';
+      var falta = act.parentNode.getBoundingClientRect().bottom + 10 - k.getBoundingClientRect().top; if (falta > 0) S.scroller().scrollTop += falta;
+    }
+    function limpia() { document.getElementById('vista').style.paddingBottom = ''; }
+    function sale() { act = null; k.hidden = true; limpia(); }
+    root.addEventListener('focusin', function (e) { if (ins.indexOf(e.target) < 0) return; clearTimeout(t); act = e.target; bt.textContent = act === ins[ins.length - 1] ? 'Listo' : 'Siguiente'; k.hidden = false; pon(); setTimeout(pon, 350); });
+    root.addEventListener('focusout', function (e) { if (ins.indexOf(e.target) >= 0) { clearTimeout(t); t = setTimeout(sale, 120); } });
+    /* Tocar el botón no debe cerrar el teclado */
+    ['mousedown', 'pointerdown'].forEach(function (n) { bt.addEventListener(n, function (e) { e.preventDefault(); }); });
+    bt.addEventListener('click', function () { var n = ins[ins.indexOf(act) + 1]; if (n) n.focus(); else if (act) act.blur(); });
+    ins.forEach(function (i) { i.setAttribute('enterkeyhint', i === ins[ins.length - 1] ? 'done' : 'next'); i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); bt.click(); } }); });
+    if (vv) { vv.addEventListener('resize', pon); vv.addEventListener('scroll', pon); }
+    S._salir = function () { clearTimeout(t); act = null; limpia(); if (vv) { vv.removeEventListener('resize', pon); vv.removeEventListener('scroll', pon); } };
+  }
 
   /* ================= Energía y CO₂ por ruta =================
      worldsteel, Sustainability Indicators Report 2026 (datos de 2025): [ruta, t CO₂/t, GJ/t, color] */

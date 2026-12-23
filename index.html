@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/plex-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilo.css?v=3.2">
+<link rel="stylesheet" href="css/estilo.css?v=3.3">
 <title>Siderúrgica</title>
 <script>
 /* Tema, letra y diseño de computadora antes de pintar, para que no parpadee */
@@ -40,13 +40,14 @@
     <a href="#/glosario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 H19 V18 H7 L5 20 Z M5 20 H19 V18 M9 8 H15"/></svg>Glosario</a>
     <a href="#/ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 H13 M17 7 H20 M4 17 H7 M11 17 H20 M13 4 V10 H17 V4 Z M7 14 V20 H11 V14 Z"/></svg>Ajustes</a>
   </nav>
-  <p class="pie">Versión 3.2</p>
+  <p class="pie">Versión 3.3</p>
 </aside>
 <div id="app">
   <header id="barra">
     <button type="button" class="ib" id="atras" aria-label="Atrás" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20"/></svg><span></span></button>
     <h1 id="titulo">Siderúrgica</h1>
     <button type="button" class="ib" id="b-guardar" aria-label="Guardar" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 H18 V21 L12 16.5 L6 21 Z"/></svg></button>
+    <a class="ib" id="b-ajustes" href="#/ajustes" aria-label="Ajustes" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 H13 M17 7 H20 M4 17 H7 M11 17 H20 M13 4 V10 H17 V4 Z M7 14 V20 H11 V14 Z"/></svg></a>
     <button type="button" class="ib" id="b-buscar" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10 L7 4 H13 L16 10 L13 16 H7 Z M14 14 L20 20"/></svg></button>
   </header>
   <main id="vista" tabindex="-1"></main>
@@ -58,34 +59,34 @@
     <a href="#/mapa" data-tab="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 L5 13 V7 L8 3 H16 L19 7 V13 Z M10 8 H14 V12 H10 Z"/></svg>Mapa</a>
   </nav>
 </div>
-<script src="js/app.js?v=3.2"></script>
-<script src="js/data-procesos.js?v=3.2"></script>
-<script src="js/data-quimica.js?v=3.2"></script>
-<script src="js/data-grados.js?v=3.2"></script>
-<script src="js/data-normas.js?v=3.2"></script>
-<script src="js/data-galvanizado.js?v=3.2"></script>
-<script src="js/data-industria.js?v=3.2"></script>
-<script src="js/data-plantas.js?v=3.2"></script>
-<script src="js/data-clientes.js?v=3.2"></script>
-<script src="js/data-equipos.js?v=3.2"></script>
-<script src="js/data-acerias.js?v=3.2"></script>
-<script src="js/data-minas.js?v=3.2"></script>
-<script src="js/data-org.js?v=3.2"></script>
-<script src="js/data-precios.js?v=3.2"></script>
-<script src="js/mapa-mini.js?v=3.2"></script>
-<script src="js/anim-lib.js?v=3.2"></script>
-<script src="js/anim-1.js?v=3.2"></script>
-<script src="js/anim-2.js?v=3.2"></script>
-<script src="js/anim-3.js?v=3.2"></script>
-<script src="js/metal.js?v=3.2"></script>
-<script src="js/plantas.js?v=3.2"></script>
-<script src="js/precios.js?v=3.2"></script>
-<script src="js/mapa.js?v=3.2"></script>
-<script src="js/v-inicio.js?v=3.2"></script>
-<script src="js/v-procesos.js?v=3.2"></script>
-<script src="js/v-aceros.js?v=3.2"></script>
-<script src="js/v-industria.js?v=3.2"></script>
-<script src="js/herramientas.js?v=3.2"></script>
+<script src="js/app.js?v=3.3"></script>
+<script src="js/data-procesos.js?v=3.3"></script>
+<script src="js/data-quimica.js?v=3.3"></script>
+<script src="js/data-grados.js?v=3.3"></script>
+<script src="js/data-normas.js?v=3.3"></script>
+<script src="js/data-galvanizado.js?v=3.3"></script>
+<script src="js/data-industria.js?v=3.3"></script>
+<script src="js/data-plantas.js?v=3.3"></script>
+<script src="js/data-clientes.js?v=3.3"></script>
+<script src="js/data-equipos.js?v=3.3"></script>
+<script src="js/data-acerias.js?v=3.3"></script>
+<script src="js/data-minas.js?v=3.3"></script>
+<script src="js/data-org.js?v=3.3"></script>
+<script src="js/data-precios.js?v=3.3"></script>
+<script src="js/mapa-mini.js?v=3.3"></script>
+<script src="js/anim-lib.js?v=3.3"></script>
+<script src="js/anim-1.js?v=3.3"></script>
+<script src="js/anim-2.js?v=3.3"></script>
+<script src="js/anim-3.js?v=3.3"></script>
+<script src="js/metal.js?v=3.3"></script>
+<script src="js/plantas.js?v=3.3"></script>
+<script src="js/precios.js?v=3.3"></script>
+<script src="js/mapa.js?v=3.3"></script>
+<script src="js/v-inicio.js?v=3.3"></script>
+<script src="js/v-procesos.js?v=3.3"></script>
+<script src="js/v-aceros.js?v=3.3"></script>
+<script src="js/v-industria.js?v=3.3"></script>
+<script src="js/herramientas.js?v=3.3"></script>
 <script>S.start();</script>
 </body>
 </html>

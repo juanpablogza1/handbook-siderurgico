@@ -72,6 +72,15 @@
     return '<svg viewBox="0 0 360 146" aria-hidden="true">' + g + '</svg>';
   }
   function portada() {
+    if (!S.dk) {   // teléfono: accesos y la lista de una vez, un renglón por proceso
+      var k = 0, L = S.cab({ t: 'Procesos', s: S.procesos.length + ' procesos. El color es la temperatura del material.' }) +
+        S.accesos([['#/procesos/ruta', 'ruta', 'Ruta'], ['#/procesos/temperaturas', 'temp', 'Temperaturas'], ['#/procesos/energia', 'energia', 'Energía y CO₂']], 'tres');
+      S.etapas.forEach(function (e) {
+        var ps = S.procesos.filter(function (x) { return x.et === e.id; }); if (!ps.length) return;
+        L += '<h3 class="grupo-t">' + esc(e.t) + '</h3>' + S.lista(ps.map(function (p) { k++; return S.fila({ h: '#/procesos/' + p.id, t: esc(p.t), m: esc(p.tt), b: badgeP(p, k) }); }), 'ico corta');
+      });
+      return { titulo: 'Procesos', html: L + S.lista([S.fila({ h: '#/procesos/fabricantes', t: 'Fabricantes de equipo', s: 'Quién suministra cada máquina', m: Object.keys(S.fab).length, b: S.badgeIco('llave') })], 'ico" style="margin-top:22px') };
+    }
     var h = S.cab({ t: 'Del mineral al acero', s: S.procesos.length + ' procesos animados, de la mina al producto terminado. El color de cada uno es la temperatura del material.' }) +
       '<a class="tarjeta pf" href="#/procesos/ruta" style="padding:10px 8px 12px">' + rutasMini() + '<span class="pf-pie"><span><b>Ruta del acero</b><span class="peq">Elige un producto y ve cada paso, del mineral o la chatarra al rollo, la varilla o el tubo.</span></span><i class="ch"></i></span></a>' +
       '<div class="mosaico">' +
@@ -83,7 +92,7 @@
       var ps = S.procesos.filter(function (x) { return x.et === e.id; }); if (!ps.length) return;
       lista += '<h3 class="grupo-t">' + esc(e.t) + '</h3>' + S.lista(ps.map(function (p) { n++; return S.fila({ h: '#/procesos/' + p.id, t: esc(p.t), s: esc(p.r), m: esc(p.tt), b: badgeP(p, n) }); }), 'ico');
     });
-    return { titulo: 'Procesos', cls: 'ancho', html: S.dk ? '<div class="col2"><div class="fijo">' + h + '</div><div>' + lista + '</div></div>' : h + S.sec('Todos los procesos') + lista };
+    return { titulo: 'Procesos', cls: 'ancho', html: '<div class="col2"><div class="fijo">' + h + '</div><div>' + lista + '</div></div>' };
   }
 
   /* ================= Ficha de un proceso ================= */
@@ -102,10 +111,13 @@
       var fs = e[1].filter(function (id) { return S.fab[id]; });
       return '<div class="eq"><b>' + esc(e[0]) + '</b>' + (e[2] ? '<p>' + esc(e[2]) + '</p>' : '') + '<div class="fabs">' + fs.map(function (id) { return '<a href="#/procesos/fabricantes/' + id + '">' + esc(S.fab[id][0].split(' (')[0]) + '</a>'; }).join('') + '</div></div>';
     }).join('');
-    der += '<div class="ant-sig">' + (prev ? '<a href="#/procesos/' + prev.id + '"><small>Anterior</small><b>' + esc(prev.t) + '</b></a>' : '<span></span>') +
-      (next ? '<a href="#/procesos/' + next.id + '"><small>Siguiente</small><b>' + esc(next.t) + '</b></a>' : '') + '</div>' +
+    /* Anterior y siguiente: al final de la ficha en computadora; fijos sobre las pestañas en teléfono */
+    var pn = S.dk ? '' : '<nav class="pn" aria-label="Proceso anterior y siguiente">' + (prev ? '<a class="a" href="#/procesos/' + prev.id + '" aria-label="Anterior: ' + esc(prev.t) + '"><i class="ch"></i><span>' + esc(prev.t) + '</span></a>' : '<span class="nada"></span>') + '<em>' + (i + 1) + ' de ' + S.procesos.length + '</em>' +
+      (next ? '<a class="s" href="#/procesos/' + next.id + '" aria-label="Siguiente: ' + esc(next.t) + '"><i class="ch"></i><span>' + esc(next.t) + '</span></a>' : '<span class="nada"></span>') + '</nav>';
+    der += (S.dk ? '<div class="ant-sig">' + (prev ? '<a href="#/procesos/' + prev.id + '"><small>Anterior</small><b>' + esc(prev.t) + '</b></a>' : '<span></span>') +
+      (next ? '<a href="#/procesos/' + next.id + '"><small>Siguiente</small><b>' + esc(next.t) + '</b></a>' : '') + '</div>' : '') +
       S.lista([S.fila({ h: '#/procesos/ruta', t: 'Ver en la ruta del acero', s: 'Dónde va este paso, del mineral al producto', b: S.badgeIco('ruta') })], 'ico" style="margin-top:12px');
-    return { titulo: p.t, cls: 'ancho', html: '<div class="col2"><div class="fijo">' + izq + '</div><div>' + der + '</div></div>',
+    return { titulo: p.t, cls: 'ancho', html: '<div class="col2"><div class="fijo">' + izq + '</div><div>' + der + '</div></div>' + pn,
       item: { t: p.t, s: et.t, tipo: 'Proceso' }, despues: function (r) { S.montarAnim(r, p); } };
   }
 

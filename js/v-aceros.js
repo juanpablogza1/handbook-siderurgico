@@ -62,51 +62,57 @@
       '<div class="elg">' + es.map(function (e) { return '<a href="#/aceros/elementos/' + e.s + '" style="--c:' + S.grupos[e.g][1] + '"><b>' + e.s + '</b><span>' + esc(e.n) + '</span></a>'; }).join('') + '</div>';
   }
   function portada() {
-    var izq = S.cab({ t: 'Aceros', s: 'El acero es hierro con hasta 2.1 % de carbono. Décimas de punto de otros elementos, y el camino térmico, deciden si será una lata o un riel.' }) +
-      heroFeC() + S.sec('Qué aporta cada elemento') + elementosGrid();
-    var der = '<h2 class="sec-t" style="margin-top:' + (S.dk ? '6px' : '28px') + '"><span>Herramientas</span></h2>' + S.lista([
-      S.fila({ h: '#/aceros/comparar', t: 'Comparar dos grados', s: 'Resistencia, química y usos, lado a lado', b: S.badgeIco('comparar') }),
-      S.fila({ h: '#/aceros/calcular', t: 'Calculadora', s: 'Peso, longitud y costo de rollo, hoja, barra y tubo', b: S.badgeIco('calcular') })], 'ico') +
-      S.sec('Grados y normas') + S.lista([
-      S.fila({ h: '#/aceros/grados', t: 'Grados comunes', s: 'Composición, propiedades, índices y grados parecidos', m: S.grados.length, b: S.badgeIco('aceros') }),
-      S.fila({ h: '#/aceros/normas', t: 'Normas', s: 'Qué exige cada una: química, resistencia, usos', m: S.normas.length, b: S.badgeIco('doc') }),
-      S.fila({ h: '#/aceros/designaciones', t: 'Cómo leer una designación', s: 'SAE, ASTM, EN, JIS, galvanizado, calibres', m: S.sistemas.length, b: S.badgeIco('libro') }),
-      S.fila({ h: '#/aceros/organismos', t: 'Organismos', s: 'Quién emite las normas', m: S.orgs.length, b: S.badgeIco('globo') })], 'ico') +
-      S.sec('Metalurgia') + S.lista([
+    var sub = 'El acero es hierro con hasta 2.1 % de carbono. Décimas de punto de otros elementos, y el camino térmico, deciden si será una lata o un riel.';
+    var puertas = '<div class="doors"><a href="#/aceros/grados"><b>Grados</b><span>' + S.grados.length + ' aceros: resistencia, química y usos</span>' + S.ico('aceros') + '</a><a href="#/aceros/normas"><b>Normas</b><span>' + S.normas.length + ' normas: ASTM, NMX, API, EN, JIS</span>' + S.ico('doc') + '</a></div>' +
+      S.accesos([['#/aceros/comparar', 'comparar', 'Comparar'], ['#/aceros/calcular', 'calcular', 'Calcular'], ['#/aceros/designaciones', 'libro', 'Leer un código']], 'tres');
+    var metal = S.sec('Metalurgia') + S.lista([
       S.fila({ h: '#/aceros/fe-c', t: 'Diagrama hierro-carbono', s: 'Fases según carbono y temperatura', b: S.badgeIco('temp') }),
       S.fila({ h: '#/aceros/tratamientos', t: 'Tratamientos térmicos', s: 'Temple, revenido, recocido, normalizado…', m: S.tratamientos.length, b: S.badgeIco('temp') }),
       S.fila({ h: '#/aceros/microestructuras', t: 'Microestructuras', s: 'Ferrita, perlita, bainita, martensita…', m: S.micro.length, b: S.badgeIco('capas') }),
       S.fila({ h: '#/aceros/propiedades', t: 'Propiedades mecánicas', s: 'Qué mide cada una y cómo se endurece el acero', m: S.propiedades.length, b: S.badgeIco('barras') }),
       S.fila({ h: '#/aceros/familias', t: 'Familias de aceros', s: 'Del bajo carbono a los inoxidables', m: S.familias.length, b: S.badgeIco('capas') }),
-      S.fila({ h: '#/aceros/elementos', t: 'Elementos de aleación', s: 'Efecto de cada elemento', m: S.elementos.length, b: S.badgeIco('matraz') })], 'ico');
-    return { titulo: 'Aceros', cls: 'ancho', html: '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>' };
+      S.fila({ h: '#/aceros/elementos', t: 'Elementos de aleación', s: 'Efecto de cada elemento', m: S.elementos.length, b: S.badgeIco('matraz') }),
+      S.fila({ h: '#/aceros/organismos', t: 'Organismos', s: 'Quién emite las normas', m: S.orgs.length, b: S.badgeIco('globo') })], 'ico');
+    var elem = S.sec('Qué aporta cada elemento') + elementosGrid();
+    return { titulo: 'Aceros', cls: 'ancho', html: S.dk ? '<div class="col2"><div>' + S.cab({ t: 'Aceros', s: sub }) + puertas + metal + '</div><div>' + heroFeC() + elem + '</div></div>' : S.cab({ t: 'Aceros' }) + puertas + metal + elem };
   }
 
   /* ================= Grados ================= */
   function grados(q) {
     var f = q.f || S.lee('gradosFam', '');
     var h = S.cab({ t: 'Grados comunes', s: S.grados.length + ' aceros con su composición nominal, propiedades típicas, usos e índices metalúrgicos.' }) +
-      '<label class="campo">' + S.ico('buscar') + '<input id="gq" type="search" placeholder="Grado, norma o uso: 1045, inoxidable, resortes" autocomplete="off" enterkeyhint="search" aria-label="Filtrar grados"></label>' +
+      S.fijo('<label class="campo">' + S.ico('buscar') + '<input id="gq" type="search" placeholder="Grado, norma o uso: 1045, inoxidable, resortes" autocomplete="off" enterkeyhint="search" aria-label="Filtrar grados"></label>' +
       '<div class="chips" id="gf"><button type="button" class="chip" data-f="">Todos <small>' + S.grados.length + '</small></button>' + FAMS.map(function (x) {
         var n = S.grados.filter(function (g) { return famDe(g) === x[0]; }).length; return '<button type="button" class="chip" data-f="' + x[0] + '">' + x[1] + ' <small>' + n + '</small></button>';
-      }).join('') + '</div><div id="gl"></div>';
+      }).join('') + '</div>') + '<div id="gl"></div>';
     return { titulo: 'Grados', html: h, despues: function (root) {
       var inp = root.querySelector('#gq'), box = root.querySelector('#gl');
       function pinta() {
         var t = S.norm(inp.value.trim()); S._gq = inp.value;
-        root.querySelectorAll('#gf .chip').forEach(function (b) { b.classList.toggle('on', b.dataset.f === f); });
+        root.querySelectorAll('#gf .chip').forEach(function (b) { b.classList.toggle('on', b.dataset.f === f); b.setAttribute('aria-pressed', b.dataset.f === f); });
         var xs = S.grados.filter(function (g) { return (!f || famDe(g) === f) && (t.length < 1 || S.norm(g.n + ' ' + g.std + ' ' + g.fam + ' ' + g.u).indexOf(t) >= 0); });
         box.innerHTML = xs.length ? FAMS.map(function (F) {
           var ys = xs.filter(function (g) { return famDe(g) === F[0]; }), fy = ys.filter(function (g) { return S.propsGrado(g).fy; }).length;
-          return ys.length ? '<h3 class="grupo-t col"><span>' + F[1] + ' · ' + ys.length + '</span><em>' + (fy > ys.length / 2 ? 'Límite elástico' : 'Dureza') + '</em></h3>' + S.lista(ys.map(function (g) { return filaGrado(g, t ? S.resaltar(g.n, inp.value.trim()) : ''); }), 'gl') : '';
+          return ys.length ? '<h3 class="grupo-t col" data-f="' + F[0] + '"><span>' + F[1] + ' · ' + ys.length + '</span><em>' + (fy > ys.length / 2 ? 'Límite elástico' : 'Dureza') + '</em></h3>' + S.lista(ys.map(function (g) { return filaGrado(g, t ? S.resaltar(g.n, inp.value.trim()) : ''); }), 'gl') : '';
         }).join('')
           : '<div class="vacio"><b>Ningún grado coincide</b>Prueba con otra palabra o quita el filtro de familia.</div>';
       }
       inp.value = S._gq || '';
-      inp.addEventListener('input', pinta);
-      root.querySelector('#gf').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; f = b.dataset.f; S.guarda('gradosFam', f); pinta(); });
-      pinta();
-      var on = root.querySelector('#gf .on'), cont = root.querySelector('#gf'); if (on && cont && !S.dk) cont.scrollLeft = Math.max(0, on.offsetLeft - 40);
+      var cont = root.querySelector('#gf'), fij = root.querySelector('.fij');
+      function centra() { var on = cont.querySelector('.on'); if (on && !S.dk) { var x = Math.max(0, on.offsetLeft - 60); if (Math.abs(cont.scrollLeft - x) > 30) cont.scrollLeft = x; } }
+      /* Sin filtro, el botón encendido sigue a la familia que se está viendo */
+      function sigue() {
+        if (f) return;
+        var y = fij.getBoundingClientRect().bottom + 12, k = '';
+        box.querySelectorAll('.grupo-t').forEach(function (h) { if (h.getBoundingClientRect().top <= y) k = h.dataset.f; });
+        cont.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('on', b.dataset.f === k); }); centra();
+      }
+      var t = 0; function alMover() { if (!t) t = requestAnimationFrame(function () { t = 0; if (box.isConnected) sigue(); }); }
+      window.addEventListener('scroll', alMover, { passive: true }); document.getElementById('vista').addEventListener('scroll', alMover, { passive: true });
+      S._salir = function () { window.removeEventListener('scroll', alMover); document.getElementById('vista').removeEventListener('scroll', alMover); };
+      inp.addEventListener('input', function () { pinta(); S.alFijo(root); });
+      cont.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; f = b.dataset.f; S.guarda('gradosFam', f); pinta(); S.alFijo(root); centra(); });
+      pinta(); centra();
     } };
   }
   /* Máximo de cada elemento entre todos los grados, para escalar las barras de composición */
@@ -123,6 +129,21 @@
       return tok.some(function (w) { return txt.indexOf(' ' + w.replace(/[^a-z0-9]+/g, ' ').trim() + ' ') >= 0; });
     }).slice(0, 6);
   }
+  /* Lo esencial de un grado: resistencia (o dureza) y soldabilidad (o resistencia a picaduras en inoxidables) */
+  function esencial(g, ix) {
+    var x = S.propsGrado(g), t = [], w = '';
+    function dato(l, v, u) { var n = S.rango(v); t.push('<div' + (n.length > 9 ? ' class="lar"' : '') + '><small>' + l + '</small><b>' + n + '<u>' + u + '</u></b></div>'); }
+    if (x.fy) dato('Límite elástico', x.fy, 'MPa');
+    if (x.rm) dato('Tensión', x.rm, 'MPa');
+    if (x.hd && t.length < 2) dato('Dureza', x.hd, x.hd.u);
+    if (x.el && t.length === 1) dato('Elongación', x.el, '%');
+    var i = ix[0];
+    if (i && /^Carbono equivalente/.test(i[0]) && g.fam.indexOf('ctrico') < 0) {   // en aceros eléctricos, con 3 % de silicio, el índice no aplica
+      var p = i[2].replace(/^Soldabilidad /, '').split('; ');
+      w = '<div class="w"><small>Soldabilidad</small><b class="' + i[3] + '">' + p[0].charAt(0).toUpperCase() + p[0].slice(1) + '<u>CE ' + i[1] + '</u></b>' + (p[1] ? '<span>' + p[1].charAt(0).toUpperCase() + p[1].slice(1) + '</span>' : '') + '</div>';
+    } else if (i && i[0] === 'PREN') w = '<div class="w"><small>Resistencia a picaduras</small><b class="' + i[3] + '">' + i[1] + '<u>PREN</u></b><span>' + esc(i[2]) + '</span></div>';
+    return (t.length || w ? '<div class="kpi' + (t.length === 1 ? ' uno' : '') + '">' + t.join('') + w + '</div>' : '') + '<p class="uso"><b>Usos.</b> ' + g.u + '</p><p class="peq" style="margin:0 2px">' + g.p + '.</p>';
+  }
   function grado(g) {
     var cl = S.clasificar(g.c), ks = Object.keys(g.c), ix = S.indices(g.c, cl), al = S.alertas(g.c, cl);
     var par = S.parecidos(g.c, 4).filter(function (x) { return x.g !== g; });
@@ -130,8 +151,7 @@
       var v = +g.c[k], w = Math.max(3, Math.min(100, 100 * Math.sqrt(v / maxEl(k))));
       return '<div class="r" style="--c:' + colEl(k) + '"><b>' + k + '</b><span class="bar"><i style="width:' + w.toFixed(0) + '%"></i></span><span>' + v + ' %</span></div>';
     }).join('') + '</div><p class="peq" style="margin:0 2px 6px">% en peso, nominal; el resto es hierro. La barra compara con el grado de la app que más tiene de ese elemento.</p>';
-    var izq = S.cab({ ctx: esc(g.fam), t: esc(g.n), s: esc(g.std), acc: '<a class="btn" href="#/aceros/comparar?a=' + g.id + '">' + S.ico('comparar') + 'Comparar con otro grado</a>' }) + S.sec('Composición') + comp +
-      S.sec('Propiedades típicas') + '<p>' + g.p + '</p>' + S.sec('Usos comunes') + '<p>' + g.u + '</p>';
+    var izq = S.cab({ ctx: esc(g.fam), t: esc(g.n), s: esc(g.std), acc: '<a class="btn" href="#/aceros/comparar?a=' + g.id + '">' + S.ico('comparar') + 'Comparar</a>' }) + esencial(g, ix) + S.sec('Composición') + comp;
     var der = '<h2 class="sec-t" style="margin-top:' + (S.dk ? '6px' : '28px') + '"><span>Por qué se comporta así</span></h2><div class="tarjeta"><b>' + esc(cl.fam) + '</b><p class="p2" style="margin:4px 0 0">' + cl.why + '</p></div>';
     if (ix.length) der += S.sec('Índices metalúrgicos') + '<div class="idx">' + ix.map(function (x) { return '<div class="ix ' + (x[3] || '') + '"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b>' + (x[2] ? '<span>' + esc(x[2]) + '</span>' : '') + '</div>'; }).join('') + '</div>' +
       '<p class="peq" style="margin:0 2px">Correlaciones empíricas con la composición nominal: orientan, no sustituyen un ensayo.</p>';
@@ -175,8 +195,8 @@
     var cnt = {}; S.normas.forEach(function (n) { cnt[n.org] = (cnt[n.org] || 0) + 1; });
     var orgs = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }), o = q.org != null ? q.org : (S._nf || '');
     var izq = S.cab({ t: 'Normas', s: 'Una norma fija qué debe cumplir el producto: química, propiedades, tolerancias y pruebas. ' + S.normas.length + ' normas de ' + orgs.length + ' organismos.' }) +
-      '<label class="campo">' + S.ico('buscar') + '<input id="nq" type="search" placeholder="Código, grado o uso: A572, S355, tubería" autocomplete="off" enterkeyhint="search" aria-label="Filtrar normas"></label>' +
-      '<div class="chips" id="nf"><button type="button" class="chip" data-o="">Todas <small>' + S.normas.length + '</small></button>' + orgs.map(function (x) { return '<button type="button" class="chip" data-o="' + x + '"><i style="width:8px;height:8px;border-radius:50%;background:' + ocol(x) + '"></i>' + x + ' <small>' + cnt[x] + '</small></button>'; }).join('') + '</div><div id="nl"></div>';
+      S.fijo('<label class="campo">' + S.ico('buscar') + '<input id="nq" type="search" placeholder="Código, grado o uso: A572, S355, tubería" autocomplete="off" enterkeyhint="search" aria-label="Filtrar normas"></label>' +
+      '<div class="chips" id="nf"><button type="button" class="chip" data-o="">Todas <small>' + S.normas.length + '</small></button>' + orgs.map(function (x) { return '<button type="button" class="chip" data-o="' + x + '"><i style="width:8px;height:8px;border-radius:50%;background:' + ocol(x) + '"></i>' + x + ' <small>' + cnt[x] + '</small></button>'; }).join('') + '</div>') + '<div id="nl"></div>';
     var der = (S.dk ? '' : S.sec('Equivalencias')) + equivalencias() + S.lista([
       S.fila({ h: '#/aceros/designaciones', t: 'Cómo leer una designación', s: 'Qué significa cada número de SAE, ASTM, EN y JIS', b: S.badgeIco('libro') }),
       S.fila({ h: '#/aceros/organismos', t: 'Organismos', s: 'Quién emite cada norma', b: S.badgeIco('globo') })], 'ico');
@@ -193,8 +213,8 @@
         box.innerHTML = out || '<div class="vacio"><b>Ninguna norma coincide</b>Prueba con otro código o quita el filtro.</div>';
       }
       inp.value = S._nq || '';
-      inp.addEventListener('input', pinta);
-      root.querySelector('#nf').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; o = b.dataset.o; pinta(); });
+      inp.addEventListener('input', function () { pinta(); S.alFijo(root); });
+      root.querySelector('#nf').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; o = b.dataset.o; pinta(); S.alFijo(root); });
       pinta();
     } };
   }

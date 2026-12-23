@@ -3,7 +3,7 @@
    en GitHub Pages, instalada en el teléfono o dentro de la vista previa. */
 window.S = {
   procesos: [], etapas: [], normas: [], orgs: [], empresas: [], grados: [], elementos: [],
-  anim: {}, V: {}, cur: '#/', version: '3.2'
+  anim: {}, V: {}, cur: '#/', version: '3.3'
 };
 
 /* ---------- Utilidades ---------- */
@@ -85,6 +85,15 @@ S.fila = function (o) {
     (o.m != null && o.m !== '' ? '<span class="m' + (o.mc ? ' ' + o.mc : '') + '">' + o.m + '</span>' : '') + (o.h || o.boton ? '<i class="ch"></i>' : '') + '</' + tag + '></li>';
 };
 S.lista = function (filas, cls) { return filas.length ? '<ul class="lista' + (cls ? ' ' + cls : '') + '">' + filas.join('') + '</ul>' : ''; };
+/* Accesos directos: [ruta, ícono, texto] */
+S.accesos = function (xs, cls) { return '<div class="acs' + (cls ? ' ' + cls : '') + '">' + xs.map(function (x) { return '<a href="' + x[0] + '">' + S.ico(x[1]) + '<span>' + x[2] + '</span></a>'; }).join('') + '</div>'; };
+/* Buscador y filtros que se quedan arriba al bajar. S.alFijo regresa la lista a su inicio cuando cambia el filtro */
+S.fijo = function (h) { return '<div class="fij-0"></div><div class="fij">' + h + '</div>'; };
+S.alFijo = function (root) {
+  var m = root.querySelector('.fij-0'), sc = S.scroller(); if (!m) return;
+  var y = m.getBoundingClientRect().top + sc.scrollTop - (sc.id === 'vista' ? sc.getBoundingClientRect().top : document.getElementById('barra').offsetHeight);
+  if (sc.scrollTop > y) sc.scrollTop = Math.max(0, y);
+};
 S.badge = function (txt, cls, estilo) { return '<span class="badge' + (cls ? ' ' + cls : '') + '"' + (estilo ? ' style="' + estilo + '"' : '') + '>' + txt + '</span>'; };
 S.badgeIco = function (k) { return '<span class="badge">' + S.ico(k) + '</span>'; };
 S.iniciales = function (n) {
@@ -230,6 +239,7 @@ S.pintar = function (restaurar) {
   S._item = out.item ? { r: S.cur.split('?')[0], t: out.item.t || out.titulo, s: out.item.s || '', tipo: out.item.tipo || '' } : null;
   bg.hidden = !S._item; if (S._item) marcarGuardado();
   document.getElementById('b-buscar').hidden = sec === 'buscar';
+  document.getElementById('b-ajustes').hidden = S.dk || !!p[0];
   var tabs = document.querySelectorAll('#tabs a');
   for (var i = 0; i < tabs.length; i++) { var on = tabs[i].dataset.tab === S.tab && sec !== 'buscar'; tabs[i].classList.toggle('on', on); if (on) tabs[i].setAttribute('aria-current', 'page'); else tabs[i].removeAttribute('aria-current'); }
   var mas = document.querySelectorAll('#lado nav.mas a');
