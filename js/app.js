@@ -3,7 +3,7 @@
    en GitHub Pages, instalada en el teléfono o dentro de la vista previa. */
 window.S = {
   procesos: [], etapas: [], normas: [], orgs: [], empresas: [], grados: [], elementos: [],
-  anim: {}, V: {}, cur: '#/', version: '3.1.1'
+  anim: {}, V: {}, cur: '#/', version: '3.2'
 };
 
 /* ---------- Utilidades ---------- */
@@ -67,6 +67,10 @@ S.I = {
   historia: 'M8 3 H16 L21 8 V16 L16 21 H8 L3 16 V8 Z M12 7 V12 L16 14',
   descarga: 'M12 3 V15 M7 10 L12 15 L17 10 M4 20 H20',
   borrar: 'M4 6 H20 M9 6 V3 H15 V6 M6 6 L7 21 H17 L18 6 M10 10 V17 M14 10 V17',
+  comparar: 'M4 5 H10 V19 H4 Z M14 5 H20 V19 H14 Z M12 2 V22',
+  calcular: 'M5 3 H19 V21 H5 Z M8 6 H16 V10 H8 Z M8 14 H9 M12 14 H13 M15.5 14 H16 M8 17.5 H9 M12 17.5 H13 M15.5 17.5 H16',
+  repaso: 'M4 4 H20 V17 H13 L8 21 V17 H4 Z M8.5 10.5 L11 13 L16 8',
+  energia: 'M13 2 L5 13 H11 L10 22 L19 10 H13 Z',
   info: 'M8 3 H16 L21 8 V16 L16 21 H8 L3 16 V8 Z M12 11 V17 M12 7 V7.5'
 };
 S.ico = function (k, cls) { return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (S.I[k] || '') + '"/></svg>'; };
@@ -136,7 +140,7 @@ S.aplicarTema = function () {
    Una sola pila de pantallas: «atrás» regresa a la pantalla anterior, sea de la pestaña que sea.
    Cada pestaña recuerda su última pantalla; tocar la pestaña activa vuelve a su inicio. */
 S.TABS = [['inicio', 'Inicio', '#/'], ['procesos', 'Procesos', '#/procesos'], ['aceros', 'Aceros', '#/aceros'], ['industria', 'Industria', '#/industria'], ['mapa', 'Mapa', '#/mapa']];
-var DE_TAB = { '': 'inicio', inicio: 'inicio', buscar: '', guardados: 'inicio', recientes: 'inicio', ajustes: 'inicio', glosario: 'inicio', procesos: 'procesos', aceros: 'aceros', industria: 'industria', mapa: 'mapa' };
+var DE_TAB = { '': 'inicio', inicio: 'inicio', buscar: '', guardados: 'inicio', recientes: 'inicio', ajustes: 'inicio', glosario: 'inicio', repaso: 'inicio', procesos: 'procesos', aceros: 'aceros', industria: 'industria', mapa: 'mapa' };
 S.pila = [];
 S.scrolls = {};
 S.ultima = {};
@@ -173,12 +177,14 @@ S.partes = function (h) {
 };
 function padre(h) {
   var x = S.partes(h), p = x.p;
-  if (p[0] === 'buscar' || p[0] === 'ajustes' || p[0] === 'guardados' || p[0] === 'recientes' || p[0] === 'glosario') return '#/';
+  if (p[0] === 'buscar' || p[0] === 'ajustes' || p[0] === 'guardados' || p[0] === 'recientes' || p[0] === 'glosario' || p[0] === 'repaso') return '#/';
   if (p[0] === 'mapa') return p.length > 1 ? '#/mapa' : null;
   if (p.length <= 1) return null;
   p.pop();
   return '#/' + p.join('/');
 }
+var PORT = { '#/': 'Inicio', '#/procesos': 'Procesos', '#/aceros': 'Aceros', '#/industria': 'Industria', '#/mapa': 'Mapa', '#/aceros/grados': 'Grados', '#/aceros/normas': 'Normas', '#/industria/plantas': 'Plantas y minas', '#/procesos/fabricantes': 'Fabricantes' };
+S.titulos = (function () { try { return JSON.parse(sessionStorage.getItem('ac2.titulos')) || {}; } catch (e) { return {}; } })();
 S.esRaiz = function (h) { return S.TABS.some(function (t) { return t[2] === h; }); };
 S.scroller = function () { return document.documentElement.classList.contains('rot') ? document.getElementById('vista') : (document.scrollingElement || document.documentElement); };
 S.arriba = function () { var sc = S.scroller(); try { sc.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { sc.scrollTop = 0; } };
@@ -234,8 +240,14 @@ S.pintar = function (restaurar) {
   var sc = S.scroller(); sc.scrollTop = 0;
   if (out.despues) { try { out.despues(vista); } catch (e) { console.error(e); } }
   if (restaurar && S.scrolls[S.cur]) sc.scrollTop = S.scrolls[S.cur];
+  /* Portadas en teléfono: el título grande vive en la barra. En pantallas interiores, la flecha dice a dónde regresa */
+  var raiz = !S.dk && S.esRaiz(S.cur.split('?')[0]), barra = document.getElementById('barra');
+  root.classList.toggle('raiz', raiz);
+  S.titulos[S.cur] = out.corto || out.titulo || ''; try { sessionStorage.setItem('ac2.titulos', JSON.stringify(S.titulos)); } catch (e) {}
+  var ba = document.getElementById('atras'), dest = S.pila.length >= 2 ? S.pila[S.pila.length - 2] : padre(S.cur), et = dest && (S.titulos[dest] || PORT[dest]) || '';
+  ba.querySelector('span').textContent = et; ba.setAttribute('aria-label', et ? 'Atrás, a ' + et : 'Atrás');
   /* Título grande en la página: el de la barra aparece solo cuando el grande ya pasó */
-  var grande = vista.querySelector('.cab .h1, .hola .h1, .emp-cab .h1');
+  var grande = raiz ? null : vista.querySelector('.cab .h1, .hola .h1, .emp-cab .h1');
   document.getElementById('barra').classList.toggle('grande', !!grande);
   S._altoCab = grande ? Math.max(0, grande.getBoundingClientRect().bottom - (document.getElementById('barra').getBoundingClientRect().bottom) + sc.scrollTop - 6) : 0;
   bordeBarra();
@@ -257,6 +269,10 @@ S.TIPOS = [['todo', 'Todo'], ['Proceso', 'Procesos'], ['Grado', 'Grados'], ['Nor
 S.PAGINAS = [
   ['#/procesos/ruta', 'Ruta del acero', 'Del mineral o la chatarra al producto, paso a paso', 'ruta mineral chatarra producto camino'],
   ['#/procesos/temperaturas', 'Temperatura de cada proceso', 'Rangos de trabajo en °C', 'temperatura calor grados celsius'],
+  ['#/procesos/energia', 'Energía y CO₂ por ruta', 'Cuánto gasta y emite cada ruta', 'energia co2 emisiones huella carbono ruta gj consumo'],
+  ['#/aceros/comparar', 'Comparar dos grados', 'Resistencia, química y usos, lado a lado', 'comparar comparador grados diferencia'],
+  ['#/aceros/calcular', 'Calculadora', 'Peso, longitud y costo de rollo, hoja, barra y tubo', 'calculadora calcular peso longitud costo rollo hoja barra tubo kg metro'],
+  ['#/repaso', 'Repaso', 'Cinco preguntas para comprobar lo aprendido', 'repaso preguntas examen quiz practicar'],
   ['#/procesos/fabricantes', 'Fabricantes de equipo', 'Quién construye el equipo de una siderúrgica', 'proveedores equipo maquinaria'],
   ['#/aceros/fe-c', 'Diagrama hierro-carbono', 'Fases según carbono y temperatura', 'fe-c fe c diagrama fases austenita ferrita perlita cementita'],
   ['#/aceros/grados', 'Grados comunes', 'Composición, propiedades e índices', 'grados aceros sae aisi'],

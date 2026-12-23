@@ -13,9 +13,22 @@
   var FAMS = [['carbono', 'Carbono', /carbono|maquinado/i], ['hsla', 'HSLA y AHSS', /hsla|ahss|patinable/i], ['aleado', 'Aleados', /aleado|cr-mo|criog|maraging|manganeso/i],
     ['inox', 'Inoxidables', /inoxidable/i], ['herr', 'Herramienta', /herramienta|r[aá]pido/i], ['otros', 'Eléctricos y hierros', /el[eé]ctrico|hierro/i]];
   function famDe(g) { for (var i = 0; i < FAMS.length; i++) if (FAMS[i][2].test(g.fam)) return FAMS[i][0]; return 'otros'; }
-  function claveQuim(g) {
-    var ks = Object.keys(g.c).filter(function (k) { return k !== 'P' && k !== 'S' && k !== 'C'; }).sort(function (a, b) { return g.c[b] - g.c[a]; }).slice(0, 2);
-    return [g.c.C != null ? 'C ' + g.c.C : ''].concat(ks.map(function (k) { return k + ' ' + g.c[k]; })).filter(Boolean).join(' · ');
+  function badgeNorma(n) { return '<span class="badge cod' + (n.cod.length > 8 ? ' lar' : '') + '" style="--c:' + ocol(n.org) + '"><span><small>' + esc(n.org) + '</small>' + esc(n.cod.replace(/^(EN|GB\/T)\s+/, '').replace(' y ', ', ')) + '</span></span>'; }
+  function filaNorma(n, t) { return S.fila({ h: '#/aceros/normas/' + n.id, t: t || esc(n.t), b: badgeNorma(n) }); }
+  /* Propiedades de un grado leídas de su texto: solo la primera condición (p. ej. «Laminado en caliente») */
+  function num1(re, p) { var m = re.exec(p); if (!m) return null; function k(x) { return x ? +x.replace(/\D/g, '') : null; } var a = k(m[1]), b = k(m[2]); return { lo: a, hi: b || a, r: !!b }; }
+  var NUM = '(\\d{1,3}(?:[\\s\u00a0\u202f]\\d{3})+|\\d+)', RAN = '\\s*[≈≥]?\\s*' + NUM + '(?:\\s*–\\s*' + NUM + ')?\\s*';
+  var RFY = new RegExp('Fy' + RAN + 'MPa'), RRM = new RegExp('Rm' + RAN + 'MPa'), REL = new RegExp('elongación' + RAN + '%'), RHD = new RegExp(NUM + '(?:–' + NUM + ')?\\s*(HRC|HB)');
+  S.propsGrado = function (g) {
+    var p = g.p.split(/\.\s+(?=[A-ZÁÉÍÓÚ])/)[0], i = p.indexOf(':'), hd = num1(RHD, p); if (hd) hd.u = RHD.exec(p)[3];
+    return { cond: i > 0 && i < 46 ? p.slice(0, i) : '', fy: num1(RFY, p), rm: num1(RRM, p), el: num1(REL, p), hd: hd };
+  };
+  S.rango = function (v) { return v ? S.miles(v.lo) + (v.r ? '–' + S.miles(v.hi) : '') : '—'; };
+  S.famsGrado = function () { return FAMS.map(function (F) { return { id: F[0], t: F[1], g: S.grados.filter(function (g) { return famDe(g) === F[0]; }) }; }); };
+  function filaGrado(g, t, extra) {
+    var x = S.propsGrado(g), v = x.fy || x.hd || x.rm, u = x.fy ? 'MPa' : x.hd ? x.hd.u : x.rm ? 'MPa Rm' : '';
+    var der = extra != null ? '<b class="ex">' + extra + '</b>' : v ? '<b>' + (x.fy ? S.miles(v.lo) : S.rango(v)) + '<u>' + u + '</u></b>' + (x.fy ? '<i><s style="width:' + Math.max(2, Math.min(100, x.fy.lo / 12)).toFixed(0) + '%"></s></i>' : '') : '';
+    return '<li><a class="fila" href="#/aceros/grados/' + g.id + '"><span class="tx"><span class="t">' + (t || esc(g.n)) + '</span><span class="s">' + esc(g.fam) + (g.c.C != null ? ', C\u00a0' + g.c.C + '\u00a0%' : '') + '</span></span><span class="gr-b">' + der + '</span><i class="ch"></i></a></li>';
   }
 
   /* ================= Portada ================= */
@@ -51,7 +64,10 @@
   function portada() {
     var izq = S.cab({ t: 'Aceros', s: 'El acero es hierro con hasta 2.1 % de carbono. Décimas de punto de otros elementos, y el camino térmico, deciden si será una lata o un riel.' }) +
       heroFeC() + S.sec('Qué aporta cada elemento') + elementosGrid();
-    var der = '<h2 class="sec-t" style="margin-top:' + (S.dk ? '6px' : '28px') + '"><span>Grados y normas</span></h2>' + S.lista([
+    var der = '<h2 class="sec-t" style="margin-top:' + (S.dk ? '6px' : '28px') + '"><span>Herramientas</span></h2>' + S.lista([
+      S.fila({ h: '#/aceros/comparar', t: 'Comparar dos grados', s: 'Resistencia, química y usos, lado a lado', b: S.badgeIco('comparar') }),
+      S.fila({ h: '#/aceros/calcular', t: 'Calculadora', s: 'Peso, longitud y costo de rollo, hoja, barra y tubo', b: S.badgeIco('calcular') })], 'ico') +
+      S.sec('Grados y normas') + S.lista([
       S.fila({ h: '#/aceros/grados', t: 'Grados comunes', s: 'Composición, propiedades, índices y grados parecidos', m: S.grados.length, b: S.badgeIco('aceros') }),
       S.fila({ h: '#/aceros/normas', t: 'Normas', s: 'Qué exige cada una: química, resistencia, usos', m: S.normas.length, b: S.badgeIco('doc') }),
       S.fila({ h: '#/aceros/designaciones', t: 'Cómo leer una designación', s: 'SAE, ASTM, EN, JIS, galvanizado, calibres', m: S.sistemas.length, b: S.badgeIco('libro') }),
@@ -80,7 +96,10 @@
         var t = S.norm(inp.value.trim()); S._gq = inp.value;
         root.querySelectorAll('#gf .chip').forEach(function (b) { b.classList.toggle('on', b.dataset.f === f); });
         var xs = S.grados.filter(function (g) { return (!f || famDe(g) === f) && (t.length < 1 || S.norm(g.n + ' ' + g.std + ' ' + g.fam + ' ' + g.u).indexOf(t) >= 0); });
-        box.innerHTML = xs.length ? S.lista(xs.map(function (g) { return S.fila({ h: '#/aceros/grados/' + g.id, t: t ? S.resaltar(g.n, inp.value.trim()) : esc(g.n), s: esc(g.fam), m: esc(claveQuim(g)), b: S.badge(esc(g.n.replace(/^(SAE|AISI|ASTM|API|EN|JIS|UNS)\s+/, '').slice(0, 4))) }); }), 'ico')
+        box.innerHTML = xs.length ? FAMS.map(function (F) {
+          var ys = xs.filter(function (g) { return famDe(g) === F[0]; }), fy = ys.filter(function (g) { return S.propsGrado(g).fy; }).length;
+          return ys.length ? '<h3 class="grupo-t col"><span>' + F[1] + ' · ' + ys.length + '</span><em>' + (fy > ys.length / 2 ? 'Límite elástico' : 'Dureza') + '</em></h3>' + S.lista(ys.map(function (g) { return filaGrado(g, t ? S.resaltar(g.n, inp.value.trim()) : ''); }), 'gl') : '';
+        }).join('')
           : '<div class="vacio"><b>Ningún grado coincide</b>Prueba con otra palabra o quita el filtro de familia.</div>';
       }
       inp.value = S._gq || '';
@@ -111,15 +130,15 @@
       var v = +g.c[k], w = Math.max(3, Math.min(100, 100 * Math.sqrt(v / maxEl(k))));
       return '<div class="r" style="--c:' + colEl(k) + '"><b>' + k + '</b><span class="bar"><i style="width:' + w.toFixed(0) + '%"></i></span><span>' + v + ' %</span></div>';
     }).join('') + '</div><p class="peq" style="margin:0 2px 6px">% en peso, nominal; el resto es hierro. La barra compara con el grado de la app que más tiene de ese elemento.</p>';
-    var izq = S.cab({ ctx: esc(g.fam), t: esc(g.n), s: esc(g.std) }) + S.sec('Composición') + comp +
+    var izq = S.cab({ ctx: esc(g.fam), t: esc(g.n), s: esc(g.std), acc: '<a class="btn" href="#/aceros/comparar?a=' + g.id + '">' + S.ico('comparar') + 'Comparar con otro grado</a>' }) + S.sec('Composición') + comp +
       S.sec('Propiedades típicas') + '<p>' + g.p + '</p>' + S.sec('Usos comunes') + '<p>' + g.u + '</p>';
     var der = '<h2 class="sec-t" style="margin-top:' + (S.dk ? '6px' : '28px') + '"><span>Por qué se comporta así</span></h2><div class="tarjeta"><b>' + esc(cl.fam) + '</b><p class="p2" style="margin:4px 0 0">' + cl.why + '</p></div>';
     if (ix.length) der += S.sec('Índices metalúrgicos') + '<div class="idx">' + ix.map(function (x) { return '<div class="ix ' + (x[3] || '') + '"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b>' + (x[2] ? '<span>' + esc(x[2]) + '</span>' : '') + '</div>'; }).join('') + '</div>' +
       '<p class="peq" style="margin:0 2px">Correlaciones empíricas con la composición nominal: orientan, no sustituyen un ensayo.</p>';
     if (al.length) der += S.sec('Qué vigilar') + al.map(function (a) { return '<div class="aviso"><p>' + esc(a) + '</p></div>'; }).join('');
     var ns = normasDeGrado(g);
-    if (ns.length) der += S.sec('Normas relacionadas') + S.lista(ns.map(function (n) { return S.fila({ h: '#/aceros/normas/' + n.id, t: esc(S.normaNombre(n)), s: esc(n.t), b: badgeOrg(n.org) }); }), 'ico');
-    if (par.length) der += S.sec('Grados parecidos') + S.lista(par.slice(0, 3).map(function (x) { return S.fila({ h: '#/aceros/grados/' + x.g.id, t: esc(x.g.n), s: esc(x.g.fam), m: x.sim + ' % similar', b: S.badge(esc(x.g.n.replace(/^(SAE|AISI|ASTM|API|EN|JIS|UNS)\s+/, '').slice(0, 4))) }); }), 'ico') +
+    if (ns.length) der += S.sec('Normas relacionadas') + S.lista(ns.map(function (n) { return filaNorma(n); }), 'nl');
+    if (par.length) der += S.sec('Grados parecidos') + S.lista(par.slice(0, 3).map(function (x) { return filaGrado(x.g, '', x.sim + '\u00a0% similar'); }), 'gl') +
       '<p class="peq" style="margin:8px 2px 0">Por distancia entre composiciones; no implica que sean intercambiables.</p>';
     return { titulo: g.n, cls: 'ancho', html: '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>', item: { t: g.n, s: g.fam, tipo: 'Grado' } };
   }
@@ -169,7 +188,7 @@
         root.querySelectorAll('#nf .chip').forEach(function (b) { b.classList.toggle('on', b.dataset.o === o); });
         S.normaCats.forEach(function (c) {
           var ns = S.normas.filter(function (n) { return n.cat === c && (!o || n.org === o) && (!t || S.norm(S.normaNombre(n) + ' ' + n.t + ' ' + n.usos + ' ' + (n.eq || '') + ' ' + n.gr.map(function (g) { return g[0]; }).join(' ')).indexOf(t) >= 0); });
-          if (ns.length) out += '<h3 class="grupo-t">' + esc(c) + ' · ' + ns.length + '</h3>' + S.lista(ns.map(function (n) { return S.fila({ h: '#/aceros/normas/' + n.id, t: t ? S.resaltar(S.normaNombre(n), inp.value.trim()) : esc(S.normaNombre(n)), s: esc(n.t), b: badgeOrg(n.org) }); }), 'ico');
+          if (ns.length) out += '<h3 class="grupo-t">' + esc(c) + ' · ' + ns.length + '</h3>' + S.lista(ns.map(function (n) { return filaNorma(n, t ? S.resaltar(n.t, inp.value.trim()) : ''); }), 'nl');
         });
         box.innerHTML = out || '<div class="vacio"><b>Ninguna norma coincide</b>Prueba con otro código o quita el filtro.</div>';
       }
@@ -190,7 +209,7 @@
       (n.eq ? S.sec('Equivalentes y afines') + '<p>' + n.eq + '</p><p class="peq">Las equivalencias son aproximadas: nunca sustituyas sin comparar química, propiedades y pruebas.</p>' : '') +
       (org ? '<div class="tarjeta" style="margin-top:18px"><b>' + esc(org.n) + '</b><p class="p2" style="margin:4px 0 0">' + org.d + '</p></div>' : '');
     var mismas = S.normas.filter(function (x) { return x !== n && x.cat === n.cat; }).slice(0, 5);
-    if (mismas.length) der += S.sec('Más normas de ' + esc(n.cat.toLowerCase())) + S.lista(mismas.map(function (x) { return S.fila({ h: '#/aceros/normas/' + x.id, t: esc(S.normaNombre(x)), s: esc(x.t), b: badgeOrg(x.org) }); }), 'ico');
+    if (mismas.length) der += S.sec('Más normas de ' + esc(n.cat.toLowerCase())) + S.lista(mismas.map(function (x) { return filaNorma(x); }), 'nl');
     return { titulo: S.normaNombre(n), cls: 'ancho', html: '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>', item: { t: S.normaNombre(n), s: n.t, tipo: 'Norma' } };
   }
 
@@ -204,7 +223,7 @@
     var h = '<div class="emp-cab"><span class="badge el" style="--c:' + c + ';width:64px;height:64px;font-size:1.7rem;border-radius:0;">' + e.s + '</span><div><p class="ctx" style="margin:0 0 2px;font:600 .82rem var(--txt);color:var(--tx-2)">' + S.grupos[e.g][0] + '</p><h2 class="h1">' + esc(e.n) + '</h2></div></div>' +
       '<p class="sub lead">' + e.res + '</p><div class="datos" style="margin-top:12px"><div class="dato ancho"><small>Contenido típico</small><b>' + e.rango + '</b></div></div>' +
       S.sec('Efectos') + S.ul(e.ef) + (e.nota ? '<div class="aviso"><p>' + e.nota + '</p></div>' : '') +
-      (con.length ? S.sec('Grados donde destaca') + S.lista(con.map(function (g) { return S.fila({ h: '#/aceros/grados/' + g.id, t: esc(g.n), s: esc(g.fam), m: g.c[e.s] + ' %', b: S.badge(esc(g.n.replace(/^(SAE|AISI|ASTM|API|EN|JIS|UNS)\s+/, '').slice(0, 4))) }); }), 'ico') : '');
+      (con.length ? S.sec('Grados donde destaca') + S.lista(con.map(function (g) { return filaGrado(g, '', g.c[e.s] + '\u00a0% ' + e.s); }), 'gl') : '');
     return { titulo: e.n, html: h, item: { t: e.n + ' (' + e.s + ')', s: S.grupos[e.g][0], tipo: 'Elemento' } };
   }
 
@@ -359,6 +378,8 @@
     if (k === 'grados') { if (p[1]) { var g = find(S.grados, p[1]); return g ? grado(g) : null; } return grados(q); }
     if (k === 'normas') { if (p[1]) { var n = find(S.normas, p[1]); if (n) return norma(n); if (/^cat-\d+$/.test(p[1])) return normas({}); return null; } return normas(q); }
     if (k === 'elementos') { if (p[1]) { var e = null; S.elementos.forEach(function (x) { if (x.s === p[1]) e = x; }); return e ? elemento(e) : null; } return elementos(); }
+    if (k === 'comparar') return S.vComparar(q);
+    if (k === 'calcular') return S.vCalcular(p[1]);
     if (k === 'fe-c') return fec();
     if (k === 'tratamientos') return tratamientos();
     if (k === 'microestructuras') return micro();

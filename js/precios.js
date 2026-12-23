@@ -164,7 +164,7 @@
     return '<div class="tick">' + ids.map(function (id) {
       var s = serie(id, 'USD'), a = actual(s), c = cambio(s, 12);
       return '<a class="tk" href="#/industria/precios?s=' + id + '"><small>' + esc(s.m.k) + '</small><b>' + num(a.v, dec(s)) + '<u>' + (id === 'mxn' ? 'MXN' : 'USD/t') + '</u></b>' +
-        (c == null ? '' : '<span class="cb ' + (c >= 0 ? 'up' : 'dn') + '">' + pct(c) + ' <span class="peq">12 meses</span></span>') + spark(s, 24, 100, 26) + '</a>';
+        '<span class="c2">' + [[cambio(s, 1), 'mes'], [c, 'año']].map(function (z) { return z[0] == null ? '' : '<span class="cb ' + (z[0] >= 0 ? 'up' : 'dn') + '">' + pct(z[0]) + ' <span class="peq">' + z[1] + '</span></span>'; }).join('') + '</span>' + spark(s, 24, 100, 26) + '</a>';
     }).join('') + '</div><p class="tk-pie"><span>' + (h.ult ? 'Cierre del ' + dia(h.ult.f) : 'Promedio de ' + fecha(ultimoI(h))) + '</span><a href="#/industria/precios" class="enl">Todos los precios</a></p>';
   };
   /* Industria: tarjeta con el rollo caliente y su tendencia de 5 años */
@@ -256,7 +256,7 @@
         (c1 == null ? '' : cb(c1, 'en el mes') + '<br>') + (c12 == null ? '' : cb(c12, 'en 12 meses')) + '</span>';
     }
     return '<span style="flex:1"><small>' + (i < 0 ? 'Último dato de cada uno' : fecha(i)) + ', ' + unidad(ss[0], true) + '</small><span class="pz-ley">' + ss.map(function (s) {
-      var Ls = i < 0 ? ultimoI(s) : i, v = s.d[Ls];
+      var Ls = i < 0 ? ultimoI(s) : i, v = i < 0 ? actual(s).v : s.d[Ls];
       return '<span><i style="background:' + color(s) + '"></i>' + esc(s.m.k) + ' <b class="num">' + (v == null ? '—' : num(v, dec(s))) + '</b>' + (v != null && s.E[Ls] ? ' <span class="peq">est.</span>' : '') + '</span>';
     }).join('') + '</span></span>';
   }

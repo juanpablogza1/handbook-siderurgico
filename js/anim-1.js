@@ -25,14 +25,14 @@
     // separador magnético
     s += '<path class="sh2" d="M286 150h60v28h-60z"/>';
     s += A.roll(316, 150, 17, 2.4, 1);
-    s += '<path d="M316 150l-9-9h18z" fill="#6B9BFF"/>' + t(316, 153, 'N S', { c: 'd' });
+    s += '<path d="M316 150l-9-9h18z" fill="#6B9BFF"/>';
     s += '<path class="ln" d="M282 131h14l6 8"/>';
     s += A.dots('M284 131 H296 L301 140 A20 20 0 0 1 335 146 L342 196', 5, 2.6, '#C8502A', 2.3);
     s += A.dots('M286 131 H296 L300 150 L296 196', 4, 2.2, '#A8B4C0', 1.8);
     s += n(4, 290, 101) + t(354, 104, 'Separación', { a: 'end' }) + t(354, 115, 'magnética', { a: 'end' });
     s += '<path d="M326 206l16-14 16 14z" fill="#C8502A"/><path d="M280 206l16-10 16 10z" fill="#A8B4C0"/>';
-    s += n(5, 248, 190) + t(260, 186, 'Jales', { a: 'start', c: 'd' }) + t(342, 216, 'Concentrado', { a: 'end' });
-    s += t(74, 150, 'Mineral en tajo:', { c: 'd' }) + t(74, 162, '25–45 % Fe', { c: 'd' }) + t(190, 176, 'Concentrado:', { c: 'h' }) + t(190, 188, '65–68 % Fe', { c: 'h' });
+    s += n(5, 246, 190) + t(286, 193, 'Jales', { a: 'end', c: 'd' }) + t(342, 216, 'Concentrado', { a: 'end' });
+    s += t(74, 150, 'Mineral en tajo:', { c: 'd' }) + t(74, 162, '25–45 % Fe', { c: 'd' }) + t(282, 216, '65–68 % Fe', { a: 'end', c: 'h' });
     return A.svg(s);
   };
 
@@ -110,7 +110,7 @@
     s += n(1, 60, 100) + t(8, 30, 'Mineral, coque', { a: 'start' }) + t(8, 41, 'y fundentes', { a: 'start' });
     // gas de tragante
     s += '<path class="ln" d="M164 30L196 12H286V40"/>' + A.flow('M166 28L198 14H284V44', 'gas', 0.9);
-    s += n(2, 214, 26) + t(226, 29, 'Gas de tragante', { a: 'start', c: 'b' });
+    s += n(2, 206, 28) + t(218, 31, 'Gas de', { a: 'start', c: 'b' }) + t(218, 42, 'tragante', { a: 'start', c: 'b' });
     // estufa y viento caliente
     s += '<path class="sh2" d="M268 172V66q0-16 18-16t18 16V172z"/><path class="ln2" d="M276 76v88M286 70v94M296 76v88"/>' + A.glow(286, 130, 20);
     s += A.flow('M268 150H192', 'fire', 0.6) + A.flow('M92 150H110', 'fire', 0.6) + '<path class="ln" d="M268 146H190M268 154H190M88 146H110M88 154H110"/>';
@@ -136,12 +136,12 @@
       s += '<circle r="3.2" fill="#8A3F2B"><animateMotion path="M' + x + ' 30 V168" dur="9s" begin="' + b + 's" repeatCount="indefinite"/>' +
         '<animate attributeName="fill" values="#8A3F2B;#8A3F2B;#FF8A1A;#C3CDD6" keyTimes="0;.25;.6;1" dur="9s" begin="' + b + 's" repeatCount="indefinite"/></circle>';
     }
-    s += '<path class="ln" d="M96 14h28l-6 18h-16z"/>' + n(1, 62, 22) + t(110, 10, 'Pélets / mineral en trozo', {});
+    s += '<path class="ln" d="M96 14h28l-6 18h-16z"/>' + n(1, 62, 22) + t(134, 12, 'Pélets o mineral en trozo', { a: 'start' });
     // lazo de gas
     s += '<path class="sh" d="M214 96h58v40h-58z"/>' + t(243, 113, 'Calentador /', {}) + t(243, 124, 'reformador', {});
     s += A.flow('M214 122H136', 'red', 0.7) + '<path class="ln2" d="M214 118H134M214 126H134"/>';
     s += n(2, 176, 106) + t(140, 152, 'H₂ + CO, 930–1 050 °C', { a: 'start', c: 'g' });
-    s += A.flow('M130 44H296V58', 'gas', 0.9) + '<path class="sh" d="M270 58h54v24h-54z"/>' + t(297, 73, 'Lavado y CO₂', {});
+    s += A.flow('M130 44H296V58', 'gas', 0.9) + '<path class="sh" d="M256 58h80v24h-80z"/>' + t(296, 73, 'Lavado y CO₂', {});
     s += A.flow('M297 82V116H274', 'gas', 0.9);
     s += n(3, 200, 30) + t(212, 33, 'Gas de tope (H₂O, CO₂)', { a: 'start', c: 'b' });
     s += A.flow('M352 128H274', 'red', 0.8, true) + t(354, 146, 'Gas natural / H₂', { a: 'end', c: 'g' });

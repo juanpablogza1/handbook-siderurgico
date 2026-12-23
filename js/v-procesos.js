@@ -8,15 +8,47 @@
 
   /* Control de reproducción de la animación, con ícono */
   var PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>', PAUSA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>';
-  S.montarAnim = function (root) {
+  S.montarAnim = function (root, p) {
     var st = root.querySelector('.stage'); if (!st) return;
     var svg = st.querySelector('svg'), b = st.querySelector('.ctl'); if (!svg || !b) return;
+    if (p) guia(st, svg, p);
     var pausa = false;
-    function ui() { b.innerHTML = (pausa ? PLAY + 'Reproducir' : PAUSA + 'Pausar'); b.setAttribute('aria-pressed', pausa ? 'true' : 'false'); }
+    function ui() { b.innerHTML = pausa ? PLAY : PAUSA; b.setAttribute('aria-label', pausa ? 'Reproducir la animación' : 'Pausar la animación'); b.title = pausa ? 'Reproducir' : 'Pausar'; }
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { try { svg.pauseAnimations(); pausa = true; } catch (e) {} }
     b.addEventListener('click', function () { try { if (pausa) svg.unpauseAnimations(); else svg.pauseAnimations(); pausa = !pausa; ui(); } catch (e) {} });
     ui();
   };
+
+  /* Guía de la animación: el paso elegido se enciende en el dibujo y su texto se lee al lado.
+     En las animaciones por fases (BOF y horno eléctrico) el dibujo se queda repitiendo la fase del paso. */
+  function guia(st, svg, p) {
+    var g = st.querySelector('.guia'), bs = g.querySelectorAll('[data-i]'), ts = g.querySelectorAll('.gt > div'), ms = svg.querySelectorAll('.an'), fase = null, act = 0;
+    function faseDe(i) {
+      var r = null;
+      ms.forEach(function (a) {
+        if (r || a.textContent !== String(i + 1)) return;
+        var an = a.parentNode.querySelector(':scope > animate[attributeName="opacity"]'); if (!an) return;
+        var k = an.getAttribute('keyTimes').split(';').map(Number), v = an.getAttribute('values').split(';'), d = parseFloat(an.getAttribute('dur')), x = v.indexOf('1');
+        if (x >= 0) r = { d: d, a: k[x] * d + .02, b: k[x + 1] * d - .05 };
+      });
+      return r;
+    }
+    function pinta(i) {
+      act = i;
+      bs.forEach(function (b, k) { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+      ts.forEach(function (t, k) { t.classList.toggle('on', k === i); });
+      ms.forEach(function (a) { var si = a.textContent === String(i + 1); a.classList.toggle('act', si); a.classList.toggle('no', !si); });
+      fase = faseDe(i); if (fase) try { svg.setCurrentTime(fase.a); } catch (e) {}
+    }
+    g.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) pinta(+b.dataset.i); });
+    g.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d || !e.target.closest('[data-i]')) return;
+      e.preventDefault(); var n = (act + d + bs.length) % bs.length; pinta(n); bs[n].focus();
+    });
+    var reloj = setInterval(function () { if (!fase) return; try { var t = svg.getCurrentTime() % fase.d; if (t < fase.a - .1 || t > fase.b) svg.setCurrentTime(fase.a); } catch (e) {} }, 120);
+    S._salir = function () { clearInterval(reloj); };
+    pinta(0);
+  }
 
   /* ================= Portada ================= */
   function rutasMini() {
@@ -44,7 +76,8 @@
       '<a class="tarjeta pf" href="#/procesos/ruta" style="padding:10px 8px 12px">' + rutasMini() + '<span class="pf-pie"><span><b>Ruta del acero</b><span class="peq">Elige un producto y ve cada paso, del mineral o la chatarra al rollo, la varilla o el tubo.</span></span><i class="ch"></i></span></a>' +
       '<div class="mosaico">' +
       '<a class="mos" href="#/procesos/temperaturas">' + S.ico('temp', 'ico') + '<span><b>Temperaturas</b><br><span>De ambiente a 1 650 °C, proceso por proceso</span></span></a>' +
-      '<a class="mos" href="#/procesos/fabricantes">' + S.ico('llave', 'ico') + '<span><b>Fabricantes de equipo</b><br><span>' + Object.keys(S.fab).length + ' empresas y qué suministra cada una</span></span></a></div>';
+      '<a class="mos" href="#/procesos/fabricantes">' + S.ico('llave', 'ico') + '<span><b>Fabricantes de equipo</b><br><span>' + Object.keys(S.fab).length + ' empresas y qué suministra cada una</span></span></a>' +
+      '<a class="mos ancho en-m" href="#/procesos/energia">' + S.ico('energia', 'ico') + '<span><b>Energía y CO₂</b><br><span>Cuánto gasta y emite cada ruta</span></span>' + S.energiaMini() + '</a></div>';
     var n = 0, lista = '';
     S.etapas.forEach(function (e) {
       var ps = S.procesos.filter(function (x) { return x.et === e.id; }); if (!ps.length) return;
@@ -57,12 +90,11 @@
   function fabDonde(f) { return f[2] === '=' ? 'En su sede' : f[2]; }
   function proceso(p) {
     var i = S.procesos.indexOf(p), prev = S.procesos[i - 1], next = S.procesos[i + 1], et = find(S.etapas, p.et), c = colorP(p);
-    var izq = '<div class="stage">' + (S.anim[p.id] ? S.anim[p.id]() : '') + '<button type="button" class="ctl"></button></div>' +
+    var izq = '<div class="stage">' + (S.anim[p.id] ? S.anim[p.id]() : '') + '<div class="guia"><div class="gp" role="group" aria-label="Pasos del proceso">' + p.ley.map(function (x, k) { return '<button type="button" data-i="' + k + '" aria-label="Paso ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('') + '<button type="button" class="ctl"></button></div><div class="gt" aria-live="polite">' + p.ley.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div></div></div>' +
       S.cab({ ctx: esc(et.t) + ' · paso ' + (i + 1) + ' de ' + S.procesos.length, c: c, t: esc(p.t), s: esc(p.r) }) +
       '<div class="datos"><div class="dato ancho"><small>Temperatura de trabajo</small><b style="display:flex;align-items:center;gap:8px"><i style="width:12px;height:12px;border-radius:50%;background:' + c + ';flex:none"></i>' + esc(p.tt) + '</b></div></div>' +
       '<div class="io"><div><b>Entra</b><span>' + esc(p.ent) + '</span></div><div><b>Sale</b><span>' + esc(p.sal) + '</span></div></div>';
-    var der = S.sec('Cómo funciona') + '<ol class="pasos">' + p.ley.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
-      (p.par ? S.sec('Parámetros típicos') + S.kv(p.par) : '') +
+    var der = (p.par ? S.sec('Parámetros típicos') + S.kv(p.par) : '') +
       (p.rx ? S.sec('Reacciones') + p.rx.map(function (x) { return '<div class="rx">' + x + '</div>'; }).join('') : '') +
       (p.cl && p.cl.length ? S.sec('Puntos clave') + S.ul(p.cl) : '');
     var es = S.equipos && S.equipos[p.id];
@@ -74,7 +106,7 @@
       (next ? '<a href="#/procesos/' + next.id + '"><small>Siguiente</small><b>' + esc(next.t) + '</b></a>' : '') + '</div>' +
       S.lista([S.fila({ h: '#/procesos/ruta', t: 'Ver en la ruta del acero', s: 'Dónde va este paso, del mineral al producto', b: S.badgeIco('ruta') })], 'ico" style="margin-top:12px');
     return { titulo: p.t, cls: 'ancho', html: '<div class="col2"><div class="fijo">' + izq + '</div><div>' + der + '</div></div>',
-      item: { t: p.t, s: et.t, tipo: 'Proceso' }, despues: S.montarAnim };
+      item: { t: p.t, s: et.t, tipo: 'Proceso' }, despues: function (r) { S.montarAnim(r, p); } };
   }
 
   /* ================= Ruta del acero =================
@@ -242,6 +274,7 @@
   S.V.procesos = function (p) {
     if (p[0] === 'ruta') return ruta();
     if (p[0] === 'temperaturas') return temperaturas();
+    if (p[0] === 'energia') return S.vEnergia();
     if (p[0] === 'fabricantes') return p[1] ? (S.fab[p[1]] ? fabricante(p[1]) : null) : fabricantes();
     if (p[0]) { var pr = find(S.procesos, p[0]); return pr ? proceso(pr) : null; }
     return portada();

@@ -2,7 +2,7 @@
 
 Manual de bolsillo de la industria del acero. Aplicación web instalable (PWA) que funciona sin conexión: en el teléfono, sin zoom y siempre en vertical; en la computadora, con barra lateral y vistas en columnas.
 
-Versión actual: **3.1.1** (diseño «Brasa»: mezcla de la 2.0 y de Colada; tema oscuro por defecto, naranja como color de acción, Archivo condensado en títulos, IBM Plex Sans en el texto, líneas finas e íconos angulares). Las versiones anteriores siguen disponibles tal cual: **3.0.1** (Colada) en [`/v3/`](https://juanpablogza1.github.io/handbook-siderurgico/v3/) y en la rama `respaldo-v3`; **2.0.1** en [`/v2/`](https://juanpablogza1.github.io/handbook-siderurgico/v2/) y en la rama `respaldo-v2`; **1.20.1** en [`/v1/`](https://juanpablogza1.github.io/handbook-siderurgico/v1/) y en la rama `respaldo-v1`.
+Versión actual: **3.2** (diseño «Brasa»: mezcla de la 2.0 y de Colada; tema oscuro por defecto, naranja como color de acción, Archivo condensado en títulos, IBM Plex Sans en el texto, líneas finas e íconos angulares). Las versiones anteriores siguen disponibles tal cual: **3.0.1** (Colada) en [`/v3/`](https://juanpablogza1.github.io/handbook-siderurgico/v3/) y en la rama `respaldo-v3`; **2.0.1** en [`/v2/`](https://juanpablogza1.github.io/handbook-siderurgico/v2/) y en la rama `respaldo-v2`; **1.20.1** en [`/v1/`](https://juanpablogza1.github.io/handbook-siderurgico/v1/) y en la rama `respaldo-v1`.
 
 ## Contenido
 
@@ -37,6 +37,7 @@ js/v-inicio.js          Inicio, buscador, guardados, historial, ajustes y glosar
 js/v-procesos.js        Procesos, ruta del acero, temperaturas y fabricantes
 js/v-aceros.js          Grados, normas, elementos, diagrama Fe-C y metalurgia
 js/v-industria.js       Industria, empresas, ranking y panorama
+js/herramientas.js      Comparador de grados, calculadora, energía y CO₂ por ruta, y repaso
 js/precios.js           Precios: datos en línea, gráfica y lecturas
 js/plantas.js           Índice de plantas, estado de operación, directorio y fichas
 js/mapa.js              Mapa mundial

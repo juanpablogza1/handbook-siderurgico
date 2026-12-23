@@ -1,13 +1,13 @@
-/* Service worker de Siderúrgica 3.1.1: guarda la app para usarla sin conexión.
+/* Service worker de Siderúrgica 3.2: guarda la app para usarla sin conexión.
    Sube VERSION en cada publicación para que los teléfonos descarguen el contenido nuevo.
    Las versiones anteriores viven en /v1/, /v2/ y /v3/ con su propio service worker: aquí no se tocan ni sus carpetas ni sus copias. */
-var VERSION = 'siderurgica-v3.1.1';
+var VERSION = 'siderurgica-v3.2';
 var ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/estilo.css', 'fonts/archivo.woff2', 'fonts/plex-sans-400.woff2', 'fonts/plex-sans-500.woff2', 'fonts/plex-sans-600.woff2', 'fonts/plex-condensed-500.woff2', 'fonts/plex-condensed-600.woff2', 'fonts/plex-condensed-700.woff2',
   'js/app.js', 'js/data-procesos.js', 'js/data-quimica.js', 'js/data-grados.js', 'js/data-normas.js', 'js/data-galvanizado.js', 'js/data-industria.js',
   'js/data-plantas.js', 'js/data-clientes.js', 'js/data-equipos.js', 'js/data-acerias.js', 'js/data-minas.js', 'js/data-org.js', 'js/data-precios.js', 'js/mapa-mini.js',
   'js/anim-lib.js', 'js/anim-1.js', 'js/anim-2.js', 'js/anim-3.js', 'js/metal.js', 'js/plantas.js', 'js/precios.js', 'js/mapa.js',
-  'js/v-inicio.js', 'js/v-procesos.js', 'js/v-aceros.js', 'js/v-industria.js',
+  'js/v-inicio.js', 'js/v-procesos.js', 'js/v-aceros.js', 'js/v-industria.js', 'js/herramientas.js',
   'js/mapa-paises.js', 'js/mapa-vias.js', 'js/mapa-caminos.js', 'js/mapa-caminos2.js',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'
 ];
