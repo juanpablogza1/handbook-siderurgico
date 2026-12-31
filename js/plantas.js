@@ -179,6 +179,26 @@
   }
   S.plantaGmaps = function (x) { return S.gmaps(consulta(x)); };
 
+  /* ---------- Año de inauguración ---------- */
+  function anio(v) { v = String(v); return { y: v.replace(/^[fp]/, ''), k: /^[fp]/.test(v) ? v.charAt(0) : '' }; }
+  function rotulo(k, mina) { return k === 'f' ? 'Fundada' : k === 'p' ? 'Arranque previsto' : mina ? 'En operación desde' : 'Inaugurada'; }
+  function inicioDe(x) {   // [rótulo, texto]
+    var v = (S.inicios || {})[x.key], a;
+    if (v == null) return [x.mina ? 'En operación desde' : 'Inaugurada', 'Sin dato confirmado'];
+    if (!Array.isArray(v)) { a = anio(v); return [rotulo(a.k, x.mina), a.y]; }
+    return [v.length > 1 ? 'Años de inauguración' : 'Inaugurada', v.map(function (p) { a = anio(p[1]); return p[0] + ', ' + a.y + (a.k === 'f' ? ' (fundada)' : ''); }).join('; ')];
+  }
+  /* Para un sitio del mapa: su año, aunque la ficha reúna varias plantas */
+  S.inicioSitio = function (t, i) {
+    var s = idx().sitios.filter(function (q) { return q.t === t && q.i === i; })[0], r = '';
+    if (s) s.usos.some(function (x) {
+      var v = (S.inicios || {})[x.key], a; if (v == null) return false;
+      if (Array.isArray(v)) { v = v.filter(function (p) { var n = limpio(s.n), m = limpio(p[0]); return n.indexOf(m) >= 0 || m.indexOf(n) >= 0; })[0]; if (!v) return false; v = v[1]; }
+      a = anio(v); r = rotulo(a.k, t === 'm') + (a.k === 'p' ? ': ' : a.k || t !== 'm' ? ' en ' : ' ') + a.y; return true;
+    });
+    return r;
+  };
+
   /* ---------- Ficha de una planta ---------- */
   function ficha(x) {
     var s0 = x.sitios, ac = s0.filter(function (s) { return s.t === 'a'; }), mi = s0.filter(function (s) { return s.t === 'm'; });
@@ -203,6 +223,7 @@
     if (prod) t.push(['Mineral', '≈ ' + mt(prod) + ' al año']);
     if (x.pais) t.push([x.pais.indexOf(',') > 0 ? 'Países' : 'País', esc(x.pais)]);
     if (x.segmento) t.push(['Negocio', esc(x.segmento)]);
+    var ini = inicioDe(x); t.push([ini[0], esc(ini[1])]);
 
     var acc = (s0.length ? '<a class="btn pri" href="#/mapa/planta/' + x.key + '">' + S.ico('mapa') + 'Ver en el mapa</a>' : '') +
       '<a class="btn" href="' + S.plantaGmaps(x) + '" target="_blank" rel="noopener">' + S.ico('pin') + 'Google Maps</a>';
@@ -240,6 +261,7 @@
     var pie = (s0.length && x.tipo === 'p' && S.aceriasCorte === S.ind.corte ? ['Descripción, ubicación aproximada y capacidad nominal a ' + S.ind.corte + '.']
       : [s0.length ? 'Ubicación aproximada y capacidad nominal a ' + S.aceriasCorte + '.' : '', x.tipo === 'p' ? 'Descripción a ' + S.ind.corte + '.' : ''])
       .concat([s0.length && S.estadoCorte ? 'Estado de operación a ' + S.estadoCorte + '.' : '']).filter(Boolean).join(' ');
+    pie += ' Años: Global Energy Monitor e historia de las empresas.';
     der += '<p class="peq" style="margin-top:18px">' + pie + '</p>';
     return { titulo: x.n, cls: 'ancho', html: '<div class="col2"><div>' + izq + '</div><div>' + der + '</div></div>',
       item: { t: x.n, s: sub(x), tipo: x.mina ? 'Mina' : 'Planta' } };

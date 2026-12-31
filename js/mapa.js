@@ -207,6 +207,7 @@
       if (es) tg.push([es.tag, es.off ? 'off' : 'obra']);
       tg.push([mina ? 'Mina de hierro' : S.rutas[a[5]][0], '']);
       var cap = mina ? a[5] : a[6]; if (cap) tg.push(['≈ ' + cap + ' Mt/año' + (mina ? ' de mineral' : ''), '']);
+      var ini = S.inicioSitio && S.inicioSitio(q.k, q.j); if (ini) tg.push([ini, '']);
       var q2 = a[0] + (!mina && a[1] && a[0].indexOf(a[1]) < 0 ? ' ' + a[1] : '') + (mina ? ' mina' : '') + (S.lugarNota(nota) ? ', ' + S.lugarNota(nota) : '') + ', ' + a[2];
       hb.innerHTML = '<div class="mcard">' + S.etqs(tg) + (es ? '<div class="aviso' + (es.off ? ' off' : '') + '"><p>' + esc(es.t) + '.</p></div>' : '') + (nota ? '<p>' + esc(nota) + '.</p>' : '') +
         '<div class="btns">' + (clave && !(foco && foco.key === clave) ? '<a class="btn pri" href="#/industria/plantas/' + clave + '?de=mapa">' + S.ico('planta') + 'Ficha de la planta</a>' : '') +
